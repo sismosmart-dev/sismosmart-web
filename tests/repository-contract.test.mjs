@@ -1202,3 +1202,29 @@ test("developer quality guidance distinguishes Linux/WSL gates from native Windo
   assert.match(contributing, /compatibility alias/i);
   assert.match(contributing, /does not require Doppler/i);
 });
+
+test("security gates use immutable scanner inputs and block moderate dependency advisories", () => {
+  const workflows = [".github/workflows/security.yml", ".github/workflows/ubuntu26-compat.yml"];
+  const digests = workflows.map((file) => {
+    const text = readText(file);
+    assert.match(text, /fetch-depth: 0/);
+    const imageIndex = text.indexOf("zricethezav/gitleaks");
+    assert.ok(imageIndex > 0, file);
+    const scan = text.slice(text.lastIndexOf("docker run", imageIndex), text.indexOf("git --redact --verbose /repo", imageIndex) + "git --redact --verbose /repo".length);
+    assert.match(scan, /docker run --rm --network=none/);
+    assert.match(scan, /\/repo:ro/);
+    assert.match(scan, /git --redact --verbose \/repo/);
+    assert.doesNotMatch(text, /zricethezav\/gitleaks:v/);
+    const digest = text.match(/zricethezav\/gitleaks@sha256:([0-9a-f]{64})/);
+    assert.ok(digest, file);
+    return digest[1];
+  });
+  assert.equal(digests[0], digests[1]);
+  for (const file of [...workflows, ".github/workflows/quality-ci.yml", ".github/workflows/deploy-prod.yml",
+    "AGENTS.md", "CONTRIBUTING.md", "README.md", "SECURITY.md", ".github/PULL_REQUEST_TEMPLATE.md"]) {
+    const text = readText(file);
+    assert.match(text, /npm audit --audit-level=moderate/, file);
+    assert.doesNotMatch(text, /npm audit --audit-level=high/, file);
+  }
+  assert.match(readText(".semgrep/security.yml"), /include: \[\/src\/components\/structured-data\.tsx\]/);
+});

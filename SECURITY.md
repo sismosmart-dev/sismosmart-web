@@ -50,6 +50,6 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
-npm audit --audit-level=high
-gitleaks detect --source . --redact --verbose
+npm audit --audit-level=moderate
+gitleaks git --redact --verbose .
 ```
