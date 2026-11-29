@@ -103,18 +103,21 @@ test("page quality collection preserves DOM, axe, duplicate, and layout evidence
     },
   ];
   const scripts = [];
+  const auditTags = [];
   const page = {
-    evaluate: async (source) => {
+    evaluate: async (source, tags) => {
       if (typeof source === "string") {
         scripts.push(source);
         return;
       }
+      if (tags) auditTags.push(...tags);
       return evaluations.shift();
     },
   };
 
   const quality = await collectPageQuality(page, "synthetic axe source");
   assert.deepEqual(scripts, ["synthetic axe source"]);
+  assert.deepEqual(auditTags, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]);
   assert.deepEqual(quality, {
     blockingAxe: [
       {
