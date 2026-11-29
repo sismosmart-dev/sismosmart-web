@@ -1,3 +1,5 @@
+import { isCmsAdminToken } from "../../src/lib/content-api/token-format.mjs";
+
 /**
  * Reject unsafe CMS opt-ins before producing or changing a production runtime
  * environment. Leaving CMS disabled remains valid for existing deployments.
@@ -33,7 +35,7 @@ export function validateCmsRuntimeConfiguration(environment = process.env) {
   }
 
   if (environment.CMS_WRITE_ENABLED === "true" &&
-      !/^[A-Za-z0-9_-]{32,256}$/.test(environment.CMS_ADMIN_TOKEN ?? "")) {
+      !isCmsAdminToken(environment.CMS_ADMIN_TOKEN)) {
     throw new Error("CMS_RUNTIME_INVALID_ADMIN_TOKEN");
   }
 }

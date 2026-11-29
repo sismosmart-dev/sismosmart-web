@@ -1,12 +1,15 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-/** A separate 32+-character random CMS token is required for any admin action. */
+import { isCmsAdminToken } from "./token-format.mjs";
+
+/** A separate 32–256 character URL-safe random CMS token is required for admin actions. */
 export function authorizeContentAdmin(
   authorization: string | null,
   configuredToken: string | undefined = process.env.CMS_ADMIN_TOKEN,
 ) {
-  if (!configuredToken || configuredToken.length < 32 || !/^[\x21-\x7e]+$/.test(configuredToken)) return false;
-  const presented = /^Bearer ([A-Za-z0-9_-]{32,256})$/.exec(authorization || "")?.[1] || "";
+  if (!isCmsAdminToken(configuredToken)) return false;
+  const presented = authorization?.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!isCmsAdminToken(presented)) return false;
   const expected = createHash("sha256").update(configuredToken).digest();
   const actual = createHash("sha256").update(presented).digest();
   return timingSafeEqual(expected, actual) && presented.length === configuredToken.length;

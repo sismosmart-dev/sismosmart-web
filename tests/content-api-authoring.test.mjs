@@ -151,3 +151,38 @@ test("protected content write APIs are disabled by default and dynamic homepage 
     assert.ok(prepare.includes(`"${key}"`));
   }
 });
+
+test("CMS token format is shared by runtime authentication and deployment preflight", async () => {
+  const { isCmsAdminToken } = await import("../src/lib/content-api/token-format.mjs");
+  const { validateCmsRuntimeConfiguration } = await import("../scripts/deploy/cms-runtime-contract.mjs");
+  const environment = {
+    CMS_DB_ENABLED: "true",
+    CMS_WRITE_ENABLED: "true",
+    CMS_DB_HOST: "localhost",
+    CMS_DB_USER: "test",
+    CMS_DB_PASSWORD: "test-only",
+    CMS_DB_NAME: "test",
+  };
+  for (const [value, valid] of [
+    ["a".repeat(32), true],
+    ["aZ0-_".repeat(51) + "x", true],
+    ["a".repeat(31), false],
+    ["a".repeat(257), false],
+    ["a".repeat(32) + ".", false],
+    ["a".repeat(32) + " ", false],
+    ["a".repeat(32) + "\n", false],
+    ["", false],
+    [null, false],
+    [undefined, false],
+    [123, false],
+  ]) {
+    assert.equal(isCmsAdminToken(value), valid);
+    assert.equal(authorizeContentAdmin("Bearer " + value, value), valid);
+    if (valid) {
+      assert.doesNotThrow(() => validateCmsRuntimeConfiguration({ ...environment, CMS_ADMIN_TOKEN: value }));
+      assert.equal(authorizeContentAdmin("Bearer " + value + "x", value), false);
+    } else {
+      assert.throws(() => validateCmsRuntimeConfiguration({ ...environment, CMS_ADMIN_TOKEN: value }), /CMS_RUNTIME_INVALID_ADMIN_TOKEN/);
+    }
+  }
+});
