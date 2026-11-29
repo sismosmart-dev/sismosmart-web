@@ -93,6 +93,12 @@ test("OpenAPI route documents only the existing public form endpoints", async ()
     "subject",
   ]);
   assert.deepEqual(schemas.WaitlistRequest.required.sort(), ["consent", "email"]);
+  assert.deepEqual(schemas.WaitlistRequest.then.required.sort(), [
+    "building_type", "country", "interest_type", "message", "name",
+    "number_of_buildings", "organization", "role",
+  ]);
+  assert.equal(schemas.WaitlistRequest.then.properties.number_of_buildings.oneOf[0].minimum, 1);
+  assert.equal(schemas.WaitlistRequest.if.anyOf[0].properties.source.const, "pilot-program");
   assert.deepEqual(schemas.Locale.enum, ["en", "tr", "es", "id", "pt", "it"]);
   assertPublicOutput(JSON.stringify(document));
 });

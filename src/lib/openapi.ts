@@ -1,6 +1,8 @@
 import {
   maxFormBodyBytes,
   maxRequestsPerWindow,
+  pilotPathPattern,
+  pilotRequiredTextFields,
   rateLimitWindowMs,
 } from "@/app/api/_lib/validation";
 import { locales, siteConfig } from "@/lib/site";
@@ -178,13 +180,34 @@ export const openApiDocument = {
           number_of_buildings: {
             oneOf: [
               { maximum: 100000, minimum: 0, type: "integer" },
-              { pattern: "^[0-9]+$", type: "string" },
+              { pattern: "^0*(?:[0-9]{1,5}|100000)$", type: "string" },
+              { const: "", type: "string" },
+              { type: "null" },
             ],
           },
           organization: { maxLength: 500, type: "string" },
           role: { maxLength: 500, type: "string" },
         },
         required: ["consent", "email"],
+        description: "Email and consent suffice for newsletter subscriptions. Pilot applications (source pilot-program or path ending in /pilot-program) require all pilot fields and a positive building count. Text is trimmed before validation.",
+        if: {
+          anyOf: [
+            { required: ["source"], properties: { source: { const: "pilot-program" } } },
+            { required: ["path"], properties: { path: { pattern: pilotPathPattern } } },
+          ],
+        },
+        then: {
+          required: [...pilotRequiredTextFields, "number_of_buildings"],
+          properties: {
+            ...Object.fromEntries(pilotRequiredTextFields.map((field) => [field, { pattern: "\\S" }])),
+            number_of_buildings: {
+              oneOf: [
+                { maximum: 100000, minimum: 1, type: "integer" },
+                { pattern: "^0*(?:[1-9][0-9]{0,4}|100000)$", type: "string" },
+              ],
+            },
+          },
+        },
         type: "object",
       },
     },
