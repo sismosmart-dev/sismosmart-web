@@ -78,7 +78,7 @@ test("OpenAPI route documents only the existing public form endpoints", async ()
     assert.deepEqual(Object.keys(pathItem.get.responses).sort(), ["200", "503"]);
     assert.deepEqual(
       Object.keys(pathItem.post.responses).sort(),
-      ["200", "400", "413", "429", "502", "503"],
+      ["200", "400", "408", "413", "429", "502", "503"],
     );
   }
 
