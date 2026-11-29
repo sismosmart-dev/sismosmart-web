@@ -29,6 +29,7 @@ import { runPageScenario } from "./browser-quality-page.mjs";
 import { runFormReliabilityScenarios, runFormScenarios } from "./browser-quality-forms.mjs";
 import {
   runConsentScenario,
+  runContentNegotiationScenario,
   runNavigationScenario,
 } from "./browser-quality-interactions.mjs";
 import { publishBrowserQualityReport } from "./browser-quality-report.mjs";
@@ -112,6 +113,7 @@ export async function runBrowserQuality() {
     }
 
     for (const [key, task] of [
+      ["content-negotiation", () => runContentNegotiationScenario({ baseUrl: app.baseUrl })],
       [
         "navigation",
         () =>

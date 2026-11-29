@@ -136,3 +136,38 @@ export async function runConsentScenario({
     await page.close();
   }
 }
+
+export async function runContentNegotiationScenario({ baseUrl }) {
+  const cases = [
+    ["/en/product", "text/html, text/markdown;q=0.2", "text/html"],
+    ["/en/product", "text/markdown, text/html;q=0.2", "text/markdown"],
+    ["/en/product", "text/html, text/markdown", "text/html"],
+    ["/en/guides", "text/html", "text/html"],
+    ["/tr/guides", "text/markdown", "text/markdown"],
+    ["/en/product.md", "text/html", "text/markdown"],
+  ];
+  for (const [path, accept, expected] of cases) {
+    const response = await fetch(baseUrl + path, {
+      headers: { accept },
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    });
+    try {
+      const type = response.headers.get("content-type") ?? "";
+      const vary = (response.headers.get("vary") ?? "").toLowerCase().split(",").map((value) => value.trim());
+      const cache = (response.headers.get("cache-control") ?? "").toLowerCase();
+      if (response.status !== 200 || !type.startsWith(expected)) {
+        throw new Error("Unexpected representation for " + path + " and " + accept);
+      }
+      if (expected === "text/html" && (!cache.includes("no-store") || !vary.includes("rsc"))) {
+        throw new Error("HTML cache/RSC protection missing for " + path);
+      }
+      if (expected === "text/markdown" && (!vary.includes("accept") || !cache.includes("must-revalidate"))) {
+        throw new Error("Markdown negotiation cache protection missing for " + path);
+      }
+    } finally {
+      void response.body?.cancel().catch(() => undefined);
+    }
+  }
+  return { key: "content-negotiation", locale: "en", path: "/en/product", status: 200 };
+}

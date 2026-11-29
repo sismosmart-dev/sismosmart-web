@@ -249,3 +249,33 @@ test("HEAD requests negotiate Markdown while ordinary browser and unsafe request
     assert.equal(response.headers.get("x-middleware-next"), "1");
   }
 });
+
+test("explicit Markdown must outrank the client's effective HTML preference", async () => {
+  const { proxy } = await loadProxy();
+  for (const [accept, expected] of [
+    ["text/html, text/markdown;q=0.2", null],
+    ["text/markdown, text/html", null],
+    ["text/markdown;q=0.7, text/html;q=0.4", "/markdown/en/product"],
+    ["text/markdown;q=0.7, text/*;q=0.8", null],
+    ["text/markdown;q=0.7, */*;q=0.8, text/html;q=0.4", "/markdown/en/product"],
+    ["text/markdown;q=0.5, */*;q=0.5", null],
+    ["text/markdown;q=1.1", null],
+    ["text/markdown;q=0x1", null],
+    ["text/markdown;q=1e0", null],
+    ["text/markdown;q=0.5=1", null],
+    ["text/markdown;q=0, text/*;q=1", null],
+    ["text/*", null],
+    ["text/markdown;q=0.4, text/html;q=0", "/markdown/en/product"],
+  ]) {
+    const response = proxy(new NextRequest("https://sismosmart.com/en/product", { headers: { Accept: accept } }));
+    assert.equal(rewritePath(response), expected, accept);
+  }
+});
+
+test("direct Markdown URLs stay Markdown regardless of HTML preference", async () => {
+  const { proxy } = await loadProxy();
+  const response = proxy(new NextRequest("https://sismosmart.com/en/product.md", {
+    headers: { Accept: "text/html, text/markdown;q=0" },
+  }));
+  assert.equal(rewritePath(response), "/markdown/en/product");
+});
