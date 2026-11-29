@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { sentryDataCollection } from "./lib/sentry-privacy";
 
 /**
  * Edge-runtime Sentry init for any route explicitly configured for the edge runtime.
@@ -15,7 +16,7 @@ if (process.env.SENTRY_DSN) {
         ? `sismosmart-web@${process.env.npm_package_version}`
         : "sismosmart-web@0.1.2"),
     tracesSampleRate: 0.1,
-    sendDefaultPii: false,
+    dataCollection: sentryDataCollection,
     beforeSend(event, hint) {
       const error = hint.originalException;
       const message =
