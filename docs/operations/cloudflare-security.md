@@ -13,7 +13,11 @@ The application denies inline HTML event-handler attributes with
 the actual application, checks enforcement on all six localized homepages,
 and exercises first-party theme, navigation, consent and mock-only form
 interactions. The local axe audit is evaluated through the test automation
-context; it does not disable the document policy. Existing script-element
+context; it does not disable the document policy. The inline-attribute
+probe uses isolated allowed and blocked loopback policy controls and a
+fresh page per locale, so the ordinary event listener is independently
+verified without depending on hidden-button activation or violation
+report timing. Existing script-element
 and analytics source allowances remain unchanged in this incremental step.
 
 This is not a strict nonce-based CSP: script elements still need inline
