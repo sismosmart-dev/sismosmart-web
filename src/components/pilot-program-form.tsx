@@ -1,3 +1,4 @@
+import { FormFallback } from "@/components/form-fallback";
 import { JsonFormScript } from "@/components/json-form-script";
 import { Button } from "@/components/ui/button";
 import {
@@ -239,8 +240,10 @@ export function PilotProgramForm({ locale }: PilotProgramFormProps) {
   return (
     <>
       <form
+        method="post"
         className="space-y-5"
         data-analytics-form="pilot_program"
+        action={withBasePath("/api/waitlist")}
         data-endpoint={withBasePath("/api/waitlist")}
         data-error={labels.errorMessage}
         data-json-form=""
@@ -249,6 +252,7 @@ export function PilotProgramForm({ locale }: PilotProgramFormProps) {
         data-rate-limited={labels.rateLimitedMessage}
         data-success={labels.successMessage}
       >
+        <FormFallback locale={locale} />
         <input name="locale" type="hidden" value={locale} />
         <input name="source" type="hidden" value="pilot-program" />
         <label className="sr-only" aria-hidden="true">
@@ -287,7 +291,7 @@ export function PilotProgramForm({ locale }: PilotProgramFormProps) {
         <Button
           className="w-full sm:w-auto"
           data-idle-label={labels.buttonLabel}
-          type="submit"
+          disabled type="submit"
         >
           {labels.buttonLabel}
         </Button>
