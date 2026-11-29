@@ -136,7 +136,7 @@ jobs:
         run: npm run build
 
       - name: Audit dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
 
       - name: Prepare standalone deploy bundle
         run: npm run deploy:prepare

@@ -424,7 +424,7 @@ jobs:
           # Tests exercise their own CMS fixtures; do not inherit production feature flags.
           CMS_DB_ENABLED=false CMS_WRITE_ENABLED=false npm test
           npm run build
-          npm audit --audit-level=high
+          npm audit --audit-level=moderate
 
       - name: Validate immutable artifact and isolated preflight
         if: ${{ inputs.operation == 'validate-deploy' }}

@@ -4,7 +4,7 @@ rules:
     severity: ERROR
     message: Serialize JSON-LD with the HTML-safe serializer instead of raw JSON.stringify.
     paths:
-      include: [src/components/structured-data.tsx]
+      include: [/src/components/structured-data.tsx]
     pattern: JSON.stringify($DATA)
 
   - id: sismosmart-disable-node-tls-verification

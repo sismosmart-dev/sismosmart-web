@@ -33,7 +33,7 @@ Before opening a pull request, run:
 
 ```bash
 npm run doppler:ci
-npm audit --audit-level=high
+npm audit --audit-level=moderate
 npm run deploy:prepare
 npm run deploy:smoke
 ```
