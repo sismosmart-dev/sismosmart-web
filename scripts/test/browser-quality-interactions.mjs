@@ -2,6 +2,7 @@ import {
   preparePage,
   screenshotFailure,
 } from "./browser-quality-page.mjs";
+import { startCspProbeFixture } from "./browser-quality-server.mjs";
 
 const CONSENT_KEY = "sismosmart_cookie_consent";
 
@@ -199,49 +200,68 @@ export async function runContentNegotiationScenario({ baseUrl }) {
   return { key: "content-negotiation", locale: "en", path: "/en/product", status: 200 };
 }
 
+async function probeInlineHandler(page) {
+  return page.evaluate(() => {
+    // A detached element belongs to this document and its enforced CSP,
+    // but cannot be affected by site-level capture listeners or hidden
+    // element activation behavior. Dispatch the same event in both controls.
+    const button = document.createElement("button");
+    let dispatched = false;
+    button.addEventListener("click", () => { dispatched = true; });
+    button.setAttribute("onclick", "this.dataset.cspProbe = 'executed'");
+    button.dispatchEvent(new MouseEvent("click", { cancelable: true }));
+    return { dispatched, executed: button.dataset.cspProbe === "executed" };
+  });
+}
+
 export async function runCspScenario({ baseUrl, blockedExternalHosts, browser }) {
-  const page = await preparePage(browser, blockedExternalHosts, { width: 1440, height: 900 });
+  const fixture = await startCspProbeFixture();
   try {
-    for (const locale of ["en", "tr", "es", "id", "pt", "it"]) {
-      const response = await page.goto(`${baseUrl}/${locale}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
-      if (response?.status() !== 200) throw new Error("CSP page unavailable: " + locale);
-      const probe = await page.evaluate(() => {
-        const button = document.createElement("button");
-        button.hidden = true;
-        // The ordinary listener is a positive control for actual event dispatch.
-        // A violation report is asynchronous and may be delayed or suppressed;
-        // the enforced header and synchronous handler outcome are the contract.
-        let dispatched = false;
-        button.addEventListener("click", () => { dispatched = true; });
-        button.setAttribute("onclick", "this.dataset.cspProbe = 'executed'");
-        document.body.append(button);
-        try {
-          button.click();
-          return { dispatched, executed: button.dataset.cspProbe === "executed" };
-        } finally {
-          button.remove();
+    for (const [path, shouldExecute] of [["/allow", true], ["/block", false]]) {
+      const page = await preparePage(browser, blockedExternalHosts, { width: 1440, height: 900 });
+      try {
+        const response = await page.goto(fixture.baseUrl + path, { waitUntil: "domcontentloaded", timeout: 30_000 });
+        if (response?.status() !== 200) throw new Error("CSP control fixture unavailable: " + path);
+        const probe = await probeInlineHandler(page);
+        if (!probe.dispatched || probe.executed !== shouldExecute) {
+          throw new Error("CSP control fixture failed: " + path);
         }
-      });
-      if (!probe.dispatched) throw new Error("CSP probe event did not dispatch: " + locale);
-      if (probe.executed) throw new Error("Inline event handler executed despite CSP: " + locale);
-      const policy = response.headers()["content-security-policy"] ?? "";
-      if (!policy.split(";").some((directive) => directive.trim() === "script-src-attr 'none'")) {
-        throw new Error("Inline event handler policy missing: " + locale);
+      } finally {
+        await page.close();
       }
     }
-    // An intentional script element still powers the first-party theme control.
-    const theme = await page.$eval("[data-theme-toggle]", (button) => button.getAttribute("aria-pressed"));
-    await page.click("[data-theme-toggle]");
-    await page.waitForFunction((previous) => document.querySelector("[data-theme-toggle]")?.getAttribute("aria-pressed") !== previous, { timeout: 5_000 }, theme);
-    await page.reload({ waitUntil: "domcontentloaded" });
-    const persisted = await page.$eval("[data-theme-toggle]", (button) => button.getAttribute("aria-pressed"));
-    if (persisted === theme) throw new Error("Theme choice did not persist with CSP enabled");
+
+    for (const locale of ["en", "tr", "es", "id", "pt", "it"]) {
+      // A fresh page avoids sharing the execution context across locale navigations.
+      const page = await preparePage(browser, blockedExternalHosts, { width: 1440, height: 900 });
+      try {
+        const response = await page.goto(`${baseUrl}/${locale}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+        if (response?.status() !== 200) throw new Error("CSP page unavailable: " + locale);
+        const policy = response.headers()["content-security-policy"] ?? "";
+        if (!policy.split(";").some((directive) => directive.trim() === "script-src-attr 'none'")) {
+          throw new Error("Inline event handler policy missing: " + locale);
+        }
+        const probe = await probeInlineHandler(page);
+        if (!probe.dispatched) throw new Error("CSP probe event did not dispatch: " + locale);
+        if (probe.executed) throw new Error("Inline event handler executed despite CSP: " + locale);
+        if (locale === "it") {
+          const theme = await page.$eval("[data-theme-toggle]", (button) => button.getAttribute("aria-pressed"));
+          await page.click("[data-theme-toggle]");
+          await page.waitForFunction((previous) => document.querySelector("[data-theme-toggle]")?.getAttribute("aria-pressed") !== previous, { timeout: 5_000 }, theme);
+          await page.reload({ waitUntil: "domcontentloaded" });
+          const persisted = await page.$eval("[data-theme-toggle]", (button) => button.getAttribute("aria-pressed"));
+          if (persisted === theme) throw new Error("Theme choice did not persist with CSP enabled");
+        }
+      } catch (error) {
+        await screenshotFailure(page, "csp-inline-handlers-" + locale).catch(() => {});
+        throw error;
+      } finally {
+        await page.close();
+      }
+    }
     return { key: "csp-inline-handlers", locale: "it", path: "/it", status: 200 };
-  } catch (error) {
-    await screenshotFailure(page, "csp-inline-handlers").catch(() => {});
-    throw error;
   } finally {
-    await page.close();
+    await fixture.close();
   }
 }
 

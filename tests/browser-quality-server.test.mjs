@@ -219,3 +219,26 @@ test("address collision classification remains narrow", () => {
   assert.equal(isAddressInUseFailure(new Error("EADDRINUSE on loopback")), true);
   assert.equal(isAddressInUseFailure("Next readiness timed out"), false);
 });
+
+test("CSP fixture exposes only isolated allow and block policies", async () => {
+  const { startCspProbeFixture } = await import("../scripts/test/browser-quality-server.mjs");
+  assert.equal(typeof startCspProbeFixture, "function");
+  const fixture = await startCspProbeFixture();
+  try {
+    assert.equal(new URL(fixture.baseUrl).hostname, "127.0.0.1");
+    for (const [path, expected] of [["/allow", "'unsafe-inline'"], ["/block", "'none'"]]) {
+      const response = await fetch(fixture.baseUrl + path);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.ok(response.headers.get("content-security-policy").split(";").some(
+        (directive) => directive.trim() === "script-src-attr " + expected,
+      ));
+      await response.text();
+    }
+    const missing = await fetch(fixture.baseUrl + "/other");
+    assert.equal(missing.status, 404);
+    await missing.text();
+  } finally {
+    await fixture.close();
+  }
+});
