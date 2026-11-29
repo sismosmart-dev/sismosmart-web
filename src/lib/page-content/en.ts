@@ -109,7 +109,7 @@ export const enPages: BaseRoutePagesCopy = {
     eyebrow: "About",
     title: "We live in Türkiye. We want our buildings to be sound.",
     description:
-      "We came together after the 2023 Kahramanmaraş earthquakes and recent tremors around Istanbul. We wanted to know how our homes and our city respond to earthquakes. So we built the device.",
+      "We came together after the 2023 Kahramanmaraş earthquakes and tremors around Istanbul. We wanted to understand how our homes respond to shaking. That's why we're developing SismoSmart.",
     story: [
       "After a major earthquake in Türkiye, building inspections take weeks, sometimes months. During that time, families don't know if they can return home.",
       "We can't remove that wait entirely; in the end an engineer has to walk into the building. But a layer of data can exist before they arrive, one that shows which buildings should be looked at first. That's what we're working on.",

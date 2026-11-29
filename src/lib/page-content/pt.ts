@@ -78,7 +78,7 @@ export const ptPages: BaseRoutePagesCopy = {
     eyebrow: "Sobre",
     title: "Vivemos na Turquia. Queremos prédios íntegros.",
     description:
-      "Nos reunimos depois dos terremotos de Kahramanmaraş em 2023 e de tremores recentes ao redor de Istambul. Queríamos saber como nossas casas e a cidade reagem a terremotos. Então criamos o dispositivo.",
+      "Nos reunimos após os terremotos de Kahramanmaraş de 2023 e os tremores perto de Istambul. Queríamos entender como nossas casas respondem aos abalos. Por isso estamos desenvolvendo o SismoSmart.",
     story: [
       "Depois de um grande terremoto na Turquia, inspeções de prédios levam semanas, às vezes meses. Nesse período, famílias não sabem se podem voltar para casa.",
       "Não vamos eliminar essa espera por completo. No fim, um engenheiro precisa entrar no prédio. Mas antes de ele chegar, pode existir uma camada de dados que indique quais prédios convém examinar primeiro. É nisso que estamos trabalhando.",

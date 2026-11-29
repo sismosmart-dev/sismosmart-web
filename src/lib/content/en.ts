@@ -64,19 +64,19 @@ export const enCopy: SiteCopy = {
   },
   howItWorks: {
     eyebrow: "How it works",
-    title: "Setup takes a few minutes. The rest runs in the background.",
+    title: "How setup and recording are planned",
     description:
       "In pilots we are testing whether the device can learn a building's normal vibration profile and separate unusual motion from everyday noise. False positives and missed events are still possible.",
     steps: [
       {
         title: "Mount it on a wall",
         description:
-          "Pick a stable indoor wall. The adhesive strip comes pre-applied, and there are screw holes if you would rather fix it properly.",
+          "We plan to mount the device at a stable indoor point selected for the building and measurement objective. Placement and fixing instructions will be confirmed in pilots.",
       },
       {
         title: "Pair from the app",
         description:
-          "The SismoSmart app finds the device over Bluetooth. You enter your Wi-Fi password once, and that's it.",
+          "Bluetooth pairing and Wi-Fi setup are part of the design. The app flow and connection reliability still need pilot testing.",
       },
       {
         title: "It learns the building",
@@ -102,43 +102,43 @@ export const enCopy: SiteCopy = {
   },
   features: {
     eyebrow: "What it does",
-    title: "It quietly does several separate jobs at once.",
+    title: "Features we're developing",
     description:
-      "The product is being designed around event recording and longer-term building-motion evidence. Notification, structural-health interpretation and other features are not yet validated. They are goals we are working toward, not guaranteed outcomes.",
+      "Our priority is recording how a building moves during shaking. Notifications, longer-term tracking and reports remain goals to be tested in pilot projects.",
     items: [
       {
         accent: "01",
-        title: "Detects tremors",
+        title: "Shaking detection",
         description:
           "The current design targets an ADXL355-class MEMS sensor and 250 Hz three-axis sampling. Bench and pilot evidence are still required for detection and performance claims.",
       },
       {
         accent: "02",
-        title: "Notifies your phone",
+        title: "App notifications",
         description:
           "How notification will behave still has to be validated in pilots. SismoSmart is not an emergency service or an official warning system; follow official alerts and emergency guidance.",
       },
       {
         accent: "03",
-        title: "Tracks your building's health",
+        title: "Tracking building vibration",
         description:
           "A change in measured vibration characteristics may give engineers additional evidence over time. It is not a diagnosis and cannot determine whether a building is safe.",
       },
       {
         accent: "04",
-        title: "Reports after an earthquake",
+        title: "Post-event reports",
         description:
           "The planned post-event report aims to summarize measured motion for qualified review. Its contents and interpretation will be validated in pilots.",
       },
       {
         accent: "05",
-        title: "Reads temperature and humidity too",
+        title: "Temperature and humidity readings",
         description:
           "Environmental sensing is designed to help engineers separate seasonal effects from other changes. It does not by itself identify damage.",
       },
       {
         accent: "06",
-        title: "Matching across devices",
+        title: "Comparing records across devices",
         description:
           "Matching events across several devices is a design goal. Its effect on confirmation time and false alarms has not yet been shown in pilot evidence.",
       },
@@ -152,9 +152,9 @@ export const enCopy: SiteCopy = {
     previewLabel: "Building record",
     networkLabel: "Neighborhood mesh",
     sensorLabel: "Device",
-    sensorValue: "Active",
+    sensorValue: "Example status",
     eventLabel: "Last event",
-    eventValue: "Recorded, reviewable",
+    eventValue: "Example event record",
     bullets: [
       "The current design targets an ADXL355-class sensor, 250 Hz three-axis sampling and a documented noise objective; final performance awaits a frozen bill of materials and bench evidence.",
       "You can see your building's vibration data without handing over personal information.",
@@ -178,7 +178,7 @@ export const enCopy: SiteCopy = {
       {
         title: "Campuses and factories",
         description:
-          "Facilities with more than one building. One device per building, all of them visible from a single dashboard.",
+          "We want to evaluate fixed measurements across several buildings. The dashboard and the number of devices per building are not finalized.",
         highlight: "Enterprise",
       },
       {
@@ -203,7 +203,7 @@ export const enCopy: SiteCopy = {
       {
         title: "How is this different from Google's earthquake alerts?",
         description:
-          "Google uses the accelerometer in people's phones. It's free, it's already on every handset, and it works well. But what it measures is the source of the earthquake, not your building. We measure your building instead: how it vibrates, how that changes with the season, what state it's in after an earthquake. A phone can't answer those questions.",
+          "Google's Android Earthquake Alerts uses accelerometer data from many phones to help detect earthquakes and send alerts. SismoSmart instead aims to record motion at a fixed point in a particular building. The two approaches serve different purposes.",
       },
       {
         title: "Can a single device tell me my building is safe?",
@@ -213,7 +213,7 @@ export const enCopy: SiteCopy = {
       {
         title: "Is installation difficult?",
         description:
-          "You plug the USB-C cable into a socket, stick the device to the wall with the adhesive on the back, and pair it from the app. No drill or technician is needed, and setup takes a few minutes.",
+          "We're aiming for straightforward installation. Mounting, power, connection and pairing instructions will be finalized after pilot testing.",
       },
       {
         title: "What happens during a power or internet outage?",

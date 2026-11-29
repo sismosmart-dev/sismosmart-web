@@ -144,7 +144,7 @@ export const glossaryPagesByLocale: Record<Locale, InfoPageCopy> = {
       {
         title: "Doğal frekans",
         description:
-          "Bir yapının bozulduğunda titreşmeye eğilimli olduğu frekans. Kütleye, rijitliğe ve geometriye bağlıdır; sıcaklık, kullanım yükü ve sarsıntının genliğiyle kayabilir.",
+          "Bir yapının dış bir etkiyle titreştiğinde doğal olarak salınma eğiliminde olduğu frekans. Kütle, rijitlik ve geometriye bağlıdır; sıcaklık, kullanım yükü ve sarsıntının genliğiyle değişebilir.",
       },
       {
         title: "Güçlü hareket",

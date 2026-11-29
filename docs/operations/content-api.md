@@ -82,6 +82,22 @@ The existing bounded acquisition queue is retained. An optional CMS outage
 triggers a 15-second per-worker backoff to serve the source-controlled copy;
 a concurrent earlier success cannot clear a newer failure cooldown. Admin
 mutations keep their existing transaction semantics.
+
+### Reviewed editorial fallback baseline
+
+The source copy now incorporates the 42 previously published editorial
+documents across all six locales, verified against the published records on
+2026-11-29. Only the reviewed text fields were reconciled; unpublished drafts,
+revision history, credentials, operational controls and route targets were
+not copied. The public CMS values remain the primary source when available.
+Rollback to version zero restores the source copy in the deployed revision,
+not an old editorial draft.
+
+For future claim-sensitive publication changes, compare the validated
+published fields with the fallback and reconcile approved public text in a
+reviewed source change. Do not automatically copy private drafts or undo
+editorial approvals. Confirm CMS-disabled output in each affected locale
+before accepting the fallback change.
 Do not enable unbounded connection pools.
 
 **A DB failure must never disclose drafts or break public content.** Database
