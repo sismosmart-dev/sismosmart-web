@@ -25,36 +25,31 @@ function readText(relativePath) {
   return readFileSync(path.join(rootDir, relativePath), "utf8");
 }
 
-test("browser route policy covers commercial pages and bilingual guide routes", () => {
+test("browser route policy covers four essential journeys in every supported locale", () => {
+  const expected = ["en", "tr", "es", "id", "pt", "it"].flatMap((locale) => [
+    [`${locale}-home`, `/${locale}`],
+    [`${locale}-product`, `/${locale}/product`],
+    [`${locale}-contact`, `/${locale}/contact`],
+    [`${locale}-pilot`, `/${locale}/pilot-program`],
+  ]);
   assert.deepEqual(
-    browserQualityRoutes.map(({ key, path }) => [key, path]),
+    browserQualityRoutes.filter((route) => route.mobile).map(({ key, path }) => [key, path]),
+    expected,
+  );
+  assert.deepEqual(
+    browserQualityRoutes.filter((route) => !route.mobile).map(({ key, path }) => [key, path]),
     [
-      ["en-home", "/en"],
-      ["tr-home", "/tr"],
-      ["en-product", "/en/product"],
-      ["tr-product", "/tr/product"],
-      ["en-contact", "/en/contact"],
-      ["tr-pilot", "/tr/pilot-program"],
       ["en-guides", "/en/guides"],
       ["tr-guide-device", "/tr/guides/bina-deprem-sensoru-sismik-izleme"],
     ],
   );
-  assert.equal(
-    browserQualityRoutes.every((route) => ["en", "tr"].includes(route.locale)),
-    true,
-  );
+  assert.equal(new Set(browserQualityRoutes.map((route) => route.key)).size, 26);
 });
 
-test("browser mobile policy remains limited to the existing home and product scenarios", () => {
+test("browser mobile policy exercises all essential localized journeys", () => {
   const runner = readText("scripts/test/browser-quality.mjs");
-  assert.match(
-    runner,
-    /\["en-home", "tr-product"\]\.includes\(item\.key\)/,
-  );
-  assert.doesNotMatch(
-    runner,
-    /\["en-home", "tr-product", "en-guides"\]/,
-  );
+  assert.match(runner, /browserQualityRoutes\.filter\(\(item\) =>\s*item\.mobile\s*,?\s*\)/);
+  assert.equal(browserQualityRoutes.filter((route) => route.mobile).length, 24);
 });
 
 test("only serious and critical axe violations block CI", () => {

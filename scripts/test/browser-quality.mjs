@@ -89,9 +89,7 @@ export async function runBrowserQuality() {
         });
       }
     }
-    for (const route of browserQualityRoutes.filter((item) =>
-      ["en-home", "tr-product"].includes(item.key),
-    )) {
+    for (const route of browserQualityRoutes.filter((item) => item.mobile)) {
       try {
         scenarios.push(
           await runPageScenario({

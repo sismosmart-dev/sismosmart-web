@@ -6,12 +6,14 @@
 
 ## Covered behavior
 
-The audit exercises representative English and Turkish routes at desktop and mobile widths:
+The audit exercises all six supported locales (en, tr, es, id, pt, it)
+at 1440 × 900 desktop and 390 × 844 mobile viewports. The 24 essential
+localized routes produce 48 page/viewport checks:
 
-- `/en` and `/tr`;
-- `/en/product` and `/tr/product`;
-- `/en/contact`;
-- `/tr/pilot-program`;
+- locale homepage, product, contact and pilot-program in each locale;
+
+Two additional desktop guide checks and the existing interaction cases
+remain in the suite:
 - `/en/guides`;
 - `/tr/guides/bina-deprem-sensoru-sismik-izleme`;
 - navigation from the English home page to the localized product page;
@@ -39,6 +41,8 @@ For every representative page, the gate verifies:
 - horizontally scrollable comparison content is keyboard reachable.
 
 Minor or moderate axe observations remain visible in the JSON report but are not treated as equivalent to serious or critical failures. Duplicate IDs and responsive overflow are checked separately from axe so regressions cannot disappear through rule configuration.
+
+This is representative automated acceptance, not full WCAG conformance. Manual keyboard journeys, screen-reader behavior, 320 CSS pixel reflow, zoom, high contrast, real mobile hardware, and production delivery need independent evidence. CSP remains enabled for application behavior; the local axe bundle is evaluated only through the test automation context.
 
 ## Artifacts and privacy
 
