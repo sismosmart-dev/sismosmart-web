@@ -23,7 +23,7 @@ export const trCopy: SiteCopy = {
     badge: "Erken aşama donanım girişimi",
     title: "Depremde binanızın nasıl hareket ettiğini ölçen bir cihaz geliştiriyoruz.",
     description:
-      "SismoSmart, bina hareketini ölçüp kaydetmek için geliştirdiğimiz, duvara sabitlenen bir cihaz. Henüz lansman öncesi aşamada: algılama, bildirim, bağlantı ve performans pilot çalışmalarında doğrulanacak. Amacımız, sarsıntıdan sonra nitelikli bir mühendisin inceleyebileceği bir hareket kaydı bırakmak.",
+      "SismoSmart, binaya sabitlenerek sarsıntı sırasında hareketi kaydetmek üzere geliştirdiğimiz bir cihaz. Amacımız, depremden sonra mühendislerin inceleyebileceği ölçüm verisi sunmak. Ürün henüz pilot aşamasında; algılama, bağlantı ve bildirim özelliklerini sahada doğrulamamız gerekiyor.",
     primaryCta: "Pilot için başvur",
     secondaryCta: "Yatırımcı bilgi notu",
     tertiaryCta: "Teknolojiye bak",
@@ -55,7 +55,7 @@ export const trCopy: SiteCopy = {
     eyebrow: "Konumlandırma",
     title: "Bu cihazın yapamadığı şeyler de var.",
     description:
-      "SismoSmart henüz pilot aşamasında. Binanızda olanı kaydedip sonradan inceleyebileceğiniz bir veriye dönüştürmeyi amaçlıyor. AFAD'ın uyarı sistemiyle ya da deprem sonrası mühendis incelemesiyle yarışmıyoruz; ikisi de yerinde duruyor. Biz aradaki boşluğu doldurmaya çalışıyoruz.",
+      "Binanın nasıl hareket ettiğini ölçmek, uzman incelemesine yardımcı olabilir; binanın güvenli olup olmadığını tek başına göstermez. SismoSmart resmî bir deprem uyarı sistemi değil. Biz, mühendislerin değerlendirebileceği hareket kayıtları oluşturmaya odaklanıyoruz.",
     items: [
       { label: "Aşama", value: "Pilot" },
       { label: "Ana iş", value: "Hareket kaydı" },
@@ -64,19 +64,19 @@ export const trCopy: SiteCopy = {
   },
   howItWorks: {
     eyebrow: "Nasıl çalışır",
-    title: "Kurulum birkaç dakika sürüyor, gerisi arka planda.",
+    title: "Kurulum ve olay kaydı nasıl planlanıyor?",
     description:
       "Pilot kalibrasyonunda binanın olağan titreşim profilini öğrenmeyi ve gündelik gürültüden farklı hareketleri ayırmayı deniyoruz. Saha doğrulaması bitene kadar yanlış ya da kaçırılmış algılama olabilir.",
     steps: [
       {
         title: "Cihazı duvara takın",
         description:
-          "İç mekânda sabit bir duvara yapıştırıyorsunuz. Arkasında çift taraflı bant hazır geliyor, isterseniz vidayla da sabitleyebilirsiniz.",
+          "Cihazın ölçüme uygun, sabit bir noktaya yerleştirilmesini planlıyoruz. Montaj yöntemi ve yerleşim, pilotta bina koşullarına göre belirlenecek.",
       },
       {
         title: "Uygulamaya bağlayın",
         description:
-          "Telefonunuzdaki SismoSmart uygulaması cihazı Bluetooth ile buluyor. Wi-Fi şifrenizi bir kez giriyorsunuz, o kadar.",
+          "Bluetooth üzerinden eşleme ve Wi-Fi bağlantısı tasarımın parçası. Uygulama akışını ve bağlantı güvenilirliğini pilot çalışmalarıyla doğrulamamız gerekiyor.",
       },
       {
         title: "Binayı tanır",
@@ -102,43 +102,43 @@ export const trCopy: SiteCopy = {
   },
   features: {
     eyebrow: "Ne yapar",
-    title: "Aslında birkaç ayrı işi aynı anda yapıyor.",
+    title: "SismoSmart için geliştirdiğimiz özellikler",
     description:
-      "Ürünü olay kaydı ve daha uzun dönemli bina hareketi verisi etrafında geliştiriyoruz. Bildirim, yapı sağlığı yorumu ve diğer özellikler henüz doğrulanmadı; bunlar garanti edilen sonuçlar değil, üzerinde çalıştığımız hedefler.",
+      "Önceliğimiz, sarsıntı sırasında bina hareketini ölçmek ve kaydetmek. Bildirim, uzun dönem izleme ve raporlama gibi özelliklerin kapsamı pilot çalışmalarında belirlenecek.",
     items: [
       {
         accent: "01",
-        title: "Sarsıntıyı algılar",
+        title: "Sarsıntı algılama",
         description:
           "Şu anki tasarım ADXL355 sınıfı bir MEMS sensörü ve üç eksende 250 Hz örnekleme kullanmayı hedefliyor. Algılama ve performans için tezgâh ve pilot kanıtı gerekiyor.",
       },
       {
         accent: "02",
-        title: "Telefonunuza bildirim gönderir",
+        title: "Uygulama bildirimleri",
         description:
           "Bildirimin nasıl davranacağı pilotta doğrulanması gereken bir hedef. SismoSmart acil durum servisi veya resmî uyarı sistemi değildir; resmî uyarıları ve acil durum talimatlarını izleyin.",
       },
       {
         accent: "03",
-        title: "Bina sağlığını izler",
+        title: "Bina titreşimlerinin takibi",
         description:
           "Ölçülen titreşim özelliklerindeki değişim zaman içinde mühendise ek kanıt sağlayabilir. Bu bir teşhis değildir ve binanın güvenli olup olmadığını belirlemez.",
       },
       {
         accent: "04",
-        title: "Depremden sonra rapor üretir",
+        title: "Olay sonrası rapor",
         description:
           "Planlanan olay sonrası rapor, ölçülen hareketi nitelikli bir inceleme için özetlemeyi amaçlıyor. Raporun içeriği ve yorumu pilotta doğrulanacak.",
       },
       {
         accent: "05",
-        title: "Sıcaklık ve nem de okur",
+        title: "Ortam koşullarının ölçümü",
         description:
           "Ortam ölçümü, mevsim etkilerini diğer değişimlerden ayırmaya yardım etmek için tasarlanıyor. Tek başına hasar tespiti yapmaz.",
       },
       {
         accent: "06",
-        title: "Cihazlar arası eşleştirme",
+        title: "Birden fazla cihazdan veri",
         description:
           "Birden fazla cihazı birbiriyle eşleştirmek bir tasarım hedefi. Doğrulama süresine ve yanlış alarma etkisi henüz pilot kanıtıyla gösterilmedi.",
       },
@@ -152,9 +152,9 @@ export const trCopy: SiteCopy = {
     previewLabel: "Bina kaydı",
     networkLabel: "Mahalle ağı",
     sensorLabel: "Cihaz",
-    sensorValue: "Çalışıyor",
+    sensorValue: "Örnek gösterim",
     eventLabel: "Son olay",
-    eventValue: "Kayıtlı, incelenebilir",
+    eventValue: "Örnek olay kaydı",
     bullets: [
       "Şu anki tasarım ADXL355 sınıfı bir sensör, üç eksende 250 Hz örnekleme ve belgelenmiş bir gürültü hedefi içeriyor; nihai performans için dondurulmuş malzeme listesi (BOM) ve tezgâh ölçümü gerekiyor.",
       "Binanızın titreşim verisini görmek için kişisel bilgi paylaşmanız gerekmiyor.",
@@ -178,7 +178,7 @@ export const trCopy: SiteCopy = {
       {
         title: "Kampüsler ve fabrikalar",
         description:
-          "Birden fazla binası olan tesisler. Her binaya bir cihaz, hepsi tek bir panelden görünüyor.",
+          "Birden fazla binada sabit ölçümün nasıl işleyeceğini pilotta değerlendirmek istiyoruz. Merkezi panel ve bina başına cihaz sayısı henüz kesinleşmedi.",
         highlight: "Kurumsal",
       },
       {
@@ -203,7 +203,7 @@ export const trCopy: SiteCopy = {
       {
         title: "Google'ın deprem uyarısından farkı ne?",
         description:
-          "Google telefonların ivmeölçerini kullanıyor. Ücretsiz, herkeste var ve iyi de çalışıyor. Ama ölçtüğü şey depremin kaynağı, sizin binanız değil. Biz binanızı ölçüyoruz: nasıl titreşiyor, mevsimle nasıl değişiyor, depremden sonra hangi durumda. Bu soruların cevabı telefondan çıkmaz.",
+          "Google'ın Android Deprem Uyarı Sistemi, telefonlardaki ivmeölçerlerden gelen bilgileri birlikte değerlendirerek depremi algılamaya ve kullanıcılara uyarı göndermeye çalışır. SismoSmart'ın hedefi ise tek bir binanın sabit bir noktasında hareket kaydı oluşturmak. İki sistem farklı ihtiyaçlara yanıt verir.",
       },
       {
         title: "Tek cihaz binamın güvenli olduğunu söyleyebilir mi?",
@@ -213,7 +213,7 @@ export const trCopy: SiteCopy = {
       {
         title: "Kurulumu zor mu?",
         description:
-          "USB-C kabloyu prize takıyor, cihazı arkasındaki bantla duvara yapıştırıyor, sonra uygulamadan eşliyorsunuz. Matkap ya da teknisyen gerekmiyor; kurulum birkaç dakika sürüyor.",
+          "Kolay kurulum hedefliyoruz. Pilot sırasında cihazın nereye ve nasıl sabitleneceği, elektrik ve ağ koşullarıyla birlikte belirlenecek. Nihai kurulum talimatları henüz kesinleşmedi.",
       },
       {
         title: "Elektrik veya internet kesilirse ne olur?",

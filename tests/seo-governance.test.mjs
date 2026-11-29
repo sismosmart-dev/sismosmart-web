@@ -256,7 +256,9 @@ test("public technical copy avoids unsupported absolute detection and residency 
     pages,
     /lab-grade|laboratuvar kalites(?:inde|indeki)|quality of laboratory|qualità di laboratorio/i,
   );
-  assert.match(pages, /false positives and missed events remain possible/);
+  const detection = getPages("en").technology.sections.find((section) => section.title.includes("STA/LTA"));
+  assert.ok(detection, "STA/LTA explanation must remain present");
+  assert.match(detection.description, /rates of false or missed detections need pilot evidence before they can be treated as final/);
   assert.match(pages, /Pilot data residency is not final/);
 });
 

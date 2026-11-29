@@ -58,12 +58,12 @@ export const idCopy: SiteCopy = {
   },
   howItWorks: {
     eyebrow: "Cara kerja",
-    title: "Pemasangan hanya beberapa menit, sisanya berjalan di belakang layar.",
+    title: "Rencana pemasangan dan perekaman",
     description:
       "Kalibrasi pilot ditujukan untuk mempelajari profil getaran normal bangunan dan menguji apakah gerakan yang tidak biasa dapat dibedakan dari kebisingan harian. Positif palsu dan kejadian terlewat masih mungkin.",
     steps: [
-      { title: "Pasang di dinding", description: "Pilih dinding dalam ruangan yang stabil. Perekatnya sudah terpasang, dan ada lubang sekrup kalau Anda ingin memasangnya lebih kokoh." },
-      { title: "Pasangkan dari aplikasi", description: "Aplikasi menemukan perangkat lewat Bluetooth. Anda memasukkan sandi Wi-Fi satu kali saja, selesai." },
+      { title: "Pasang di dinding", description: "Kami berencana memasang perangkat di titik dalam ruangan yang stabil, sesuai bangunan dan tujuan pengukuran. Lokasi serta cara pemasangan akan ditetapkan melalui pilot." },
+      { title: "Pasangkan dari aplikasi", description: "Penyandingan lewat Bluetooth dan sambungan Wi-Fi termasuk dalam rancangan. Alur aplikasi dan keandalan koneksi masih perlu diuji." },
       { title: "Ia mempelajari bangunan", description: "Kalibrasi pilot ditujukan untuk membangun garis dasar dari getaran sehari-hari seperti lalu lintas dan angin. Metodenya masih memerlukan bukti lapangan sebelum dapat disebut andal." },
       { title: "Memberi notifikasi saat guncangan dimulai", description: "Desain dapat mengirim notifikasi setelah deteksi lokal. Waktu notifikasi dan logika konfirmasi antarperangkat masih menunggu validasi pilot." },
       { title: "Merekam kejadiannya", description: "Desainnya mencakup penyimpanan kejadian secara lokal dan unggahan ke cloud saat koneksi tersedia. Alur lengkapnya harus divalidasi lewat pilot sebelum diperlakukan sebagai kemampuan perangkat yang sudah berjalan." },
@@ -72,16 +72,16 @@ export const idCopy: SiteCopy = {
   },
   features: {
     eyebrow: "Apa fungsinya",
-    title: "Sebenarnya ia mengerjakan beberapa tugas berbeda sekaligus.",
+    title: "Fitur yang sedang kami kembangkan",
     description:
-      "Produk ini dirancang di sekitar rekaman kejadian dan bukti gerakan bangunan jangka lebih panjang. Notifikasi dan interpretasi kesehatan struktur adalah target validasi, bukan hasil yang dijamin.",
+      "Prioritas kami adalah merekam gerakan bangunan saat guncangan. Notifikasi, pemantauan jangka panjang, dan laporan masih perlu dievaluasi melalui proyek pilot.",
     items: [
-      { accent: "01", title: "Target deteksi", description: "Desain saat ini menargetkan sensor MEMS kelas ADXL355 dan sampling tiga sumbu 250 Hz. Klaim deteksi dan kinerja memerlukan bukti uji meja dan pilot." },
-      { accent: "02", title: "Target notifikasi", description: "Perilaku notifikasi masih merupakan target validasi pilot. SismoSmart bukan layanan darurat atau sistem peringatan resmi; ikuti peringatan resmi." },
-      { accent: "03", title: "Bukti struktural", description: "Perubahan karakteristik getaran yang terukur dapat memberi bukti tambahan kepada insinyur. Ini bukan diagnosis dan tidak menentukan apakah bangunan aman." },
-      { accent: "04", title: "Membuat laporan setelah gempa", description: "Laporan pascakejadian yang direncanakan bertujuan merangkum gerakan terukur untuk tinjauan oleh tenaga ahli. Isi laporan dan interpretasinya masih menunggu validasi pilot." },
-      { accent: "05", title: "Membaca suhu dan kelembapan", description: "Pengukuran lingkungan adalah target desain untuk membantu memisahkan efek musiman dari perubahan lain. Dengan sendirinya ini tidak mengidentifikasi kerusakan." },
-      { accent: "06", title: "Korelasi antarperangkat", description: "Korelasi beberapa perangkat adalah target desain. Dampaknya pada waktu konfirmasi dan alarm palsu belum dibuktikan lewat pilot." },
+      { accent: "01", title: "Deteksi guncangan", description: "Desain saat ini menargetkan sensor MEMS kelas ADXL355 dan sampling tiga sumbu 250 Hz. Klaim deteksi dan kinerja memerlukan bukti uji meja dan pilot." },
+      { accent: "02", title: "Notifikasi aplikasi", description: "Perilaku notifikasi masih merupakan target validasi pilot. SismoSmart bukan layanan darurat atau sistem peringatan resmi; ikuti peringatan resmi." },
+      { accent: "03", title: "Pemantauan getaran bangunan", description: "Perubahan karakteristik getaran yang terukur dapat memberi bukti tambahan kepada insinyur. Ini bukan diagnosis dan tidak menentukan apakah bangunan aman." },
+      { accent: "04", title: "Laporan setelah kejadian", description: "Laporan pascakejadian yang direncanakan bertujuan merangkum gerakan terukur untuk tinjauan oleh tenaga ahli. Isi laporan dan interpretasinya masih menunggu validasi pilot." },
+      { accent: "05", title: "Pengukuran lingkungan", description: "Pengukuran lingkungan adalah target desain untuk membantu memisahkan efek musiman dari perubahan lain. Dengan sendirinya ini tidak mengidentifikasi kerusakan." },
+      { accent: "06", title: "Perbandingan antarperangkat", description: "Korelasi beberapa perangkat adalah target desain. Dampaknya pada waktu konfirmasi dan alarm palsu belum dibuktikan lewat pilot." },
     ],
   },
   demo: {
@@ -92,9 +92,9 @@ export const idCopy: SiteCopy = {
     previewLabel: "Rekaman bangunan",
     networkLabel: "Jaringan lingkungan",
     sensorLabel: "Perangkat",
-    sensorValue: "Aktif",
+    sensorValue: "Status contoh",
     eventLabel: "Kejadian terakhir",
-    eventValue: "Terekam, bisa ditinjau",
+    eventValue: "Rekaman contoh",
     bullets: [
       "Desain saat ini menargetkan sensor kelas ADXL355, sampling tiga sumbu 250 Hz, dan sasaran kebisingan yang terdokumentasi; kinerja akhir menunggu daftar komponen (BOM) yang dibekukan dan pengujian meja.",
       "Anda bisa melihat data getaran bangunan tanpa menyerahkan informasi pribadi.",
@@ -110,7 +110,7 @@ export const idCopy: SiteCopy = {
       "Sebelum produk ini dibesarkan, kami ingin melihatnya di lapangan. Masukan dari pilot pertama akan menentukan bentuk akhir perangkatnya. Untuk sekarang kami berbicara dengan tiga kelompok.",
     cards: [
       { title: "Apartemen", description: "Jumlah perangkat, durasi, kepemilikan, dan ketentuan komersial disepakati per lokasi. Halaman ini tidak menjanjikan perangkat gratis atau durasi pilot tetap.", highlight: "Ketentuan disepakati" },
-      { title: "Kampus dan pabrik", description: "Fasilitas dengan lebih dari satu gedung. Satu perangkat per gedung, semuanya terlihat dari satu dashboard.", highlight: "Korporat" },
+      { title: "Kampus dan pabrik", description: "Kami ingin mengevaluasi pengukuran tetap di beberapa bangunan. Dasbor bersama dan jumlah perangkat per bangunan belum ditetapkan.", highlight: "Korporat" },
       { title: "Kemitraan universitas", description: "Akses riset memerlukan ketentuan pilot yang jelas, kontrol privasi, dan perjanjian berbagi data terpisah. Ini bukan alur data bawaan.", highlight: "Kolaborasi akademik" },
     ],
   },
@@ -120,9 +120,9 @@ export const idCopy: SiteCopy = {
     description: "Kalau pertanyaan Anda ada di sini, jawabannya juga ada. Kalau tidak, tulis ke info@sismosmart.com dan kami jawab. Daftar lengkapnya ada di halaman FAQ.",
     items: [
       { title: "Apakah perangkat ini memperingatkan sebelum gempa?", description: "Tidak. SismoSmart bukan layanan peringatan dini dan tidak menjanjikan peringatan sebelum gempa. Pilot dapat mengevaluasi notifikasi berlatensi rendah setelah deteksi lokal; untuk keadaan darurat, ikuti peringatan resmi." },
-      { title: "Apa bedanya dengan peringatan gempa Google?", description: "Google memakai akselerometer di ponsel. Gratis, sudah ada di semua orang, dan bekerja dengan baik. Tapi yang ia ukur adalah sumber gempanya, bukan bangunan Anda. Kami melakukan sebaliknya: bagaimana bangunan Anda bergetar, bagaimana ia berubah menurut musim, dan dalam kondisi apa ia setelah gempa. Ponsel tidak bisa menjawab itu." },
+      { title: "Apa bedanya dengan peringatan gempa Google?", description: "Sistem peringatan gempa Android dari Google menggunakan data akselerometer banyak ponsel untuk membantu mendeteksi gempa dan mengirim peringatan. SismoSmart bertujuan merekam gerakan di titik tetap pada bangunan tertentu. Keduanya memiliki fungsi berbeda." },
       { title: "Bisakah satu perangkat menyatakan bangunan saya aman?", description: "Tidak bisa. Yang berhak menyatakan sebuah bangunan aman atau tidak aman adalah insinyur, bukan perangkat. Yang dilakukan perangkat adalah meninggalkan data konkret untuk insinyur itu." },
-      { title: "Apakah pemasangannya sulit?", description: "Anda colokkan kabel USB-C ke stopkontak, tempelkan perangkat ke dinding dengan perekat di belakangnya, lalu pasangkan lewat aplikasi. Tanpa bor dan tanpa teknisi. Lima menit selesai." },
+      { title: "Apakah pemasangannya sulit?", description: "Kami menargetkan pemasangan yang mudah. Petunjuk penempatan, daya, koneksi, dan penyandingan akan dipastikan setelah pengujian pilot." },
       { title: "Bagaimana jika listrik atau internet padam?", description: "Desain saat ini menargetkan penyimpanan lokal saat jaringan putus dan jembatan daya singkat dengan superkapasitor saat listrik padam. Durasi tepat dan pengiriman ujung-ke-ujung masih menunggu validasi." },
       { title: "Kapan mulai dijual?", description: "Belum ada tanggal penjualan publik yang pasti. SismoSmart masih pra-peluncuran; bukti pilot, kesiapan hardware, sertifikasi, dan manufaktur akan menentukan jadwal." },
     ],

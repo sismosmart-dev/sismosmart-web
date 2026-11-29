@@ -73,7 +73,7 @@ export const idPages: BaseRoutePagesCopy = {
     meta: { title: "Tentang", description: "Siapa yang membuat SismoSmart dan mengapa. Tim dan sudut pandang kami setelah gempa 2023." },
     eyebrow: "Tentang",
     title: "Kami tinggal di Türkiye. Kami ingin bangunan kami sehat.",
-    description: "Kami berkumpul setelah gempa Kahramanmaraş 2023 dan getaran terbaru di sekitar İstanbul. Kami ingin tahu bagaimana rumah dan kota kami merespons gempa. Jadi kami membuat perangkat ini.",
+    description: "Kami mulai bekerja bersama setelah gempa Kahramanmaraş 2023 dan guncangan di sekitar Istanbul. Kami ingin memahami bagaimana rumah kami merespons gempa. Itulah alasan kami sedang mengembangkan SismoSmart.",
     story: [
       "Setelah gempa besar di Türkiye, pemeriksaan bangunan bisa memakan minggu atau bulan. Selama itu, keluarga tidak tahu apakah mereka bisa pulang.",
       "Kami tidak menghapus masa tunggu itu sepenuhnya. Pada akhirnya, insinyur harus masuk ke bangunan. Namun sebelum ia tiba, dapat ada lapisan data yang menunjukkan bangunan mana yang perlu diperiksa lebih dulu. Itulah yang sedang kami kerjakan.",

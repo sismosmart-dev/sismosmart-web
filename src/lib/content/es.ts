@@ -62,12 +62,12 @@ export const esCopy: SiteCopy = {
   },
   howItWorks: {
     eyebrow: "Cómo funciona",
-    title: "La instalación toma unos minutos y el resto ocurre en segundo plano.",
+    title: "Cómo prevemos la instalación y el registro",
     description:
       "La calibración piloto busca aprender el perfil de vibración normal del edificio y probar si el movimiento inusual puede separarse del ruido cotidiano. Siguen siendo posibles falsos positivos y eventos no detectados.",
     steps: [
-      { title: "Móntalo en una pared", description: "Elige una pared interior estable. La tira adhesiva ya viene puesta, y también hay orificios por si prefieres atornillarlo." },
-      { title: "Empareja desde la app", description: "La app encuentra el dispositivo por Bluetooth. Escribes la clave del Wi-Fi una vez y ya está." },
+      { title: "Móntalo en una pared", description: "Prevemos colocar el dispositivo en un punto interior estable, elegido según el edificio y el objetivo de medición. La ubicación y el método de fijación se concretarán en los pilotos." },
+      { title: "Empareja desde la app", description: "El emparejamiento por Bluetooth y la conexión Wi-Fi forman parte del diseño. Todavía debemos probar la aplicación y la fiabilidad de la conexión." },
       { title: "Aprende el edificio", description: "La calibración piloto busca construir una línea base con vibraciones cotidianas, como el tráfico y el viento. El método aún necesita evidencia de campo antes de poder describirse como fiable." },
       { title: "Notifica cuando empieza la sacudida", description: "El diseño puede emitir una notificación tras la detección local. El tiempo de aviso y la lógica de confirmación entre dispositivos siguen sujetos a validación piloto." },
       { title: "Registra el evento", description: "El diseño incluye almacenamiento local del evento y envío a la nube cuando hay conectividad. El flujo completo debe validarse en piloto antes de tratarlo como capacidad desplegada." },
@@ -76,16 +76,16 @@ export const esCopy: SiteCopy = {
   },
   features: {
     eyebrow: "Qué hace",
-    title: "En realidad hace varios trabajos distintos a la vez.",
+    title: "Funciones que estamos desarrollando",
     description:
-      "El producto se está diseñando alrededor del registro de eventos y de evidencia de movimiento del edificio a más largo plazo. Las notificaciones y la interpretación estructural son objetivos de validación, no resultados garantizados.",
+      "Nuestra prioridad es registrar cómo se mueve un edificio durante una sacudida. Las notificaciones, el seguimiento a largo plazo y los informes siguen siendo objetivos que evaluaremos en los pilotos.",
     items: [
-      { accent: "01", title: "Objetivo de detección", description: "El diseño actual apunta a un sensor MEMS de clase ADXL355 y muestreo triaxial a 250 Hz. Las afirmaciones de detección y rendimiento requieren evidencia de banco y de piloto." },
-      { accent: "02", title: "Objetivo de notificación", description: "Las notificaciones siguen pendientes de validación piloto. SismoSmart no es un servicio de emergencia ni un sistema oficial de alerta; sigue siempre las alertas oficiales." },
-      { accent: "03", title: "Evidencia estructural", description: "Un cambio en las características de vibración medidas puede aportar evidencia adicional a un ingeniero. No es un diagnóstico ni determina si un edificio es seguro." },
-      { accent: "04", title: "Informa después del terremoto", description: "El informe posterior al evento que se planea busca resumir el movimiento medido para una revisión cualificada. Los campos del informe y su interpretación siguen sujetos a validación piloto." },
-      { accent: "05", title: "Objetivo ambiental", description: "La medición ambiental es un objetivo de diseño para ayudar a separar efectos estacionales de otros cambios. Por sí sola no identifica daños." },
-      { accent: "06", title: "Correlación entre dispositivos", description: "La correlación entre varios dispositivos es un objetivo de diseño. Su efecto sobre la confirmación y las falsas alarmas aún no está establecido con evidencia piloto." },
+      { accent: "01", title: "Detección de sacudidas", description: "El diseño actual apunta a un sensor MEMS de clase ADXL355 y muestreo triaxial a 250 Hz. Las afirmaciones de detección y rendimiento requieren evidencia de banco y de piloto." },
+      { accent: "02", title: "Notificaciones en la aplicación", description: "Las notificaciones siguen pendientes de validación piloto. SismoSmart no es un servicio de emergencia ni un sistema oficial de alerta; sigue siempre las alertas oficiales." },
+      { accent: "03", title: "Seguimiento de vibraciones del edificio", description: "Un cambio en las características de vibración medidas puede aportar evidencia adicional a un ingeniero. No es un diagnóstico ni determina si un edificio es seguro." },
+      { accent: "04", title: "Informes posteriores al evento", description: "El informe posterior al evento que se planea busca resumir el movimiento medido para una revisión cualificada. Los campos del informe y su interpretación siguen sujetos a validación piloto." },
+      { accent: "05", title: "Mediciones ambientales", description: "La medición ambiental es un objetivo de diseño para ayudar a separar efectos estacionales de otros cambios. Por sí sola no identifica daños." },
+      { accent: "06", title: "Comparación entre dispositivos", description: "La correlación entre varios dispositivos es un objetivo de diseño. Su efecto sobre la confirmación y las falsas alarmas aún no está establecido con evidencia piloto." },
     ],
   },
   demo: {
@@ -96,9 +96,9 @@ export const esCopy: SiteCopy = {
     previewLabel: "Registro del edificio",
     networkLabel: "Red de barrio",
     sensorLabel: "Dispositivo",
-    sensorValue: "Activo",
+    sensorValue: "Estado de ejemplo",
     eventLabel: "Último evento",
-    eventValue: "Registrado, revisable",
+    eventValue: "Registro de ejemplo",
     bullets: [
       "El diseño actual apunta a un sensor de clase ADXL355, muestreo triaxial a 250 Hz y un objetivo de ruido documentado; el rendimiento final requiere una lista de materiales (BOM) congelada y pruebas de banco.",
       "Puedes ver los datos de vibración de tu edificio sin entregar información personal.",
@@ -114,7 +114,7 @@ export const esCopy: SiteCopy = {
       "Antes de escalar el producto queremos verlo en campo. El feedback de los primeros pilotos decidirá cómo queda el dispositivo final. Por ahora hablamos con tres grupos.",
     cards: [
       { title: "Apartamentos", description: "El número de dispositivos, la duración, la propiedad y las condiciones comerciales se acuerdan caso por caso. Esta página no promete hardware gratuito ni un plazo fijo.", highlight: "Condiciones por acuerdo" },
-      { title: "Campus y fábricas", description: "Instalaciones con más de un edificio. Un dispositivo por edificio, todos visibles desde un único panel.", highlight: "Empresarial" },
+      { title: "Campus y fábricas", description: "Queremos evaluar mediciones fijas en varios edificios. El panel común y la cantidad de dispositivos por edificio aún no están definidos.", highlight: "Empresarial" },
       { title: "Universidades", description: "El acceso para investigación requeriría condiciones explícitas, controles de privacidad y un acuerdo de intercambio de datos. No es el flujo predeterminado.", highlight: "Colaboración académica" },
     ],
   },
@@ -124,9 +124,9 @@ export const esCopy: SiteCopy = {
     description: "Si tu pregunta está aquí, la respuesta también. Si no, escribe a info@sismosmart.com y te respondemos. La lista completa está en la página de FAQ.",
     items: [
       { title: "¿Me avisará antes de un terremoto?", description: "No. SismoSmart no es un servicio de alerta temprana y no promete aviso previo. El piloto puede evaluar notificaciones de baja latencia después de la detección local; para emergencias, sigue las alertas oficiales." },
-      { title: "¿En qué se diferencia de las alertas de Google?", description: "Google usa el acelerómetro de los teléfonos. Es gratis, ya está en todos los móviles y funciona bien. Pero lo que mide es el origen del terremoto, no tu edificio. Nosotros hacemos lo contrario: cómo vibra tu edificio, cómo cambia con la estación y en qué estado queda después. Un teléfono no responde eso." },
+      { title: "¿En qué se diferencia de las alertas de Google?", description: "El sistema de alertas sísmicas de Android de Google utiliza datos de acelerómetros de muchos teléfonos para detectar terremotos y enviar avisos. SismoSmart, en cambio, busca registrar el movimiento en un punto fijo de un edificio concreto. Cumplen funciones diferentes." },
       { title: "¿Un dispositivo dice si mi edificio es seguro?", description: "No puede. Quien declara un edificio seguro o inseguro es un ingeniero, no un aparato. Lo que hace el dispositivo es dejarle a ese ingeniero algo sólido con lo que trabajar." },
-      { title: "¿Es difícil instalarlo?", description: "Enchufas el cable USB-C, pegas el dispositivo a la pared con el adhesivo de atrás y lo emparejas desde la app. Sin taladro y sin técnico. Cinco minutos." },
+      { title: "¿Es difícil instalarlo?", description: "Buscamos una instalación sencilla. Las instrucciones de fijación, alimentación, conexión y emparejamiento se concretarán tras las pruebas piloto." },
       { title: "¿Qué pasa si se corta la luz o internet?", description: "El diseño actual apunta a almacenamiento local durante una caída de red y a un puente corto con supercondensador durante un corte eléctrico. La duración exacta y el envío de extremo a extremo siguen sujetos a validación." },
       { title: "¿Cuándo sale a la venta?", description: "No hay una fecha pública firme de venta. SismoSmart sigue antes del lanzamiento; la evidencia piloto, la preparación del hardware, la certificación y la fabricación determinarán el calendario." },
     ],

@@ -10,7 +10,7 @@ export const trPages: BaseRoutePagesCopy = {
     eyebrow: "Ürün",
     title: "Evler ve küçük binalar için sismik izleme cihazı",
     description:
-      "Duvara sabitlenen, USB-C ile beslenen lansman öncesi bir cihaz. Sensör seçimi, bağlantı, raporlama ve performans pilot doğrulaması bitene kadar hedef olarak kalıyor.",
+      "SismoSmart, binadaki hareketi kaydetmek üzere geliştirdiğimiz, duvara sabitlenmesi ve USB-C üzerinden beslenmesi planlanan bir cihaz. Sensör, bağlantı ve raporlama özelliklerinin gerçek koşullardaki performansı pilot çalışmalarında doğrulanacak.",
     deviceDescription:
       "Pilot kasa duvara sabitlenmek ve USB-C ile beslenmek üzere tasarlanıyor. Nihai montaj donanımı ve yönergeleri doğrulanmış cihazla birlikte kesinleşecek.",
     meterTopLabel: "Sensör",
@@ -87,7 +87,7 @@ export const trPages: BaseRoutePagesCopy = {
     eyebrow: "Nasıl çalışır",
     title: "SismoSmart bina hareketini nasıl ölçer ve rapora dönüştürür?",
     description:
-      "Mevcut tasarım üç parçadan oluşuyor: yerel ölçüm, bağlantılı veri yolu ve uygulama/rapor katmanı. Algılama, bildirim, bulut eşleştirmesi ve rapor davranışı pilotta doğrulanacak.",
+      "SismoSmart'ın ölçümden olay kaydına uzanan tasarımını adım adım anlatıyoruz. Bağlantı, algılama ve raporlama adımlarının gerçek saha koşullarında nasıl çalışacağı henüz doğrulama aşamasında.",
     flow: [
       {
         title: "Cihazı yerleştirin",
@@ -322,7 +322,7 @@ export const trPages: BaseRoutePagesCopy = {
     eyebrow: "Basın",
     title: "Basın kiti",
     description:
-      "Medya, partner kurumlar ve röportaj talepleri için tek sayfalık kaynak.",
+      "SismoSmart'ın ne geliştirdiğini, ürünün hangi aşamada olduğunu ve basın için paylaşabildiğimiz kaynakları burada bulabilirsiniz.",
     sections: [
       {
         title: "Kısa tanım",

@@ -74,7 +74,7 @@ export const esPages: BaseRoutePagesCopy = {
     eyebrow: "Acerca de",
     title: "Vivimos en Türkiye. Queremos edificios sanos.",
     description:
-      "Nos reunimos después de los terremotos de Kahramanmaraş de 2023 y de los temblores recientes en torno a Estambul. Queríamos saber cómo responden nuestras casas y nuestra ciudad. Por eso hicimos el dispositivo.",
+      "Nos reunimos después de los terremotos de Kahramanmaraş de 2023 y de los temblores en torno a Estambul. Queríamos entender cómo reaccionan nuestras viviendas ante las sacudidas. Por eso estamos desarrollando SismoSmart.",
     story: [
       "Después de un gran terremoto en Türkiye, revisar edificios toma semanas o meses. Mientras tanto, las familias no saben si pueden volver a casa.",
       "No eliminaremos esa espera por completo. Al final tiene que entrar un ingeniero al edificio. Pero antes de que llegue puede existir una capa de datos que indique qué edificios conviene revisar primero. Eso es lo que estamos construyendo.",
