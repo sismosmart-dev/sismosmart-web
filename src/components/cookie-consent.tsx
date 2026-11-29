@@ -256,13 +256,6 @@ function consentScript(config: {
     updateClarityConsent("necessary");
   });
 
-  const stored = safeGet(config.consentKey);
-  if (stored === "accepted" || stored === "necessary") {
-    applyChoice(stored);
-    return;
-  }
-
-  banner.hidden = false;
   banner.addEventListener("click", (event) => {
     const button = event.target.closest("[data-cookie-choice]");
     if (!button) return;
@@ -272,6 +265,13 @@ function consentScript(config: {
     applyChoice(choice);
     banner.hidden = true;
   });
+
+  const stored = safeGet(config.consentKey);
+  if (stored === "accepted" || stored === "necessary") {
+    applyChoice(stored);
+  } else {
+    banner.hidden = false;
+  }
 })();
 `;
 }
