@@ -17,12 +17,19 @@ const SENSITIVE_RESULT_KEYS = new Set([
 ]);
 
 export const browserQualityRoutes = [
-  { key: "en-home", locale: "en", path: "/en" },
-  { key: "tr-home", locale: "tr", path: "/tr" },
-  { key: "en-product", locale: "en", path: "/en/product" },
-  { key: "tr-product", locale: "tr", path: "/tr/product" },
-  { key: "en-contact", locale: "en", path: "/en/contact" },
-  { key: "tr-pilot", locale: "tr", path: "/tr/pilot-program" },
+  ...["en", "tr", "es", "id", "pt", "it"].flatMap((locale) =>
+    Object.entries({
+      home: "",
+      product: "/product",
+      contact: "/contact",
+      pilot: "/pilot-program",
+    }).map(([key, segment]) => ({
+      key: `${locale}-${key}`,
+      locale,
+      path: `/${locale}${segment}`,
+      mobile: true,
+    })),
+  ),
   { key: "en-guides", locale: "en", path: "/en/guides" },
   {
     key: "tr-guide-device",
