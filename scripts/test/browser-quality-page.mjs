@@ -17,7 +17,6 @@ const ARTIFACT_ROOT = path.join(PROJECT_ROOT, ".artifacts", "browser-quality");
 
 export async function preparePage(browser, blockedExternalHosts, viewport) {
   const page = await browser.newPage();
-  await page.setBypassCSP(true);
   await page.emulateMediaFeatures([
     { name: "prefers-reduced-motion", value: "reduce" },
   ]);
@@ -59,7 +58,9 @@ export async function collectPageQuality(page, axeSource) {
       scrollWidth: document.documentElement.scrollWidth,
     };
   });
-  await page.addScriptTag({ content: axeSource });
+  // Evaluate only the trusted local axe bundle via the automation context.
+  // Do not disable the page CSP or add an executable script element.
+  await page.evaluate(axeSource);
   const axe = await page.evaluate(async () =>
     globalThis.axe.run(document, {
       runOnly: {

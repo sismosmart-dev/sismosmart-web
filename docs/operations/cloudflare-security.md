@@ -6,6 +6,22 @@ Last verified: 2026-07-20
 
 This runbook covers the Cloudflare edge policy for `sismosmart.com`, the form APIs, and provider-managed service hostnames. Cloudflare zone changes are production changes and must be applied one rule at a time, followed by an external verification and a documented rollback check.
 
+## Browser content security policy
+
+The application denies inline HTML event-handler attributes with
+`script-src-attr 'none'`. The browser quality suite keeps CSP enabled for
+the actual application, checks enforcement on all six localized homepages,
+and exercises first-party theme, navigation, consent and mock-only form
+interactions. The local axe audit is evaluated through the test automation
+context; it does not disable the document policy. Existing script-element
+and analytics source allowances remain unchanged in this incremental step.
+
+This is not a strict nonce-based CSP: script elements still need inline
+allowance for the current framework and first-party scripts. Removing that
+allowance requires separate tests for Next.js rendering and navigation,
+error pages, consent-gated analytics, and Cloudflare-injected scripts.
+Do not disable CSP or weaken unrelated directives to make a test pass.
+
 ## TLS baseline
 
 The zone-wide policy is:
