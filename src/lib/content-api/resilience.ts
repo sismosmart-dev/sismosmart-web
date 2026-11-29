@@ -10,15 +10,20 @@ export function createResilientContentReader<L, K, T>(
 ) {
   let retryAfter = 0;
   let previouslyFailed = false;
+  let failureGeneration = 0;
 
   return async (locale: L, key: K): Promise<T | null> => {
     if (now() < retryAfter) return null;
+    const generation = failureGeneration;
     try {
       const result = await read(locale, key);
-      retryAfter = 0;
-      previouslyFailed = false;
+      if (generation === failureGeneration) {
+        retryAfter = 0;
+        previouslyFailed = false;
+      }
       return result;
     } catch {
+      failureGeneration++;
       retryAfter = now() + cooldownMs;
       if (!previouslyFailed) reportFailure();
       previouslyFailed = true;

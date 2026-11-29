@@ -54,15 +54,23 @@ test("database remains disconnected unless all runtime-only settings are explici
 
 test("parameterized public query returns only approved published JSON, never drafts", async () => {
   const calls = [];
-  const database = { execute: async (sql, args) => {
-    calls.push({ sql, args });
-    return [[{ published_json: JSON.stringify(hero), draft_json: JSON.stringify({ title: "private" }) }], []];
-  } };
+  let released = 0;
+  const database = { getConnection: async () => ({
+    execute: async (sql, args) => {
+      calls.push({ sql, args });
+      return [[{ published_json: JSON.stringify(hero), draft_json: JSON.stringify({ title: "private" }) }], []];
+    },
+    release: () => { released++; },
+    destroy: () => assert.fail("Successful connection must not be destroyed"),
+  }) };
   assert.deepEqual(await readPublishedContent(database, "en", "home.hero"), hero);
   assert.equal(calls.length, 1);
   assert.match(calls[0].sql, /SELECT published_json FROM cms_content WHERE locale = \? AND content_key = \? LIMIT 1/);
   assert.deepEqual(calls[0].args, ["en", "home.hero"]);
-  assert.equal(await readPublishedContent({ execute: async () => [[], []] }, "en", "home.meta"), null);
+  assert.equal(released, 1);
+  assert.equal(await readPublishedContent({ getConnection: async () => ({
+    execute: async () => [[], []], release() {}, destroy() {},
+  }) }, "en", "home.meta"), null);
   await assert.rejects(() => readPublishedContent(database, "xx", "home.hero"), /CMS_INVALID_CONTENT_KEY/);
   await assert.rejects(() => readPublishedContent(database, "en", "unsafe.key"), /CMS_INVALID_CONTENT_KEY/);
 });
