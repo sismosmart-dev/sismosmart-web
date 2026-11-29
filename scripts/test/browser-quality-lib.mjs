@@ -38,6 +38,20 @@ export const browserQualityRoutes = [
   },
 ];
 
+const desktopViewport = { width: 1440, height: 900 };
+const mobileViewport = { width: 390, height: 844, isMobile: true };
+const narrowViewport = { width: 320, height: 700, isMobile: true };
+
+export const browserQualityPageScenarios = [
+  ...browserQualityRoutes.map((route) => ({
+    ...route, key: `${route.key}-desktop`, viewport: desktopViewport,
+  })),
+  ...browserQualityRoutes.filter((route) => route.mobile).flatMap((route) => [
+    { ...route, key: `${route.key}-mobile`, viewport: mobileViewport },
+    { ...route, key: `${route.key}-narrow`, viewport: narrowViewport },
+  ]),
+];
+
 function finiteNumber(value) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;

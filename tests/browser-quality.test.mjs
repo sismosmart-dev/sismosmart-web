@@ -46,11 +46,26 @@ test("browser route policy covers four essential journeys in every supported loc
   assert.equal(new Set(browserQualityRoutes.map((route) => route.key)).size, 26);
 });
 
-test("browser mobile policy exercises all essential localized journeys", () => {
-  const runner = readText("scripts/test/browser-quality.mjs");
-  assert.match(runner, /browserQualityRoutes\.filter\(\(item\) =>\s*item\.mobile\s*,?\s*\)/);
-  assert.equal(browserQualityRoutes.filter((route) => route.mobile).length, 24);
+test("browser viewport matrix includes narrow reflow for every essential localized journey", async () => {
+  const { browserQualityPageScenarios } = await import("../scripts/test/browser-quality-lib.mjs");
+  assert.ok(Array.isArray(browserQualityPageScenarios), "page scenario matrix must be defined");
+  assert.equal(browserQualityPageScenarios.length, 74);
+  assert.equal(new Set(browserQualityPageScenarios.map((scenario) => scenario.key)).size, 74);
+  for (const route of browserQualityRoutes) {
+    assert.deepEqual(
+      browserQualityPageScenarios.filter((scenario) => scenario.path === route.path)
+        .map((scenario) => scenario.viewport.width).sort((a, b) => a - b),
+      route.mobile ? [320, 390, 1440] : [1440],
+    );
+  }
+  assert.match(readText("scripts/test/browser-quality.mjs"), /for \(const scenario of browserQualityPageScenarios\)/);
 });
+
+test("browser runner invokes the six-locale keyboard journey", () => {
+  const runner = readText("scripts/test/browser-quality.mjs");
+  assert.match(runner, /runKeyboardScenarios\(\{/);
+});
+
 
 test("only serious and critical axe violations block CI", () => {
   const violations = [
