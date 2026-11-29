@@ -270,3 +270,115 @@ test("waitlist API rejects invalid pilot requests before forwarding", async (t) 
   }
   assert.equal(forward.mock.callCount(), 0);
 });
+
+test("body reader times out stalled requests and cancels without waiting for the producer", async () => {
+  let cancelled = false;
+  let fallback;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("{"));
+      fallback = setTimeout(() => controller.close(), 150);
+    },
+    cancel() {
+      cancelled = true;
+      clearTimeout(fallback);
+      return new Promise(() => {});
+    },
+  });
+  try {
+    const request = new Request("https://example.test/api/contact", {
+      body: stream, method: "POST", duplex: "half",
+    });
+    const result = await Promise.race([
+      readLimitedJsonBody(request, maxFormBodyBytes, 20),
+      new Promise((resolve) => setTimeout(() => resolve("still waiting"), 300)),
+    ]);
+    assert.deepEqual(result, { code: "REQUEST_BODY_TIMEOUT", ok: false });
+    assert.equal(cancelled, true);
+    assert.equal(stream.locked, false);
+  } finally {
+    clearTimeout(fallback);
+  }
+});
+
+test("body reader converts stream failures to a controlled invalid JSON result", async () => {
+  const request = new Request("https://example.test/api/contact", {
+    body: new ReadableStream({
+      pull(controller) { controller.error(new Error("synthetic broken stream")); },
+    }),
+    method: "POST", duplex: "half",
+  });
+  assert.deepEqual(await readLimitedJsonBody(request), { code: "INVALID_JSON", ok: false });
+});
+
+test("oversize streaming rejection does not wait on producer cancellation", async () => {
+  let cancelled = false;
+  const request = new Request("https://example.test/api/contact", {
+    body: new ReadableStream({
+      start(controller) { controller.enqueue(new Uint8Array(9)); },
+      cancel() { cancelled = true; return new Promise(() => {}); },
+    }),
+    method: "POST", duplex: "half",
+  });
+  const result = await Promise.race([
+    readLimitedJsonBody(request, 8, 20),
+    new Promise((resolve) => setTimeout(() => resolve("still waiting"), 300)),
+  ]);
+  assert.deepEqual(result, { code: "PAYLOAD_TOO_LARGE", ok: false });
+  assert.equal(cancelled, true);
+  assert.equal(request.body.locked, false);
+});
+
+test("body deadline applies to the whole stream, not individual chunks", async () => {
+  let interval, fallback;
+  const stream = new ReadableStream({
+    start(controller) {
+      interval = setInterval(() => controller.enqueue(new Uint8Array([32])), 5);
+      fallback = setTimeout(() => { clearInterval(interval); controller.close(); }, 200);
+    },
+    cancel() { clearInterval(interval); clearTimeout(fallback); },
+  });
+  try {
+    const request = new Request("https://example.test/api/contact", {
+      body: stream, method: "POST", duplex: "half",
+    });
+    assert.deepEqual(await readLimitedJsonBody(request, 1024, 40), {
+      code: "REQUEST_BODY_TIMEOUT", ok: false,
+    });
+  } finally {
+    clearInterval(interval);
+    clearTimeout(fallback);
+  }
+});
+
+test("public form routes return HTTP 408 for a stalled body without forwarding", async (t) => {
+  const { POST: contact } = await import("../src/app/api/contact/route.ts");
+  const { POST: waitlist } = await import("../src/app/api/waitlist/route.ts");
+  const forward = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("unexpected forwarding");
+  });
+  const fixtures = [contact, waitlist].map((handler) => {
+    let fallback;
+    const stream = new ReadableStream({
+      start(controller) { fallback = setTimeout(() => controller.close(), 5500); },
+      cancel() { clearTimeout(fallback); },
+    });
+    return {
+      handler,
+      request: new Request("https://example.test/api/form", {
+        body: stream, method: "POST", duplex: "half",
+      }),
+      cleanup: () => clearTimeout(fallback),
+    };
+  });
+  try {
+    const responses = await Promise.all(fixtures.map(({ handler, request }) => handler(request)));
+    for (const response of responses) {
+      assert.equal(response.status, 408);
+      assert.deepEqual(await response.json(), { code: "REQUEST_BODY_TIMEOUT", ok: false });
+    }
+    assert.equal(forward.mock.callCount(), 0);
+  } finally {
+    for (const fixture of fixtures) fixture.cleanup();
+  }
+});

@@ -67,7 +67,7 @@ export async function handleFormRequest(
   if (!bodyResult.ok) {
     return NextResponse.json(
       { code: bodyResult.code, ok: false },
-      { status: bodyResult.code === "PAYLOAD_TOO_LARGE" ? 413 : 400 },
+      { status: bodyResult.code === "PAYLOAD_TOO_LARGE" ? 413 : bodyResult.code === "REQUEST_BODY_TIMEOUT" ? 408 : 400 },
     );
   }
 

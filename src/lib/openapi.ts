@@ -4,6 +4,7 @@ import {
   pilotPathPattern,
   pilotRequiredTextFields,
   rateLimitWindowMs,
+  requestBodyTimeoutMs,
 } from "@/app/api/_lib/validation";
 import { locales, siteConfig } from "@/lib/site";
 
@@ -72,7 +73,7 @@ function submissionOperation(
   const label = target === "contact" ? "contact message" : "waitlist application";
 
   return {
-    description: `Validates and forwards a public ${label}. Request bodies are limited to ${maxFormBodyBytes} bytes. The current process allows ${maxRequestsPerWindow} requests per client during each ${rateLimitWindowMs / 60_000}-minute window.`,
+    description: `Validates and forwards a public ${label}. Request bodies are limited to ${maxFormBodyBytes} bytes and a ${requestBodyTimeoutMs / 1_000}-second read deadline. The current process allows ${maxRequestsPerWindow} requests per client during each ${rateLimitWindowMs / 60_000}-minute window.`,
     operationId: `submit${target === "contact" ? "Contact" : "Waitlist"}Form`,
     requestBody: {
       content: {
@@ -89,6 +90,10 @@ function submissionOperation(
       ),
       "400": jsonResponse(
         "The request body is invalid JSON or fails validation.",
+        "#/components/schemas/ErrorResponse",
+      ),
+      "408": jsonResponse(
+        "The request body was not received before the read deadline.",
         "#/components/schemas/ErrorResponse",
       ),
       "413": jsonResponse(
@@ -133,6 +138,7 @@ export const openApiDocument = {
           code: {
             enum: [
               "INVALID_JSON",
+              "REQUEST_BODY_TIMEOUT",
               "PAYLOAD_TOO_LARGE",
               "RATE_LIMITED",
               "VALIDATION_FAILED",

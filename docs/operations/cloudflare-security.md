@@ -68,7 +68,8 @@ Cloudflare's `http.request.body.size` field requires Enterprise. The authoritati
 - Maximum request body: 32 KiB (`32 * 1024` bytes)
 - Enforcement: declared `Content-Length` check plus streaming byte count
 - Oversized response: HTTP `413` with `PAYLOAD_TOO_LARGE`
-- Malformed JSON response: HTTP `400` with `INVALID_JSON`
+- Malformed JSON or failed read: HTTP `400` with `INVALID_JSON`
+- Absolute body-read deadline: four seconds; HTTP `408` with `REQUEST_BODY_TIMEOUT` if exceeded
 
 The post-deploy verifier submits oversized payloads to both form endpoints and requires HTTP `413`.
 

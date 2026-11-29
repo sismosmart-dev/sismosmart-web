@@ -5,14 +5,16 @@ import { locales } from "@/lib/site";
 export const rateLimitWindowMs = 10 * 60 * 1000;
 export const maxRequestsPerWindow = 8;
 export const maxFormBodyBytes = 32 * 1024;
+export const requestBodyTimeoutMs = 4_000;
 
 export type LimitedJsonResult =
   | { ok: true; value: unknown }
-  | { code: "INVALID_JSON" | "PAYLOAD_TOO_LARGE"; ok: false };
+  | { code: "INVALID_JSON" | "PAYLOAD_TOO_LARGE" | "REQUEST_BODY_TIMEOUT"; ok: false };
 
 export async function readLimitedJsonBody(
   request: Request,
   maxBytes = maxFormBodyBytes,
+  timeoutMs = requestBodyTimeoutMs,
 ): Promise<LimitedJsonResult> {
   const declaredLength = request.headers.get("content-length");
   if (declaredLength) {
@@ -29,21 +31,41 @@ export async function readLimitedJsonBody(
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let totalBytes = 0;
+  let timedOut = false;
+  let completed = false;
+  const deadline = performance.now() + timeoutMs;
+  const cancel = () => {
+    // Cancellation settles pending reads but its producer may never acknowledge it.
+    void reader.cancel().catch(() => undefined);
+  };
+  const timer = setTimeout(() => {
+    timedOut = true;
+    cancel();
+  }, timeoutMs);
 
   try {
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
+      if (timedOut || performance.now() >= deadline) {
+        return { code: "REQUEST_BODY_TIMEOUT", ok: false };
+      }
+      if (done) {
+        completed = true;
+        break;
+      }
       if (!value) continue;
 
       totalBytes += value.byteLength;
       if (totalBytes > maxBytes) {
-        await reader.cancel("payload too large").catch(() => undefined);
         return { code: "PAYLOAD_TOO_LARGE", ok: false };
       }
       chunks.push(value);
     }
+  } catch {
+    return { code: timedOut ? "REQUEST_BODY_TIMEOUT" : "INVALID_JSON", ok: false };
   } finally {
+    clearTimeout(timer);
+    if (!completed && !timedOut) cancel();
     reader.releaseLock();
   }
 

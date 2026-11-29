@@ -4,6 +4,10 @@
 
 The contact and waitlist/pilot APIs accept bounded JSON, validate it server-side, reject honeypot submissions, apply a best-effort rate limit, and forward a controlled envelope to a server-only HTTP(S) endpoint. Browser code never receives the forwarding endpoint or authorization token.
 
+## Request body deadline
+
+Public form and CMS admin JSON readers enforce their existing byte limits and an absolute four-second read deadline. Incomplete bodies return HTTP 408 (`REQUEST_BODY_TIMEOUT`); failed reads return HTTP 400 (`INVALID_JSON`), and oversized bodies retain HTTP 413. Cancellation does not wait for the stream producer. The deadline covers the read, not downstream processing.
+
 ## Forwarding contract
 
 The runtime sends one non-idempotent `POST` containing:
