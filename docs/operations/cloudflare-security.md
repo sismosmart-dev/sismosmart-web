@@ -75,6 +75,49 @@ The post-deploy verifier submits oversized payloads to both form endpoints and r
 
 Reference: <https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.size/>
 
+## Dynamic content cache policy
+
+Reviewed on 2026-11-29. The localized public pages and their Markdown
+representations are generated on demand. Do not apply a shared edge
+cache rule based on the presence of `text/html` in the Accept header:
+HTML, Markdown, and framework navigation payloads can use the same URL.
+
+The policy for the root, all six locale page trees (including direct
+localized `.md` URLs), and internal Markdown routes is edge cache
+**bypass**, with browser TTL set to **respect origin**. Preserve the
+zone's normal static asset caching and avoid a global cache TTL change.
+Dynamic HTML and RSC responses must retain origin `no-store`; Markdown
+must retain `max-age=0, must-revalidate` and `Vary: Accept`. The normal
+static image and fingerprinted build-asset cache policies remain separate.
+
+Before a change, record the previous enabled rule and exact parameters
+in the private operations inventory, validate the replacement using the
+provider's non-persisting rule validation, and measure ordinary cold and
+warm public GETs. Run the local production browser quality suite to
+verify weighted HTML/Markdown negotiation, all six locales, HEAD, RSC
+navigation, errors and static asset eligibility without touching live
+form endpoints. Apply one scoped rule, read it back, then verify:
+
+- Dynamic HTML and Markdown: correct representation, origin browser
+  cache directives, and no shared edge HIT.
+- Ordinary public routes: tokenless public health passes.
+- A normal static asset: correct content type and cache HIT on a repeated
+  request.
+- Record bounded before/after latency samples; do not treat them as
+  load or capacity evidence. A previously cached browser response may
+  remain stale until its prior TTL expires; a CDN purge cannot clear it.
+
+Restore only the previous rule if the new policy causes a health or
+correctness regression, after checking that no other operator has changed
+the ruleset. Recheck public health and record the result. Do not purge the
+entire zone or change TLS, WAF, DNS, API policies, or hosting to compensate
+for a cache rule. Verify publication freshness and weighted negotiation
+against the actual released revision before closing release acceptance.
+Do not publish test CMS content or send real forms merely to test caching.
+
+References: <https://developers.cloudflare.com/cache/how-to/cache-rules/settings/>
+and <https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/>.
+
 ## Provider-managed service host policy
 
 These records are intentionally DNS-only because they terminate provider-managed mail, calendar, contact, FTP, cPanel, or webmail services outside the proxied application path. DNS-only records expose the origin address and do not receive the zone's Cloudflare WAF or visitor TLS policy.
