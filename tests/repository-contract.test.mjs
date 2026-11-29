@@ -1187,3 +1187,18 @@ test("Lighthouse replacement is weekly, tokenless, opt-in and never chained to d
   assert.match(workflow, /temporaryPublicStorage: false/);
   assert.doesNotMatch(workflow, /workflow_run:|secrets\.|DOPPLER_TOKEN|production-deploy|deploy:\s|ssh|cpanel/i);
 });
+
+test("developer quality guidance distinguishes Linux/WSL gates from native Windows checks", () => {
+  for (const file of ["README.md", "CONTRIBUTING.md", "AGENTS.md"]) {
+    const guidance = readText(file);
+    assert.match(guidance, /WSL\s*2/i, file);
+    assert.match(guidance, /POSIX/i, file);
+    assert.match(guidance, /npm test/, file);
+  }
+  const contributing = readText("CONTRIBUTING.md");
+  const packageJson = JSON.parse(readText("package.json"));
+  assert.equal(packageJson.scripts["doppler:ci"], "npm run verify:ci");
+  assert.match(contributing, /npm run verify:ci/);
+  assert.match(contributing, /compatibility alias/i);
+  assert.match(contributing, /does not require Doppler/i);
+});

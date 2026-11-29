@@ -33,7 +33,7 @@ Agent-facing materials must not make stronger product claims than the correspond
 
 ## Getting started
 
-Use the Node.js version pinned in [`.nvmrc`](.nvmrc):
+Use Linux (including Ubuntu in WSL 2 on Windows) and the Node.js version pinned in [`.nvmrc`](.nvmrc). In WSL, keep the checkout and its independently installed dependencies on the Linux filesystem; do not share `node_modules` with native Windows.
 
 ```bash
 nvm use
@@ -45,6 +45,8 @@ Open [http://localhost:3000/en](http://localhost:3000/en). The root path, [http:
 
 ### Local quality checks
 
+Run the complete suite on Linux or WSL 2. Deployment, shell and file-permission tests require POSIX semantics. Native Windows is suitable for focused application tests, lint, typecheck and build, but a native Windows `npm test` run is not a substitute for the complete Linux gate.
+
 ```bash
 npm run lint
 npm run typecheck
@@ -54,7 +56,7 @@ npm audit --audit-level=high
 npm run test:browser
 ```
 
-For the authorized Doppler-backed CI configuration, run `npm run doppler:ci`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the dependency allowlist, environment requirements, and pull request checks.
+Run `npm run verify:ci` for lint, typecheck, tests and build. The historical `npm run doppler:ci` command is a compatibility alias for the same credential-free checks. See [CONTRIBUTING.md](CONTRIBUTING.md) for environment requirements and pull request checks.
 
 **Never commit** real `.env` files, credentials, customer data, private origin details, cookies, generated deployment bundles, or infrastructure exports. [`.env.example`](.env.example) provides an empty configuration-key schema; Doppler is the canonical source for protected configuration.
 

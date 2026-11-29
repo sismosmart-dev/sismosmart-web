@@ -30,6 +30,8 @@ Install dependencies with:
 npm ci
 ```
 
+Run the required quality gates on Linux or WSL 2, using the pinned Node.js version. The full `npm test` suite exercises POSIX shell, permissions and deployment behavior; native Windows focused checks do not replace this gate. Keep platform-specific dependency installations separate.
+
 Run the required quality gates with:
 
 ```bash
