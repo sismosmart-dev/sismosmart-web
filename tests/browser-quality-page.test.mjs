@@ -53,7 +53,6 @@ test("page preparation preserves deterministic setup and request isolation", asy
 
   assert.equal(await preparePage(browser, blocked, viewport), page);
   assert.deepEqual(calls, [
-    ["csp", true],
     ["media", [{ name: "prefers-reduced-motion", value: "reduce" }]],
     ["cache", false],
     ["viewport", viewport],
@@ -105,12 +104,17 @@ test("page quality collection preserves DOM, axe, duplicate, and layout evidence
   ];
   const scripts = [];
   const page = {
-    addScriptTag: async (options) => scripts.push(options),
-    evaluate: async () => evaluations.shift(),
+    evaluate: async (source) => {
+      if (typeof source === "string") {
+        scripts.push(source);
+        return;
+      }
+      return evaluations.shift();
+    },
   };
 
   const quality = await collectPageQuality(page, "synthetic axe source");
-  assert.deepEqual(scripts, [{ content: "synthetic axe source" }]);
+  assert.deepEqual(scripts, ["synthetic axe source"]);
   assert.deepEqual(quality, {
     blockingAxe: [
       {

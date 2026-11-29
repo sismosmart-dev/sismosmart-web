@@ -198,3 +198,59 @@ export async function runContentNegotiationScenario({ baseUrl }) {
   }
   return { key: "content-negotiation", locale: "en", path: "/en/product", status: 200 };
 }
+
+export async function runCspScenario({ baseUrl, blockedExternalHosts, browser }) {
+  const page = await preparePage(browser, blockedExternalHosts, { width: 1440, height: 900 });
+  try {
+    for (const locale of ["en", "tr", "es", "id", "pt", "it"]) {
+      const response = await page.goto(`${baseUrl}/${locale}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+      if (response?.status() !== 200) throw new Error("CSP page unavailable: " + locale);
+      const probe = await page.evaluate(async () => {
+        const button = document.createElement("button");
+        button.hidden = true;
+        button.setAttribute("onclick", "this.dataset.cspProbe = 'executed'");
+        document.body.append(button);
+        try {
+          let timer;
+          const violation = new Promise((resolve) => {
+            function handle(event) {
+              if (event.effectiveDirective === "script-src-attr" && event.disposition === "enforce") {
+                clearTimeout(timer);
+                document.removeEventListener("securitypolicyviolation", handle);
+                resolve(true);
+              }
+            }
+            document.addEventListener("securitypolicyviolation", handle);
+            timer = setTimeout(() => {
+              document.removeEventListener("securitypolicyviolation", handle);
+              resolve(false);
+            }, 2_000);
+          });
+          button.click();
+          if (button.dataset.cspProbe === "executed") return { executed: true, blocked: false };
+          return { executed: false, blocked: await violation };
+        } finally {
+          button.remove();
+        }
+      });
+      if (probe.executed || !probe.blocked) throw new Error("Inline event handler was not blocked by CSP: " + locale);
+      const policy = response.headers()["content-security-policy"] ?? "";
+      if (!policy.split(";").some((directive) => directive.trim() === "script-src-attr 'none'")) {
+        throw new Error("Inline event handler policy missing: " + locale);
+      }
+    }
+    // An intentional script element still powers the first-party theme control.
+    const theme = await page.$eval("[data-theme-toggle]", (button) => button.getAttribute("aria-pressed"));
+    await page.click("[data-theme-toggle]");
+    await page.waitForFunction((previous) => document.querySelector("[data-theme-toggle]")?.getAttribute("aria-pressed") !== previous, { timeout: 5_000 }, theme);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const persisted = await page.$eval("[data-theme-toggle]", (button) => button.getAttribute("aria-pressed"));
+    if (persisted === theme) throw new Error("Theme choice did not persist with CSP enabled");
+    return { key: "csp-inline-handlers", locale: "it", path: "/it", status: 200 };
+  } catch (error) {
+    await screenshotFailure(page, "csp-inline-handlers").catch(() => {});
+    throw error;
+  } finally {
+    await page.close();
+  }
+}

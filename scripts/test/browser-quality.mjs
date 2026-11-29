@@ -30,6 +30,7 @@ import { runFormReliabilityScenarios, runFormScenarios } from "./browser-quality
 import {
   runConsentScenario,
   runContentNegotiationScenario,
+  runCspScenario,
   runNavigationScenario,
 } from "./browser-quality-interactions.mjs";
 import { publishBrowserQualityReport } from "./browser-quality-report.mjs";
@@ -114,6 +115,7 @@ export async function runBrowserQuality() {
 
     for (const [key, task] of [
       ["content-negotiation", () => runContentNegotiationScenario({ baseUrl: app.baseUrl })],
+      ["csp-inline-handlers", () => runCspScenario({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       [
         "navigation",
         () =>
