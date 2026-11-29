@@ -205,35 +205,25 @@ export async function runCspScenario({ baseUrl, blockedExternalHosts, browser })
     for (const locale of ["en", "tr", "es", "id", "pt", "it"]) {
       const response = await page.goto(`${baseUrl}/${locale}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
       if (response?.status() !== 200) throw new Error("CSP page unavailable: " + locale);
-      const probe = await page.evaluate(async () => {
+      const probe = await page.evaluate(() => {
         const button = document.createElement("button");
         button.hidden = true;
+        // The ordinary listener is a positive control for actual event dispatch.
+        // A violation report is asynchronous and may be delayed or suppressed;
+        // the enforced header and synchronous handler outcome are the contract.
+        let dispatched = false;
+        button.addEventListener("click", () => { dispatched = true; });
         button.setAttribute("onclick", "this.dataset.cspProbe = 'executed'");
         document.body.append(button);
         try {
-          let timer;
-          const violation = new Promise((resolve) => {
-            function handle(event) {
-              if (event.effectiveDirective === "script-src-attr" && event.disposition === "enforce") {
-                clearTimeout(timer);
-                document.removeEventListener("securitypolicyviolation", handle);
-                resolve(true);
-              }
-            }
-            document.addEventListener("securitypolicyviolation", handle);
-            timer = setTimeout(() => {
-              document.removeEventListener("securitypolicyviolation", handle);
-              resolve(false);
-            }, 2_000);
-          });
           button.click();
-          if (button.dataset.cspProbe === "executed") return { executed: true, blocked: false };
-          return { executed: false, blocked: await violation };
+          return { dispatched, executed: button.dataset.cspProbe === "executed" };
         } finally {
           button.remove();
         }
       });
-      if (probe.executed || !probe.blocked) throw new Error("Inline event handler was not blocked by CSP: " + locale);
+      if (!probe.dispatched) throw new Error("CSP probe event did not dispatch: " + locale);
+      if (probe.executed) throw new Error("Inline event handler executed despite CSP: " + locale);
       const policy = response.headers()["content-security-policy"] ?? "";
       if (!policy.split(";").some((directive) => directive.trim() === "script-src-attr 'none'")) {
         throw new Error("Inline event handler policy missing: " + locale);
