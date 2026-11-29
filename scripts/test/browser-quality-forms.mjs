@@ -240,3 +240,98 @@ export async function runFormScenarios({
   validateForwardingRecords(records);
   return results;
 }
+
+const publicFormCases = [
+  { key: "contact", path: "/en/contact", locale: "en", selector: 'form[data-analytics-form="contact"]', fields: { name: "Synthetic Visitor", email: "synthetic@example.invalid", subject: "Test subject", message: "Synthetic test message." } },
+  { key: "waitlist", path: "/en", locale: "en", selector: 'form[data-analytics-form="waitlist"]', fields: { email: "synthetic@example.invalid" } },
+  { key: "pilot", path: "/tr/pilot-program", locale: "tr", selector: 'form[data-analytics-form="pilot_program"]', fields: { name: "Synthetic Visitor", email: "synthetic@example.invalid", organization: "Example", country: "Test", role: "Engineer", number_of_buildings: "2", interest_type: "campuses", building_type: "campus", message: "Synthetic test message." } },
+];
+
+export async function runFormReliabilityScenarios({ baseUrl, blockedExternalHosts, browser }) {
+  const results = [];
+  for (const scenario of publicFormCases) {
+    const page = await preparePage(browser, blockedExternalHosts, { width: 390, height: 844, isMobile: true });
+    try {
+      await page.setJavaScriptEnabled(false);
+      await page.goto(baseUrl + scenario.path, { waitUntil: "domcontentloaded" });
+      const fallback = await page.$eval(scenario.selector, (form) => ({
+        post: form.method === "post",
+        disabled: form.querySelector('[type="submit"]').disabled,
+        alternative: Boolean(form.querySelector("[data-form-fallback] a[href^='mailto:']") && !form.querySelector("[data-form-fallback]").hidden),
+      }));
+      if (!fallback.post || !fallback.disabled || !fallback.alternative) {
+        throw new Error(scenario.key + ": unsafe or unusable no-JavaScript fallback.");
+      }
+
+      await page.setJavaScriptEnabled(true);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await chooseNecessaryConsentIfVisible(page);
+      const ready = await page.$eval(scenario.selector, (form) =>
+        !form.querySelector('[type="submit"]').disabled && form.querySelector("[data-form-fallback]").hidden);
+      if (!ready) throw new Error(scenario.key + ": JavaScript did not enable the form.");
+
+      // Intercept in the browser itself. No synthetic submissions leave this page.
+      await page.evaluate((selector, fields) => {
+        const form = document.querySelector(selector);
+        for (const [key, value] of Object.entries(fields)) form.elements[key].value = value;
+        form.elements.consent.checked = true;
+        window.__testFormRequests = 0;
+        window.fetch = async () => {
+          window.__testFormRequests++;
+          await new Promise((resolve) => setTimeout(resolve, 25));
+          return new Response(JSON.stringify({ ok: false }), { status: 200, headers: { "content-type": "application/json" } });
+        };
+        form.requestSubmit();
+        form.requestSubmit();
+      }, scenario.selector, scenario.fields);
+      await page.waitForFunction((selector) => document.querySelector(selector + " [data-form-status]").dataset.state, { timeout: 5000 }, scenario.selector);
+      const failed = await page.$eval(scenario.selector, (form) => ({
+        state: form.querySelector("[data-form-status]").dataset.state,
+        email: form.elements.email.value,
+        disabled: form.querySelector('[type="submit"]').disabled,
+        requests: window.__testFormRequests,
+      }));
+      if (failed.state !== "error" || failed.email !== scenario.fields.email || failed.disabled || failed.requests !== 1) {
+        throw new Error(scenario.key + ": false success, lost input or duplicate submission.");
+      }
+
+      if (scenario.key === "contact") {
+        for (const kind of ["html", "malformed", "timeout"]) {
+          await page.evaluate((selector, kind) => {
+            const form = document.querySelector(selector);
+            window.fetch = async (_url, options) => {
+              if (kind === "html") return new Response("<html>Unexpected</html>", { status: 200, headers: { "content-type": "text/html" } });
+              if (kind === "malformed") return new Response("{", { status: 200, headers: { "content-type": "application/json" } });
+              window.__testTimeoutSignal = options.signal;
+              if (!options.signal) throw new Error("No abort signal");
+              return new Promise((_resolve, reject) => {
+                if (options.signal.aborted) reject(options.signal.reason);
+                else options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true });
+              });
+            };
+            // Keep the real cancellation path but shorten the timer in the fixture.
+            if (kind === "timeout") {
+              const originalTimeout = AbortSignal.timeout.bind(AbortSignal);
+              AbortSignal.timeout = () => originalTimeout(50);
+            }
+            form.requestSubmit();
+          }, scenario.selector, kind);
+          await page.waitForFunction((selector) => {
+            const form = document.querySelector(selector);
+            return form.querySelector("[data-form-status]").dataset.state === "error" && !form.querySelector('[type="submit"]').disabled;
+          }, { timeout: 5000 }, scenario.selector);
+          const email = await page.$eval(scenario.selector, (form) => form.elements.email.value);
+          if (email !== scenario.fields.email) throw new Error("Contact input lost after " + kind + ".");
+          if (kind === "timeout" && !(await page.evaluate(() => window.__testTimeoutSignal?.aborted === true))) throw new Error("Contact timeout did not abort the request.");
+        }
+      }
+      results.push({ key: scenario.key + "-form-reliability", locale: scenario.locale, path: scenario.path, status: 200 });
+    } catch (error) {
+      await screenshotFailure(page, scenario.key + "-form-reliability").catch(() => {});
+      throw error;
+    } finally {
+      await page.close();
+    }
+  }
+  return results;
+}

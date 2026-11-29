@@ -1,3 +1,4 @@
+import { FormFallback } from "@/components/form-fallback";
 import { JsonFormScript } from "@/components/json-form-script";
 import { Button } from "@/components/ui/button";
 import { ConsentCheckbox, FormStatus, TextInput } from "@/components/ui/field";
@@ -34,8 +35,10 @@ export function LaunchInterestForm({
   return (
     <>
       <form
+        method="post"
         className="space-y-4"
         data-analytics-form="waitlist"
+        action={endpoint}
         data-endpoint={endpoint}
         data-error={errorMessage}
         data-json-form=""
@@ -44,6 +47,7 @@ export function LaunchInterestForm({
         data-rate-limited={rateLimitedMessage}
         data-success={successMessage}
       >
+        <FormFallback locale={locale} />
         <input name="locale" type="hidden" value={locale} />
         <input name="source" type="hidden" value="homepage-newsletter" />
         <label className="sr-only" aria-hidden="true">
@@ -69,7 +73,7 @@ export function LaunchInterestForm({
             required
             type="email"
           />
-          <Button className="sm:min-h-[3.25rem]" data-idle-label={buttonLabel} type="submit">
+          <Button className="sm:min-h-[3.25rem]" data-idle-label={buttonLabel} disabled type="submit">
             {buttonLabel}
           </Button>
         </div>

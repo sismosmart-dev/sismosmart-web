@@ -1,3 +1,4 @@
+import { FormFallback } from "@/components/form-fallback";
 import { JsonFormScript } from "@/components/json-form-script";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,8 +23,10 @@ export function ContactForm({ copy, locale }: ContactFormProps) {
   return (
     <>
       <form
+        method="post"
         className="space-y-4"
         data-analytics-form="contact"
+        action={endpoint}
         data-endpoint={endpoint}
         data-error={copy.errorMessage}
         data-json-form=""
@@ -32,6 +35,7 @@ export function ContactForm({ copy, locale }: ContactFormProps) {
         data-rate-limited={copy.rateLimitedMessage}
         data-success={copy.successMessage}
       >
+        <FormFallback locale={locale} />
         <input name="locale" type="hidden" value={locale} />
         <input name="source" type="hidden" value="contact-page" />
         <label className="sr-only" aria-hidden="true">
@@ -67,7 +71,7 @@ export function ContactForm({ copy, locale }: ContactFormProps) {
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm leading-6 text-fg-subtle">{copy.note}</p>
-          <Button data-idle-label={copy.buttonLabel} type="submit">
+          <Button data-idle-label={copy.buttonLabel} disabled type="submit">
             {copy.buttonLabel}
           </Button>
         </div>

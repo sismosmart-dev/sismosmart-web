@@ -26,7 +26,7 @@ import {
 } from "./browser-quality-server.mjs";
 export { isAddressInUseFailure } from "./browser-quality-server.mjs";
 import { runPageScenario } from "./browser-quality-page.mjs";
-import { runFormScenarios } from "./browser-quality-forms.mjs";
+import { runFormReliabilityScenarios, runFormScenarios } from "./browser-quality-forms.mjs";
 import {
   runConsentScenario,
   runNavigationScenario,
@@ -129,6 +129,10 @@ export async function runBrowserQuality() {
             blockedExternalHosts,
             browser,
           }),
+      ],
+      [
+        "form-reliability",
+        () => runFormReliabilityScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser }),
       ],
       [
         "forms",
