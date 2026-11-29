@@ -16,7 +16,8 @@ export async function getCmsPool() {
   if (!config) return null;
   if (!pool) {
     const { createPool } = await import("mysql2/promise");
-    pool = createPool({
+    // Concurrent first reads may resume after another read initialized the pool.
+    pool ??= createPool({
       ...config,
       connectTimeout: 1_500,
       waitForConnections: true,

@@ -41,3 +41,64 @@ test("optional CMS disabled/missing overrides do not trigger retries or warnings
   for (let i = 0; i < 5; i++) assert.equal(await read("en", "home.hero"), null);
   assert.equal(count, 0);
 });
+
+test("published read deadline includes connection acquisition and releases a late connection without querying", async () => {
+  const { readPublishedContent } = await import("../src/lib/content-api/query.ts");
+  let acquire, released = 0, queried = 0;
+  const database = {
+    execute: () => new Promise(() => {}),
+    getConnection: () => new Promise((resolve) => { acquire = resolve; }),
+  };
+  const result = readPublishedContent(database, "en", "home.hero", 20);
+  await assert.rejects(Promise.race([
+    result,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("TEST_GUARD")), 300)),
+  ]), /CMS_PUBLIC_READ_TIMEOUT/);
+  acquire({
+    execute: async () => { queried++; return [[], []]; },
+    release: () => { released++; },
+    destroy: () => assert.fail("Unused connection must be released"),
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(released, 1);
+  assert.equal(queried, 0);
+});
+
+test("published read destroys the connection on a stalled query, never releases it back", async () => {
+  const { readPublishedContent } = await import("../src/lib/content-api/query.ts");
+  let destroyed = 0, released = 0, rejectQuery;
+  const connection = {
+    execute: () => new Promise((_, reject) => { rejectQuery = reject; }),
+    destroy: () => { destroyed++; },
+    release: () => { released++; },
+  };
+  const database = { execute: connection.execute, getConnection: async () => connection };
+  await assert.rejects(Promise.race([
+    readPublishedContent(database, "en", "home.hero", 20),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("TEST_GUARD")), 300)),
+  ]), /CMS_PUBLIC_READ_TIMEOUT/);
+  assert.equal(destroyed, 1);
+  assert.equal(released, 0);
+  rejectQuery(new Error("late driver error"));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(released, 0);
+});
+
+test("a successful concurrent read does not clear a newer failure cooldown", async () => {
+  let now = 1000, calls = 0, finish;
+  const read = createResilientContentReader(async (_locale, key) => {
+    calls++;
+    if (key === "pending") return new Promise((resolve) => { finish = resolve; });
+    if (key === "failure") throw new Error("synthetic outage");
+    return { title: "Recovered" };
+  }, { now: () => now });
+  const pending = read("en", "pending");
+  assert.equal(await read("en", "failure"), null);
+  finish({ title: "Earlier read" });
+  assert.deepEqual(await pending, { title: "Earlier read" });
+  assert.equal(await read("en", "new"), null);
+  assert.equal(calls, 2);
+  now += 15_000;
+  assert.deepEqual(await read("en", "new"), { title: "Recovered" });
+  assert.equal(calls, 3);
+});

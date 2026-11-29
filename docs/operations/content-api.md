@@ -74,9 +74,14 @@ the existing TypeScript copy as safe fallback. The homepage HTML, page metadata
 and homepage JSON-LD use the same resolved, validated copy. Other pages remain
 static until migrated in #29. Dynamic route cost is limited to six homepages,
 with up to two read queries per request and at most two local DB connections per
-Node/Passenger worker. Initial DB connection timeout is 1.5 seconds. An optional
-CMS outage triggers a 15-second per-worker backoff to serve the existing
-source-controlled copy rather than repeatedly connecting to a failed database.
+Node/Passenger worker. Initial DB connection timeout is 1.5 seconds. Each
+public database read has a two-second total deadline including pool acquisition
+and execution. A late-acquired connection is returned unused; a timed-out
+active read destroys its connection rather than returning it to the pool.
+The existing bounded acquisition queue is retained. An optional CMS outage
+triggers a 15-second per-worker backoff to serve the source-controlled copy;
+a concurrent earlier success cannot clear a newer failure cooldown. Admin
+mutations keep their existing transaction semantics.
 Do not enable unbounded connection pools.
 
 **A DB failure must never disclose drafts or break public content.** Database
