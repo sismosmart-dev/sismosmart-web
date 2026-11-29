@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import puppeteer from "puppeteer-core";
 
 import {
-  browserQualityRoutes,
+  browserQualityPageScenarios,
   sanitizeBrowserResult,
 } from "./browser-quality-lib.mjs";
 
@@ -31,6 +31,7 @@ import {
   runConsentScenario,
   runContentNegotiationScenario,
   runCspScenario,
+  runKeyboardScenarios,
   runNavigationScenario,
 } from "./browser-quality-interactions.mjs";
 import { publishBrowserQualityReport } from "./browser-quality-report.mjs";
@@ -66,54 +67,31 @@ export async function runBrowserQuality() {
       headless: true,
     });
 
-    const desktop = { height: 900, width: 1440 };
-    const mobile = { height: 844, isMobile: true, width: 390 };
-    for (const route of browserQualityRoutes) {
+    for (const scenario of browserQualityPageScenarios) {
       try {
-        scenarios.push(
-          await runPageScenario({
-            axeSource,
-            baseUrl: app.baseUrl,
-            blockedExternalHosts,
-            browser,
-            key: `${route.key}-desktop`,
-            locale: route.locale,
-            routePath: route.path,
-            viewport: desktop,
-          }),
-        );
+        scenarios.push(await runPageScenario({
+          axeSource,
+          baseUrl: app.baseUrl,
+          blockedExternalHosts,
+          browser,
+          key: scenario.key,
+          locale: scenario.locale,
+          routePath: scenario.path,
+          viewport: scenario.viewport,
+        }));
       } catch (error) {
         failures.push({
-          key: `${route.key}-desktop`,
-          message: safeFailureMessage(error),
-        });
-      }
-    }
-    for (const route of browserQualityRoutes.filter((item) => item.mobile)) {
-      try {
-        scenarios.push(
-          await runPageScenario({
-            axeSource,
-            baseUrl: app.baseUrl,
-            blockedExternalHosts,
-            browser,
-            key: `${route.key}-mobile`,
-            locale: route.locale,
-            routePath: route.path,
-            viewport: mobile,
-          }),
-        );
-      } catch (error) {
-        failures.push({
-          key: `${route.key}-mobile`,
+          key: scenario.key,
           message: safeFailureMessage(error),
         });
       }
     }
 
+
     for (const [key, task] of [
       ["content-negotiation", () => runContentNegotiationScenario({ baseUrl: app.baseUrl })],
       ["csp-inline-handlers", () => runCspScenario({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
+      ["keyboard", () => runKeyboardScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       [
         "navigation",
         () =>

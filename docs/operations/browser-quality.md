@@ -7,18 +7,19 @@
 ## Covered behavior
 
 The audit exercises all six supported locales (en, tr, es, id, pt, it)
-at 1440 × 900 desktop and 390 × 844 mobile viewports. The 24 essential
-localized routes produce 48 page/viewport checks:
+at 1440 × 900 desktop, 390 × 844 mobile and 320 × 700 narrow mobile
+viewports. The 24 essential localized routes produce 72 page/viewport checks:
 
 - locale homepage, product, contact and pilot-program in each locale;
 
-Two additional desktop guide checks and the existing interaction cases
+Two additional desktop guide checks and the interaction cases
 remain in the suite:
 - `/en/guides`;
 - `/tr/guides/bina-deprem-sensoru-sismik-izleme`;
 - navigation from the English home page to the localized product page;
 - locale switching while preserving the current route;
 - cookie consent necessary-only selection and reset;
+- keyboard-only skip navigation and mobile menu focus, wrapping and Escape dismissal in all six locales;
 - contact and pilot form submission through the real local API routes.
 
 Form submissions use synthetic `example.com` identities and a loopback mock receiver. The mock keeps only booleans and selected non-sensitive metadata needed to prove route, locale, source, path, and UTM propagation. It never writes raw request bodies, cookies, IP addresses, endpoint values, or tokens to the report.
@@ -34,7 +35,7 @@ The application and mock receiver bind to ephemeral loopback ports. Browser requ
 For every representative page, the gate verifies:
 
 - the document language matches the locale;
-- no axe-core `serious` or `critical` WCAG 2.x violation exists;
+- no axe-core `serious` or `critical` violation exists for WCAG 2.0, 2.1 and supported 2.2 A/AA tags (including target size);
 - no duplicate DOM ID exists;
 - `main#content` and the first `h1` are visible and non-zero sized;
 - horizontal overflow does not exceed one CSS pixel;
@@ -42,7 +43,7 @@ For every representative page, the gate verifies:
 
 Minor or moderate axe observations remain visible in the JSON report but are not treated as equivalent to serious or critical failures. Duplicate IDs and responsive overflow are checked separately from axe so regressions cannot disappear through rule configuration.
 
-This is representative automated acceptance, not full WCAG conformance. Manual keyboard journeys, screen-reader behavior, 320 CSS pixel reflow, zoom, high contrast, real mobile hardware, and production delivery need independent evidence. CSP remains enabled for application behavior; the local axe bundle is evaluated only through the test automation context.
+This is representative automated acceptance, not full WCAG conformance. The six automated keyboard journeys and 320 CSS pixel layout checks cover representative tasks only. Screen-reader behavior, broader manual keyboard journeys, zoom, high contrast, real mobile hardware, and production delivery need independent evidence. CSP remains enabled for application behavior; the local axe bundle is evaluated only through the test automation context.
 
 ## Artifacts and privacy
 

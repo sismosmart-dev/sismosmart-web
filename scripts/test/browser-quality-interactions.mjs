@@ -264,3 +264,63 @@ export async function runCspScenario({ baseUrl, blockedExternalHosts, browser })
     await fixture.close();
   }
 }
+
+export async function runKeyboardScenarios({ baseUrl, blockedExternalHosts, browser }) {
+  const results = [];
+  for (const locale of ["en", "tr", "es", "id", "pt", "it"]) {
+    const key = "keyboard-" + locale;
+    const routePath = "/" + locale;
+    const page = await preparePage(browser, blockedExternalHosts, { width: 320, height: 700, isMobile: true });
+    try {
+      const response = await page.goto(baseUrl + routePath, { waitUntil: "domcontentloaded", timeout: 30_000 });
+      if (response?.status() !== 200) throw new Error(key + ": page unavailable");
+      await page.keyboard.press("Tab");
+      if (!await page.evaluate(() => document.activeElement?.matches(".skip-link"))) {
+        throw new Error(key + ": first Tab did not reach skip link");
+      }
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+      if (!await page.evaluate(() => location.hash === "#content" &&
+        document.querySelector("main#content")?.contains(document.activeElement))) {
+        throw new Error(key + ": skip link did not move keyboard navigation into main content");
+      }
+
+      // Start a fresh document (not a same-document fragment navigation).
+      await page.goto("about:blank");
+      const menuResponse = await page.goto(baseUrl + routePath, { waitUntil: "domcontentloaded", timeout: 30_000 });
+      if (menuResponse?.status() !== 200) throw new Error(key + ": menu page unavailable");
+      let reachedMenu = false;
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press("Tab");
+        reachedMenu = await page.evaluate(() => document.activeElement?.matches("details[data-mobile-nav] summary"));
+        if (reachedMenu) break;
+      }
+      if (!reachedMenu) throw new Error(key + ": mobile menu not reachable by keyboard");
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.querySelector("details[data-mobile-nav]")?.open &&
+        document.activeElement?.matches("[data-mobile-nav-close]"), { timeout: 5_000 });
+      await page.keyboard.down("Shift");
+      try {
+        await page.keyboard.press("Tab");
+      } finally {
+        await page.keyboard.up("Shift");
+      }
+      await page.waitForFunction(() => {
+        const links = document.querySelectorAll("details[data-mobile-nav] nav a[href]");
+        return links.length > 0 && document.activeElement === links[links.length - 1];
+      }, { timeout: 5_000 });
+      await page.keyboard.press("Tab");
+      await page.waitForFunction(() => document.activeElement?.matches("[data-mobile-nav-close]"), { timeout: 5_000 });
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("details[data-mobile-nav]")?.open &&
+        document.activeElement?.matches("details[data-mobile-nav] summary"), { timeout: 5_000 });
+      results.push({ key, locale, path: routePath, status: 200, viewport: "320x700" });
+    } catch (error) {
+      await screenshotFailure(page, key).catch(() => {});
+      throw new Error(key + ": " + error.message);
+    } finally {
+      await page.close();
+    }
+  }
+  return results;
+}

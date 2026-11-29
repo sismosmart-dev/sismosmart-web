@@ -61,13 +61,14 @@ export async function collectPageQuality(page, axeSource) {
   // Evaluate only the trusted local axe bundle via the automation context.
   // Do not disable the page CSP or add an executable script element.
   await page.evaluate(axeSource);
-  const axe = await page.evaluate(async () =>
+  const axe = await page.evaluate(async (tags) =>
     globalThis.axe.run(document, {
       runOnly: {
         type: "tag",
-        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+        values: tags,
       },
     }),
+    ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"],
   );
   const blockingAxe = filterBlockingAxeViolations(axe.violations);
   const duplicateIds = findDuplicateIds(pageState.ids);
