@@ -74,9 +74,10 @@ const optionalLongText = z.string().trim().max(3000).optional();
 const optionalNumber = z.preprocess(
   (value) => {
     if (value === "" || value === null || value === undefined) return undefined;
+    if (typeof value === "string" && !/\D/.test(value)) return Number(value);
     return value;
   },
-  z.coerce.number().int().min(0).max(100000).optional(),
+  z.number().int().min(0).max(100000).optional(),
 );
 
 const baseFields = {
@@ -92,6 +93,12 @@ const baseFields = {
   website: z.string().trim().max(500).optional(),
 };
 
+export const pilotRequiredTextFields = [
+  "name", "organization", "country", "role",
+  "interest_type", "building_type", "message",
+] as const;
+export const pilotPathPattern = "/pilot-program/?$";
+
 export const waitlistSchema = z.object({
   ...baseFields,
   building_type: optionalText,
@@ -103,6 +110,19 @@ export const waitlistSchema = z.object({
   number_of_buildings: optionalNumber,
   organization: optionalText,
   role: optionalText,
+}).superRefine((data, ctx) => {
+  const isPilot = data.source === "pilot-program" ||
+    new RegExp(pilotPathPattern).test(data.path ?? "");
+  if (!isPilot) return;
+
+  for (const field of pilotRequiredTextFields) {
+    if (!data[field]) {
+      ctx.addIssue({ code: "custom", path: [field], message: "Required for pilot applications" });
+    }
+  }
+  if (data.number_of_buildings === undefined || data.number_of_buildings < 1) {
+    ctx.addIssue({ code: "custom", path: ["number_of_buildings"], message: "A positive building count is required" });
+  }
 });
 
 export const contactSchema = z.object({

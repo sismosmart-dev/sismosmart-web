@@ -202,3 +202,71 @@ test("RateLimiter resets a client's budget after the window elapses", () => {
   const afterWindow = start + 10 * 60 * 1000 + 1;
   assert.equal(limiter.isLimited("client-a", afterWindow), false);
 });
+
+const validPilot = {
+  ...validWaitlist,
+  source: "pilot-program",
+  path: "/tr/pilot-program",
+  name: "Example Visitor",
+  organization: "Example Organization",
+  country: "Example Country",
+  role: "Engineer",
+  number_of_buildings: 3,
+  interest_type: "campuses",
+  building_type: "campus",
+  message: "Example pilot inquiry",
+};
+
+test("pilot submissions require every field shown as required in the form", () => {
+  assert.equal(waitlistSchema.safeParse(validPilot).success, true);
+  for (const field of ["name", "organization", "country", "role", "number_of_buildings", "interest_type", "building_type", "message"]) {
+    const missing = { ...validPilot };
+    delete missing[field];
+    assert.equal(waitlistSchema.safeParse(missing).success, false, "missing " + field);
+    assert.equal(waitlistSchema.safeParse({ ...validPilot, [field]: " " }).success, false, "blank " + field);
+  }
+  assert.equal(waitlistSchema.safeParse({ ...validPilot, number_of_buildings: 0 }).success, false);
+  assert.equal(waitlistSchema.safeParse({ ...validWaitlist, path: "/tr/pilot-program" }).success, false);
+  assert.equal(waitlistSchema.safeParse({ ...validWaitlist, source: "pilot-program" }).success, false);
+  assert.equal(waitlistSchema.safeParse({ ...validWaitlist, source: "homepage-newsletter", path: "/en" }).success, true);
+});
+
+test("building count accepts only integers, decimal strings and absent optional values", () => {
+  for (const value of [true, false, [], [12], {}, " ", "0x10", "1e2", "12.0", "12\n", -1, 1.5, 100001, "100001"]) {
+    assert.equal(waitlistSchema.safeParse({ ...validWaitlist, number_of_buildings: value }).success, false, JSON.stringify(value));
+  }
+  for (const value of [0, "0", 12, "0012", 100000, "100000"]) {
+    const result = waitlistSchema.safeParse({ ...validWaitlist, number_of_buildings: value });
+    assert.equal(result.success, true, String(value));
+    assert.equal(result.data.number_of_buildings, Number(value));
+  }
+  for (const value of ["", null, undefined]) {
+    const result = waitlistSchema.safeParse({ ...validWaitlist, number_of_buildings: value });
+    assert.equal(result.success, true);
+    assert.equal(result.data.number_of_buildings, undefined);
+  }
+});
+
+test("waitlist API rejects invalid pilot requests before forwarding", async (t) => {
+  const { POST } = await import("../src/app/api/waitlist/route.ts");
+  const previousEndpoint = process.env.WAITLIST_FORM_ENDPOINT;
+  process.env.WAITLIST_FORM_ENDPOINT = "https://mock.invalid/waitlist";
+  t.after(() => {
+    if (previousEndpoint === undefined) delete process.env.WAITLIST_FORM_ENDPOINT;
+    else process.env.WAITLIST_FORM_ENDPOINT = previousEndpoint;
+  });
+  const forward = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 204 }));
+  for (const payload of [
+    { ...validWaitlist, source: "pilot-program" },
+    { ...validPilot, number_of_buildings: true },
+  ]) {
+    const response = await POST(new Request("https://example.test/api/waitlist", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }));
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { code: "VALIDATION_FAILED", ok: false });
+  }
+  assert.equal(forward.mock.callCount(), 0);
+});
