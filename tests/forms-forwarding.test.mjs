@@ -121,3 +121,77 @@ test("missing or unsafe endpoint configuration fails closed", async () => {
     { code: "FORM_ENDPOINT_MISSING", ok: false },
   );
 });
+
+test("form forwarding rejects redirects before another endpoint receives a request", async (t) => {
+  const { createServer } = await import("node:http");
+  const received = [];
+  const server = createServer((request, response) => {
+    received.push({ method: request.method, path: request.url });
+    request.resume();
+    request.on("end", () => {
+      if (request.url === "/redirect-302" || request.url === "/redirect-307") {
+        response.writeHead(Number(request.url.slice(-3)), { Location: "/unexpected" });
+        response.end();
+      } else {
+        response.writeHead(204);
+        response.end();
+      }
+    });
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  t.after(async () => {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  });
+  for (const code of [302, 307]) {
+    const result = await forwardFormPayload({
+      endpoint: "http://127.0.0.1:" + server.address().port + "/redirect-" + code,
+      payload: contactPayload,
+      target: "contact",
+    });
+    assert.deepEqual(result, { code: "FORM_FORWARD_FAILED", ok: false });
+  }
+  assert.deepEqual(received, [
+    { method: "POST", path: "/redirect-302" },
+    { method: "POST", path: "/redirect-307" },
+  ]);
+});
+
+test("forwarding uses the acknowledgement status without buffering or awaiting response cancellation", async () => {
+  for (const status of [200, 202, 503]) {
+    let cancelled = false;
+    let fallback;
+    const upstream = new Response(new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array([32]));
+        fallback = setTimeout(() => controller.close(), 150);
+      },
+      cancel() {
+        cancelled = true;
+        clearTimeout(fallback);
+        return new Promise(() => {});
+      },
+    }), { status });
+    try {
+      const result = await Promise.race([
+        forwardFormPayload({
+          endpoint: "https://mock.invalid/contact",
+          fetchImpl: async () => upstream,
+          payload: contactPayload,
+          target: "contact",
+        }),
+        new Promise((resolve) => setTimeout(() => resolve("still waiting"), 300)),
+      ]);
+      assert.deepEqual(result, status === 503
+        ? { code: "FORM_FORWARD_FAILED", ok: false }
+        : { ok: true });
+      assert.equal(cancelled, true);
+      assert.equal(upstream.bodyUsed, true);
+    } finally {
+      clearTimeout(fallback);
+    }
+  }
+});

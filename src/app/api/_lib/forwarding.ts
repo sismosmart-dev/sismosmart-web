@@ -58,11 +58,13 @@ export async function forwardFormPayload({
       }),
       headers,
       method: "POST",
+      redirect: "error",
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const ok = response.ok;
-    await response.text().catch(() => "");
-    if (!ok) {
+    // The receiver contract is a 2xx status, not its response content.
+    // Discard the body without buffering it or waiting for cancellation.
+    void response.body?.cancel().catch(() => undefined);
+    if (!response.ok) {
       return { code: "FORM_FORWARD_FAILED", ok: false };
     }
   } catch {

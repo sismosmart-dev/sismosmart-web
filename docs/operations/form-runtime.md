@@ -16,7 +16,7 @@ The runtime sends one non-idempotent `POST` containing:
 - `payload`: the validated form fields;
 - `receivedAt`: a server timestamp.
 
-When `FORM_FORWARD_AUTH_TOKEN` is configured, the request contains a Bearer authorization header. The forwarding request has a bounded timeout. Missing/unsafe endpoints fail closed with `FORM_ENDPOINT_MISSING`; network errors and non-2xx upstream responses become `FORM_FORWARD_FAILED` and return HTTP 502 to the browser.
+When `FORM_FORWARD_AUTH_TOKEN` is configured, the request contains a Bearer authorization header. The forwarding request has a ten-second timeout and rejects redirects without following them. A direct HTTP 2xx status is the receiver acknowledgement; response content is not needed and its stream is cancelled without buffering or waiting for cancellation. Missing/unsafe endpoints fail closed with `FORM_ENDPOINT_MISSING`; redirects, network errors and non-2xx upstream responses become `FORM_FORWARD_FAILED` and return HTTP 502 to the browser.
 
 There is **no automatic retry** for a failed forwarding request. Form submission is non-idempotent, and blindly retrying can create duplicate leads when an upstream service processes a request but the response is lost. A future retry design requires an agreed idempotency key and receiver-side deduplication. Until then, the user receives a failure response and may submit again manually.
 
