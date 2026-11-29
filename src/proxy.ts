@@ -8,18 +8,26 @@ import { getGuideBySlug } from "@/lib/guides/catalog";
 function acceptsMarkdown(acceptHeader: string | null) {
   if (!acceptHeader) return false;
 
-  return acceptHeader.split(",").some((entry) => {
+  const qualities = new Map<string, number>();
+  for (const entry of acceptHeader.split(",")) {
     const [mediaType, ...parameters] = entry
       .trim()
       .split(";")
       .map((part) => part.trim().toLowerCase());
-    if (mediaType !== "text/markdown") return false;
+    if (!["text/markdown", "text/html", "text/*", "*/*"].includes(mediaType)) continue;
+    const quality = parameters.find((parameter) => /^q\s*=/.test(parameter));
+    const raw = quality?.slice(quality.indexOf("=") + 1).trim();
+    // Accept decimal weights in [0, 1]; retain support for finer decimal precision.
+    const q = quality === undefined ? 1 :
+      raw && /^(?:0(?:\.\d*)?|1(?:\.0*)?)$/.test(raw) ? Number(raw) : 0;
+    qualities.set(mediaType, Math.max(qualities.get(mediaType) ?? 0, q));
+  }
 
-    const qualityParam = parameters.find((parameter) => parameter.startsWith("q="));
-    if (!qualityParam) return true;
-    const q = Number(qualityParam.slice(2));
-    return Number.isFinite(q) && q > 0;
-  });
+  // A wildcard never opts a visitor into Markdown; HTML wins equal weights.
+  // An exact HTML media range takes precedence over less specific wildcards.
+  const markdown = qualities.get("text/markdown") ?? 0;
+  const html = qualities.get("text/html") ?? qualities.get("text/*") ?? qualities.get("*/*") ?? 0;
+  return markdown > 0 && markdown > html;
 }
 
 function resolveGuidePath(pathname: string, directMarkdown: boolean): string | null {
