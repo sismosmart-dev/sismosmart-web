@@ -26,18 +26,18 @@ function atLeast(version, minimum) {
 }
 
 test("direct dependencies meet the reviewed high-severity security floor", () => {
-  assert.equal(atLeast(packageJson.dependencies.next, "16.3.8"), true);
+  assert.equal(atLeast(packageJson.dependencies.next, "16.4.5"), true);
   assert.equal(atLeast(packageJson.dependencies.sharp, "0.35.4"), true);
   assert.equal(atLeast(packageJson.dependencies.react, "19.2.8"), true);
   assert.equal(atLeast(packageJson.dependencies["react-dom"], "19.2.8"), true);
-  assert.equal(atLeast(packageJson.dependencies["@sentry/nextjs"], "10.67.0"), true);
+  assert.equal(atLeast(packageJson.dependencies["@sentry/nextjs"], "11.13.0"), true);
 });
 
 test("all locked fast-uri instances use the patched compatible release", () => {
   const versions = Object.entries(lock.packages || {})
     .filter(([name]) => name === "node_modules/fast-uri" || name.endsWith("/node_modules/fast-uri"))
     .map(([, metadata]) => metadata.version);
-  assert.ok(versions.length > 0, "No fast-uri instances found in lockfile");
+  // The Sentry upgrade may remove fast-uri entirely; absence is safe.
   for (const version of versions) {
     assert.equal(atLeast(version, "3.1.8"), true, `Unsafe fast-uri version: ${version}`);
   }
@@ -86,4 +86,25 @@ test("braces wrapper keeps the expansion behavior micromatch and fast-glob rely 
   );
   assert.deepEqual(braces("foo/{a,b}/bar"), ["(foo/a/bar|foo/b/bar)"]);
   assert.deepEqual(braces("plain/path"), ["plain/path"]);
+});
+
+// Privacy-sensitive SDK configuration is shared by the two server runtimes.
+test("Sentry v11 explicitly disables automatic personal and request data collection", async () => {
+  for (const path of ["src/sentry.server.config.ts", "src/sentry.edge.config.ts"]) {
+    const source = readFileSync(path, "utf8");
+    assert.match(source, /dataCollection:\s*sentryDataCollection\b/, path);
+    assert.doesNotMatch(source, /sendDefaultPii\s*:/, path);
+  }
+  const { sentryDataCollection } = await import("../src/lib/sentry-privacy.ts");
+  assert.deepEqual(sentryDataCollection, {
+    userInfo: false,
+    cookies: false,
+    httpHeaders: { request: false, response: false },
+    httpBodies: [],
+    urlQueryParams: false,
+    genAI: { inputs: false, outputs: false },
+    databaseQueryData: false,
+    graphQL: { document: false, variables: false },
+    stackFrameVariables: false,
+  });
 });

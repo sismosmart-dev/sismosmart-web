@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { sentryDataCollection } from "./lib/sentry-privacy";
 
 /**
  * Server-runtime Sentry init. Only runs when SENTRY_DSN is set, so local dev
@@ -20,7 +21,7 @@ if (process.env.SENTRY_DSN) {
         : "sismosmart-web@0.1.2"),
     // Keep tracing light on a mostly-static server; errors are the goal here.
     tracesSampleRate: 0.1,
-    sendDefaultPii: false,
+    dataCollection: sentryDataCollection,
     beforeSend(event, hint) {
       const error = hint.originalException;
       const message =

@@ -21,7 +21,7 @@ The project `.npmrc` approves only the dependency install scripts required by th
 ### Dependency notes
 
 - `overrides.postcss` keeps one reviewed PostCSS version across Next.js and Tailwind.
-- `overrides.fast-uri` and `overrides.sharp` preserve the reviewed security floor across transitive dependency paths.
+- The fast-uri override protects any remaining or reintroduced transitive instances; the dependency tests verify the reviewed minimum versions for locked fast-uri and sharp packages.
 - `vendor/node-domexception` is a local compatibility shim for the operations dependency tree; retain it until the transitive dependency is removed.
 
 ## Quality gates
