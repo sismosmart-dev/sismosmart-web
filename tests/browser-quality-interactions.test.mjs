@@ -130,7 +130,7 @@ test("navigation mismatch preserves diagnostic, screenshot attempt, and cleanup"
 
 test("consent scenario preserves necessary-only persistence, reset, and cleanup", async () => {
   const calls = [];
-  const evaluationResults = [undefined, "necessary", null];
+  const evaluationResults = [undefined, "necessary", null, "accepted", null, "necessary"];
   const page = {
     $eval: async (selector) => {
       calls.push(["eval", selector]);
@@ -177,9 +177,22 @@ test("consent scenario preserves necessary-only persistence, reset, and cleanup"
     ["click", '[data-cookie-choice="necessary"]'],
     ["storage", "sismosmart_cookie_consent"],
     ["eval", "[data-cookie-consent]"],
+    ["reload", { waitUntil: "domcontentloaded" }],
+    ["eval", "[data-cookie-consent]"],
     ["click", "[data-cookie-reset]"],
     ["wait", "[data-cookie-consent]", { visible: true }],
     ["storage", "sismosmart_cookie_consent"],
+    ["click", '[data-cookie-choice="accepted"]'],
+    ["storage", "sismosmart_cookie_consent"],
+    ["eval", "[data-cookie-consent]"],
+    ["reload", { waitUntil: "domcontentloaded" }],
+    ["eval", "[data-cookie-consent]"],
+    ["click", "[data-cookie-reset]"],
+    ["wait", "[data-cookie-consent]", { visible: true }],
+    ["storage", "sismosmart_cookie_consent"],
+    ["click", '[data-cookie-choice="necessary"]'],
+    ["storage", "sismosmart_cookie_consent"],
+    ["eval", "[data-cookie-consent]"],
     ["close"],
   ]);
 });

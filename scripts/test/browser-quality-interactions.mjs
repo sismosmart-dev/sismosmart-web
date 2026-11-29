@@ -98,14 +98,36 @@ export async function runConsentScenario({
         "Necessary-only consent choice was not persisted and hidden.",
       );
     }
-    await page.click("[data-cookie-reset]");
-    await page.waitForSelector("[data-cookie-consent]", { visible: true });
-    const resetChoice = await page.evaluate(
-      (key) => localStorage.getItem(key),
-      CONSENT_KEY,
-    );
-    if (resetChoice !== null)
-      throw new Error("Consent reset did not clear storage.");
+    for (const nextChoice of ["accepted", "necessary"]) {
+      await page.reload({ waitUntil: "domcontentloaded" });
+      const hiddenAfterReload = await page.$eval(
+        "[data-cookie-consent]",
+        (element) => element.hidden,
+      );
+      if (!hiddenAfterReload) {
+        throw new Error("Stored consent did not survive reload.");
+      }
+      await page.click("[data-cookie-reset]");
+      await page.waitForSelector("[data-cookie-consent]", { visible: true });
+      const resetChoice = await page.evaluate(
+        (key) => localStorage.getItem(key),
+        CONSENT_KEY,
+      );
+      if (resetChoice !== null)
+        throw new Error("Consent reset did not clear storage.");
+      await page.click(`[data-cookie-choice="${nextChoice}"]`);
+      const updatedChoice = await page.evaluate(
+        (key) => localStorage.getItem(key),
+        CONSENT_KEY,
+      );
+      const hiddenAfterUpdate = await page.$eval(
+        "[data-cookie-consent]",
+        (element) => element.hidden,
+      );
+      if (updatedChoice !== nextChoice || !hiddenAfterUpdate) {
+        throw new Error(`Consent choice ${nextChoice} was not persisted after reload.`);
+      }
+    }
     return { key: "consent", locale: "en", path: "/en", status: 200 };
   } catch (error) {
     await screenshotFailureImpl(page, "consent").catch(() => {});
