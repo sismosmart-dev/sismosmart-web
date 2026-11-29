@@ -4,15 +4,18 @@ This repository ships the SismoSmart public web application as a Next.js standal
 
 ## Validation setup
 
-Use Node.js `22.18.0`, pinned in `.nvmrc` and covered by the package engine range `>=22.13.0 <27`.
+Use Linux or Ubuntu in WSL 2 for the complete quality gates, with the Node.js version pinned in `.nvmrc` (within the package engine range `>=22.13.0 <27`). On Windows, use a separate checkout on the WSL Linux filesystem and run `npm ci` there; do not reuse Windows `node_modules`.
 
 ```bash
+nvm install
 nvm use
 npm ci
-npm run doppler:ci
+npm run verify:ci
 ```
 
-`npm run doppler:ci` explicitly selects the `sismosmart-web` project and `ci` config, then runs lint, typecheck, tests, and the production build. It requires an authorized least-privilege Doppler session. Browser tests may start an isolated loopback server, but this does not create a local-development secret environment.
+`npm run verify:ci` runs lint, typecheck, `npm test`, and the production build. The historical `npm run doppler:ci` command is a compatibility alias and does not require Doppler or production secrets. Browser tests may start an isolated loopback server, but this does not create a local-development secret environment.
+
+The complete test suite includes POSIX shell, file permissions and deployment behavior. Native Windows can run lint, typecheck, build and focused application tests, but the full `npm test` gate must run on Linux or WSL 2. Do not skip or weaken platform-specific security assertions to obtain a Windows pass.
 
 `.env.example` is a blank public key-name schema. Do not create or commit a persistent `.env`, `.env.*`, credentials, cookies, key files, generated deployment bundles, provider exports, or private infrastructure records.
 
