@@ -128,6 +128,38 @@ export async function startMockReceiver({
   };
 }
 
+export async function startCspProbeFixture() {
+  const server = createServer((request, response) => {
+    const allowed = request.method === "GET" && request.url === "/allow";
+    const blocked = request.method === "GET" && request.url === "/block";
+    if (!allowed && !blocked) {
+      response.writeHead(404);
+      response.end();
+      return;
+    }
+    response.writeHead(200, {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; script-src-attr " +
+        (allowed ? "'unsafe-inline'" : "'none'"),
+    });
+    response.end("<!doctype html><html lang=\"en\"><title>Local CSP probe</title><body></body></html>");
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  if (!address || typeof address !== "object") {
+    server.close();
+    throw new Error("CSP fixture did not expose a loopback address.");
+  }
+  return {
+    baseUrl: `http://127.0.0.1:${address.port}`,
+    close: () => new Promise((resolve) => server.close(resolve)),
+  };
+}
+
 async function waitForApp(
   baseUrl,
   child,
