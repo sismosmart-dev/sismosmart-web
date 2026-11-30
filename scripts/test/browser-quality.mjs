@@ -33,6 +33,8 @@ import {
   runCspScenario,
   runKeyboardScenarios,
   runMobileMenuScrollScenario,
+  runMobileMenuPositionScenarios,
+  runMobileMenuFallbackScenario,
   runNavigationScenario,
 } from "./browser-quality-interactions.mjs";
 import { publishBrowserQualityReport } from "./browser-quality-report.mjs";
@@ -93,6 +95,8 @@ export async function runBrowserQuality() {
       ["content-negotiation", () => runContentNegotiationScenario({ baseUrl: app.baseUrl })],
       ["csp-inline-handlers", () => runCspScenario({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["mobile-menu-scroll", () => runMobileMenuScrollScenario({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
+      ["mobile-menu-position", () => runMobileMenuPositionScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
+      ["mobile-menu-no-script", () => runMobileMenuFallbackScenario({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["keyboard", () => runKeyboardScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       [
         "navigation",
