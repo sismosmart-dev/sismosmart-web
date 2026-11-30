@@ -356,3 +356,56 @@ export async function runKeyboardScenarios({ baseUrl, blockedExternalHosts, brow
   }
   return results;
 }
+
+export async function runMobileMenuScrollScenario({ baseUrl, blockedExternalHosts, browser }) {
+  const key = "mobile-menu-scroll";
+  const page = await preparePage(browser, blockedExternalHosts, { width: 390, height: 480, isMobile: true, hasTouch: true });
+  try {
+    const response = await page.goto(baseUrl + "/tr", { waitUntil: "domcontentloaded" });
+    if (response?.status() !== 200) throw new Error("Mobile menu page unavailable");
+    // Analytics may be disabled in the local build; consent is not under test here.
+    const necessary = await page.$('[data-cookie-choice="necessary"]');
+    if (necessary && await necessary.isVisible()) await necessary.click();
+    await page.evaluate(() => window.scrollTo(0, 120));
+    const start = await page.evaluate(() => window.scrollY);
+    const openMenu = async () => {
+      await page.click("details[data-mobile-nav] summary");
+      await page.waitForFunction(() => document.querySelector("details[data-mobile-nav]")?.open &&
+        document.activeElement?.matches("[data-mobile-nav-close]"));
+    };
+    const wheel = async (x, y, deltaY) => {
+      await page.mouse.move(x, y);
+      await page.mouse.wheel({ deltaY });
+      // Observe the compositor after the dispatched wheel input.
+      await page.evaluate(() => new Promise(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    };
+    await openMenu();
+    await wheel(10, 240, 600);
+    if (await page.evaluate(() => scrollY) !== start) throw new Error("Backdrop scrolled the document");
+    await wheel(250, 300, 500);
+    await page.waitForFunction(() => document.querySelector("details[data-mobile-nav] nav")?.scrollTop > 0);
+    await wheel(250, 300, 1600);
+    if (await page.evaluate(() => scrollY) !== start) throw new Error("Panel scroll chained to the document");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("details[data-mobile-nav]")?.open &&
+      document.activeElement?.matches("details[data-mobile-nav] summary"));
+    if (await page.evaluate(() => scrollY) !== start) throw new Error("Closing the mobile menu changed reading position");
+    await openMenu();
+    await page.click("[data-mobile-nav-close]");
+    await page.waitForFunction(() => !document.querySelector("details[data-mobile-nav]")?.open);
+    await openMenu();
+    await page.mouse.click(10, 240);
+    await page.waitForFunction(() => !document.querySelector("details[data-mobile-nav]")?.open);
+    if (await page.evaluate(() => scrollY) !== start) throw new Error("Dismissal changed reading position");
+    await openMenu();
+    await page.setViewport({ width: 1440, height: 900 });
+    await page.waitForFunction(() => getComputedStyle(document.documentElement).overflowY !== "hidden");
+    return { key, locale: "tr", path: "/tr", status: 200, viewport: "390x480" };
+  } catch (error) {
+    await screenshotFailure(page, key).catch(() => {});
+    throw error;
+  } finally {
+    await page.close();
+  }
+}

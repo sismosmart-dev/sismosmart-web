@@ -31,7 +31,7 @@ const CLOSE_SCRIPT = `
     if (!el) return;
     el.removeAttribute("open");
     var toggle = el.querySelector("summary");
-    if (toggle && typeof toggle.focus === "function") toggle.focus();
+    if (toggle && typeof toggle.focus === "function") toggle.focus({ preventScroll: true });
   }
   document.addEventListener("click", function (event) {
     var backdrop = event.target.closest("[data-mobile-nav-backdrop]");
@@ -122,7 +122,7 @@ export function MobileNavigation({
       >
         <nav
           aria-label="Mobile primary"
-          className="absolute right-0 top-0 flex h-full w-[min(86vw,22rem)] flex-col gap-6 overflow-y-auto bg-surface-2 p-6 text-fg shadow-2xl"
+          className="absolute right-0 top-0 flex h-full w-[min(86vw,22rem)] flex-col gap-6 overflow-y-auto overscroll-contain bg-surface-2 p-6 text-fg shadow-2xl"
         >
           <div className="flex items-center justify-between gap-4">
             <p className="font-heading text-xl tracking-normal">SismoSmart</p>
