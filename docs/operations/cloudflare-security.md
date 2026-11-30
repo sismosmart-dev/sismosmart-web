@@ -17,8 +17,14 @@ context; it does not disable the document policy. The inline-attribute
 probe uses isolated allowed and blocked loopback policy controls and a
 fresh page per locale, so the ordinary event listener is independently
 verified without depending on hidden-button activation or violation
-report timing. Existing script-element
-and analytics source allowances remain unchanged in this incremental step.
+report timing. The application also prohibits base URL overrides with
+`base-uri 'none'`. No application base element is required; isolated
+allow/block controls verify that a same-origin base element changes
+relative URL resolution only under the permissive policy. The actual
+six localized homepages must retain their original base and relative URL.
+The probe removes the temporary element without navigating or requesting
+a resource. Existing script-element and analytics source allowances
+remain unchanged in this incremental step.
 
 This is not a strict nonce-based CSP: script elements still need inline
 allowance for the current framework and first-party scripts. Removing that
