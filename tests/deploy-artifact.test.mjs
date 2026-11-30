@@ -173,3 +173,21 @@ test("artifact preparation propagates local command failures without retry or wr
   );
   assert.equal(commandCalls, 1);
 });
+
+test("production release builds once from a clean tree after independent quality gates", () => {
+  const workflow = readText(".github/workflows/deploy-prod.yml");
+  const runner = readText("scripts/deploy/deploy-server.mjs");
+  const gates = workflow.slice(
+    workflow.indexOf("- name: Run local quality gates"),
+    workflow.indexOf("- name: Validate immutable artifact and isolated preflight"),
+  );
+  assert.match(gates, /npm run lint/);
+  assert.match(gates, /npm run typecheck/);
+  assert.match(gates, /CMS_DB_ENABLED=false CMS_WRITE_ENABLED=false npm test/);
+  assert.match(gates, /npm audit --audit-level=moderate/);
+  assert.doesNotMatch(workflow, /npm run build/, "release build must not be duplicated in the workflow");
+  assert.match(workflow, /run: npm run deploy:validate/);
+  assert.match(workflow, /run: npm run deploy:server/);
+  assert.equal((runner.match(/runLocalCommand\("npm run build"\)/g) ?? []).length, 1);
+  assert.match(runner, /await cleanNextBuildArtifacts\(\);[\s\S]*?runLocalCommand\("npm run build"\);[\s\S]*?runLocalCommand\("npm run deploy:prepare"\);[\s\S]*?await createReleaseArtifact\(/);
+});
