@@ -186,12 +186,62 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The server-rendered disclosure is the default, including without scripts. */
+[data-mobile-nav-trigger] {
+  display: none;
+}
+
+@supports selector(dialog:modal) {
+  @media (width < 64rem) and (scripting: enabled) {
+    [data-mobile-nav-fallback] {
+      display: none;
+    }
+
+    [data-mobile-nav-trigger] {
+      display: inline-flex;
+    }
+  }
+}
+
 /* Keep the reading position behind the mobile navigation overlay. */
 @media (width < 64rem) {
-  html:has(details[data-mobile-nav][open]) {
+  html:has(dialog[data-mobile-nav-dialog][open]) {
     overflow: hidden;
     overscroll-behavior: none;
   }
+
+  /* Without enhancement, the disclosure stays dismissible via its summary. */
+  details[data-mobile-nav-fallback] > nav {
+    position: absolute;
+    right: 1rem;
+    top: 100%;
+    width: min(86vw, 22rem);
+    max-height: calc(100dvh - 7rem);
+  }
+}
+
+dialog[data-mobile-nav-dialog] {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(86vw, 22rem);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+dialog[data-mobile-nav-dialog] > nav {
+  width: 100%;
+  height: 100%;
+}
+
+dialog[data-mobile-nav-dialog]::backdrop {
+  background: rgb(0 0 0 / 60%);
+  backdrop-filter: blur(4px);
 }
 
 body {
