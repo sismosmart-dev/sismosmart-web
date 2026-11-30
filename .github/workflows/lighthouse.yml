@@ -18,7 +18,7 @@ jobs:
   audit:
     name: quality/lighthouse
     if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.SISMOSMART_PUBLIC_MONITOR_ENABLED == 'true') }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: Checkout repository

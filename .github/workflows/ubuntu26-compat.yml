@@ -1,7 +1,7 @@
 name: Ubuntu 26.04 Compatibility
 
-# On-demand migration evidence. Deliberately does not change production runners,
-# run on a schedule, access secrets, or activate deployment operations.
+# On-demand isolated runner diagnostics. Deliberately does not run on a
+# schedule, access secrets, or activate deployment operations.
 on:
   workflow_dispatch:
   pull_request:

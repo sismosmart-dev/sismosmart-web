@@ -13,7 +13,7 @@ permissions:
 jobs:
   verify-pr-origin:
     name: governance/pr-origin
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
         if: ${{ github.event_name == 'push' }}

@@ -706,21 +706,13 @@ test("GitHub-hosted Ubuntu jobs pin the reviewed runner image", () => {
     );
     for (const match of workflow.matchAll(/^\s*runs-on:[ \t]*(.+)$/gm)) {
       const runner = match[1].trim();
-      if (name === "deploy-prod.yml" && runner === "${{ inputs.operation == 'validate-deploy-ubuntu26' && 'ubuntu-26.04' || 'ubuntu-24.04' }}") {
-        const jobHeaders = [...workflow.slice(0, match.index).matchAll(/^  ([a-z][a-z0-9_-]*):$/gm)];
-        assert.equal(jobHeaders.at(-1)?.[1], "deploy", "Only the release validation job may select Ubuntu 26");
-        continue;
-      }
       ubuntuJobs.push([name, runner]);
     }
   }
 
   assert.ok(ubuntuJobs.length > 0, "expected GitHub-hosted Ubuntu jobs");
   for (const [name, runner] of ubuntuJobs) {
-    // Only the isolated candidate and explicit non-activating release validation
-    // may use Ubuntu 26. Ordinary production and CI remain pinned to Ubuntu 24.
-    const expected = name === "ubuntu26-compat.yml" ? "ubuntu-26.04" : "ubuntu-24.04";
-    assert.equal(runner, expected, name + " uses an unreviewed Ubuntu image");
+    assert.equal(runner, "ubuntu-26.04", name + " uses an unreviewed Ubuntu image");
   }
   const candidate = readText(".github/workflows/ubuntu26-compat.yml");
   assert.match(candidate, /workflow_dispatch:/);
@@ -733,7 +725,7 @@ test("GitHub-hosted Ubuntu jobs pin the reviewed runner image", () => {
   assert.doesNotMatch(candidate, /curl [^\n]*(?:--insecure|\s-k(?:\s|$))/m);
 
   const policy = readText("docs/cicd-automation.md");
-  assert.match(policy, /ubuntu-24.04/i);
+  assert.match(policy, /ubuntu-26.04/i);
   assert.match(policy, /Ubuntu 26/i);
   assert.match(policy, /separate.*validat/i);
 });

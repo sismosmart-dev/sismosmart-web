@@ -24,7 +24,7 @@ permissions:
 jobs:
   audit:
     name: security/npm-audit
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
@@ -43,7 +43,7 @@ jobs:
 
   gitleaks:
     name: security/gitleaks
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
@@ -62,7 +62,7 @@ jobs:
 
   semgrep:
     name: security/semgrep
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -83,7 +83,7 @@ jobs:
     # A disabled GitHub Code Security license must not produce a green fake analysis.
     if: ${{ github.event.repository.private == false || vars.ENABLE_CODEQL == 'true' }}
     name: security/codeql
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       actions: read
       contents: read

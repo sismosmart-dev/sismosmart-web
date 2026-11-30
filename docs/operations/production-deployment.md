@@ -71,9 +71,9 @@ Deployment validation completed without activation.
 
 The temporary release and artifact must be removed by cleanup; validation-only never creates recovery backups. Passenger, `current`, `.htaccess`, `public_html` and the running process must remain unchanged.
 
-## Candidate Ubuntu 26.04 validation
+## Ubuntu 26.04 runner validation
 
-For runner adoption evidence, manually dispatch `Deploy Production` on `main` with operation `validate-deploy-ubuntu26`, the exact current main SHA, confirmation `validate-production-ubuntu26`, `verify_form_delivery=false`, and `apply_retention=false`. The workflow checks the runner OS and tools before fetching deployment secrets. It uses the same non-activating transaction and cleanup described above; temporary remote release writes are expected, but there is no live activation or form delivery. Require `PRODUCTION_VALIDATION_RUNNER=ubuntu-26.04`, the healthy preflight and cleanup markers, and skipped activation steps. A successful candidate run is evidence for a subsequent reviewed runner adoption change, not approval to activate production. The ordinary `deploy` and `validate-deploy` operations continue on Ubuntu 24.04.
+Manually dispatch `Deploy Production` on `main` with operation `validate-deploy`, the exact current main SHA, confirmation `validate-production`, `verify_form_delivery=false`, and `apply_retention=false`. Both deployment and validation check the pinned Ubuntu 26.04 OS and required utilities before fetching deployment secrets. Validation uses the non-activating transaction described above; temporary remote release writes are expected, but no live activation or form delivery. Require `PRODUCTION_VALIDATION_RUNNER=ubuntu-26.04`, healthy preflight and cleanup markers, and skipped activation steps. The [candidate validation](https://github.com/sismosmart-dev/sismosmart-web/actions/runs/46446052314) passed before adoption; subsequent validation uses this normal operation. A successful validation does not itself authorize activation.
 
 ## Normal deployment
 
