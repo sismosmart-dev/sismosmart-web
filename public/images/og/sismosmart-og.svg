@@ -10,17 +10,17 @@
     <path d="M760 322H801L829 262L864 403L897 322H932L968 322" stroke="#79DC83" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g>
-    <rect x="88" y="86" width="76" height="76" rx="24" fill="#102517" stroke="#79DC83" stroke-opacity="0.28" stroke-width="2"/>
-    <path d="M106 130H116L123 113L132 146L140 127H148" stroke="#79DC83" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- brand:start --><g transform="translate(88 86) scale(1.1875)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 24C22 14 29 9 39 9H55" stroke="#eaf5ec" stroke-width="7.5"/><path d="M49 24H50C58 24 59 34 56 43C53 51 47 55 39 55H17" stroke="#7ebd85" stroke-width="7.5"/><path d="M8 33H22L26 39L33 20L38 44L44 29L48 33H52" stroke="#7ebd85" stroke-width="3.8"/></g></g><!-- brand:end -->
     <text x="184" y="126" fill="#F6F9F4" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="700">SismoSmart</text>
     <text x="184" y="160" fill="#B7C6BB" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="5">EARTHQUAKE INTELLIGENCE</text>
   </g>
-  <text x="88" y="292" fill="#F6F9F4" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800">
+  <text x="88" y="292" fill="#F6F9F4" font-family="Inter, Arial, sans-serif" font-size="56" font-weight="800">
     <tspan x="88" dy="0">Seismic intelligence</tspan>
-    <tspan x="88" dy="82">for modern buildings</tspan>
+    <tspan x="88" dy="66">for modern buildings</tspan>
   </text>
-  <text x="90" y="488" fill="#C8D7CB" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="500">
-    Plug-in earthquake awareness, mobile alerts and structural insight.
+  <text x="90" y="447" fill="#C8D7CB" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="500">
+    <tspan x="90">Plug-in earthquake awareness,</tspan>
+    <tspan x="90" dy="34">mobile alerts and structural insight.</tspan>
   </text>
   <defs>
     <linearGradient id="device" x1="752" y1="100" x2="1008" y2="526" gradientUnits="userSpaceOnUse">

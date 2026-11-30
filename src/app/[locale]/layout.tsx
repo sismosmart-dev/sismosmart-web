@@ -120,9 +120,9 @@ export default async function LocaleLayout({
           <div className="flex items-center justify-between gap-4">
             <div className="flex w-full items-center justify-between gap-4 lg:w-auto">
               <a className="flex items-center gap-3" href={withBasePath(`/${locale}`)}>
-                <BrandMark />
+                <BrandMark inverse />
                 <span>
-                  <span className="block font-heading text-lg tracking-normal text-white">
+                  <span className="block font-heading text-lg font-bold tracking-normal text-white">
                     {siteConfig.name}
                   </span>
                   <span className="text-sm text-emerald-50/70">

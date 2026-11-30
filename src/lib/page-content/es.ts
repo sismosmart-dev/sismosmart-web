@@ -157,7 +157,7 @@ export const esPages: BaseRoutePagesCopy = {
       { title: "Contacto de prensa", description: "Para entrevistas, imágenes o demo: press@sismosmart.com." },
     ],
     links: [
-      { title: "Logo", description: "Logo SVG vectorial", href: "/logo-symbol.svg" },
+      { title: "Logo", description: "Logo SVG vectorial", href: "/logo-horizontal.svg" },
       { title: "Imagen de producto", description: "Render de alta resolución", href: "/images/device/sismosmart-device-front.png" },
       { title: "Imagen social", description: "Tarjeta 1200x630", href: "/images/og/sismosmart-og.png" },
     ],
