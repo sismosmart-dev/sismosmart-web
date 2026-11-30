@@ -22,7 +22,7 @@ const scriptSources = [
 
 const csp = [
   "default-src 'self'",
-  "base-uri 'self'",
+  "base-uri 'none'",
   "frame-ancestors 'none'",
   "form-action 'self'",
   "object-src 'none'",

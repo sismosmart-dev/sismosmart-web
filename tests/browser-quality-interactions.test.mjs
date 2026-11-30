@@ -223,3 +223,15 @@ test("consent failure preserves error, screenshot attempt, and cleanup", async (
   );
   assert.deepEqual(calls, [["shot", "consent"], "close"]);
 });
+
+test("CSP forbids base URL changes and checks real browser resolution in both controls", () => {
+  const config = readText("next.config.ts");
+  const interactions = readText("scripts/test/browser-quality-interactions.mjs");
+  assert.match(config, /"base-uri 'none'"/);
+  assert.doesNotMatch(config, /"base-uri 'self'"/);
+  assert.match(interactions, /async function probeBaseUri\(page\)/);
+  assert.match(interactions, /document\.baseURI/);
+  assert.match(interactions, /document\.createElement\("base"\)/);
+  assert.match(interactions, /probeBaseUri\(page\)/);
+  assert.match(interactions, /base-uri 'none'/);
+});

@@ -233,6 +233,9 @@ test("CSP fixture exposes only isolated allow and block policies", async () => {
       assert.ok(response.headers.get("content-security-policy").split(";").some(
         (directive) => directive.trim() === "script-src-attr " + expected,
       ));
+      assert.ok(response.headers.get("content-security-policy").split(";").some(
+        (directive) => directive.trim() === "base-uri " + (path === "/allow" ? "'self'" : "'none'"),
+      ));
       await response.text();
     }
     const missing = await fetch(fixture.baseUrl + "/other");

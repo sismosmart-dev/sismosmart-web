@@ -141,7 +141,8 @@ export async function startCspProbeFixture() {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
       "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; script-src-attr " +
-        (allowed ? "'unsafe-inline'" : "'none'"),
+        (allowed ? "'unsafe-inline'" : "'none'") + "; base-uri " +
+        (allowed ? "'self'" : "'none'"),
     });
     response.end("<!doctype html><html lang=\"en\"><title>Local CSP probe</title><body></body></html>");
   });

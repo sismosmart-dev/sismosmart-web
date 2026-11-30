@@ -214,6 +214,27 @@ async function probeInlineHandler(page) {
   });
 }
 
+async function probeBaseUri(page) {
+  return page.evaluate(() => {
+    // Exercise document URL resolution without a request or navigation.
+    const anchor = document.createElement("a");
+    anchor.setAttribute("href", "probe");
+    const originalBase = document.baseURI;
+    const originalHref = anchor.href;
+    const base = document.createElement("base");
+    base.href = new URL("/__csp-base-probe__/", location.origin).href;
+    try {
+      document.head.prepend(base);
+      return {
+        baseChanged: document.baseURI !== originalBase,
+        hrefChanged: anchor.href !== originalHref,
+      };
+    } finally {
+      base.remove();
+    }
+  });
+}
+
 export async function runCspScenario({ baseUrl, blockedExternalHosts, browser }) {
   const fixture = await startCspProbeFixture();
   try {
@@ -225,6 +246,10 @@ export async function runCspScenario({ baseUrl, blockedExternalHosts, browser })
         const probe = await probeInlineHandler(page);
         if (!probe.dispatched || probe.executed !== shouldExecute) {
           throw new Error("CSP control fixture failed: " + path);
+        }
+        const baseProbe = await probeBaseUri(page);
+        if (baseProbe.baseChanged !== shouldExecute || baseProbe.hrefChanged !== shouldExecute) {
+          throw new Error("CSP base URL control fixture failed: " + path);
         }
       } finally {
         await page.close();
@@ -244,6 +269,13 @@ export async function runCspScenario({ baseUrl, blockedExternalHosts, browser })
         const probe = await probeInlineHandler(page);
         if (!probe.dispatched) throw new Error("CSP probe event did not dispatch: " + locale);
         if (probe.executed) throw new Error("Inline event handler executed despite CSP: " + locale);
+        if (!policy.split(";").some((directive) => directive.trim() === "base-uri 'none'")) {
+          throw new Error("Base URL policy missing: " + locale);
+        }
+        const baseProbe = await probeBaseUri(page);
+        if (baseProbe.baseChanged || baseProbe.hrefChanged) {
+          throw new Error("Base URL changed despite CSP: " + locale);
+        }
         if (locale === "it") {
           const theme = await page.$eval("[data-theme-toggle]", (button) => button.getAttribute("aria-pressed"));
           await page.click("[data-theme-toggle]");
