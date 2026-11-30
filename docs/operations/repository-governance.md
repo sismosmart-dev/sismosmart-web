@@ -94,12 +94,13 @@ Both `production` and `production-deploy` environments have explicit
 main-only deployment-branch allowlists; neither requires a GitHub environment
 reviewer. Only `production-deploy` holds the read-only Doppler `main` Service
 Token, verified by the non-deploying connectivity preflight on 2026-10-28.
-Actual production release and CMS writing still need separate release
-acceptance. A genuine production SQL snapshot was recovered in an isolated
-MariaDB and redundantly retained privately, but future recurring source
-backups and CMS release readiness have not been accepted. The old repository's
-overlapping scheduled analytics/monitoring workflows are disabled; historical
-Doppler credentials remain until all consumer dependencies are audited.
+The live CMS authoring path and production cutover were accepted in #29
+and #85 respectively. Future application changes still follow the protected
+release workflow. A historical SQL snapshot was recovered in an isolated
+MariaDB and retained privately; further recurring recovery infrastructure
+verification is deferred maintenance, not a cutover gate. The old repository's
+overlapping scheduled analytics/monitoring workflows were previously verified
+disabled; historical Doppler consumers must be audited before retirement.
 
 Security retains its independent, narrow Semgrep OSS job. Public-repository
 CodeQL analysis was independently verified against a successful `Analyze` step

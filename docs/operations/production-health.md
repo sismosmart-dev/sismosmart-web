@@ -132,7 +132,7 @@ that public-only checks are a privilege-equivalent replacement for historical
 private audits. The old overlapping health schedule has already been disabled;
 reduced unattended origin/hosting visibility remains an **open acceptance gap**.
 
-## Monitoring controller handoff (required before old repository deletion)
+## Monitoring controller handoff (required before old repository archival)
 
 Historical `SismoSmart/sismosmart-web` scheduled coverage was wider than
 website health: privileged 6-hour production health, daily DNS/mail/Lighthouse,
@@ -144,10 +144,11 @@ historical private monitoring coverage.
 In the new repository, `Public Health` can probe eight HTTPS routes every six
 hours and `Lighthouse` can audit web experience weekly. They require **no**
 Doppler token, DNS origin address or SSH/cPanel credential; both are opt-in
-for scheduled runs using `SISMOSMART_PUBLIC_MONITOR_ENABLED=true`. The
-Lighthouse workflow has a weekly scheduled trigger in source, but its live
-workflow enablement and actual scheduled execution history require independent
-verification. A successful Public Health run does not prove Lighthouse parity.
+for scheduled runs using `SISMOSMART_PUBLIC_MONITOR_ENABLED=true`. Both
+workflows were verified active on 2026-11-30, with successful scheduled runs
+[Public Health](https://github.com/sismosmart-dev/sismosmart-web/actions/runs/46379460659)
+and [Lighthouse](https://github.com/sismosmart-dev/sismosmart-web/actions/runs/46423855357).
+This does not guarantee every scheduled slot or privileged coverage.
 
 The protected `production-deploy` deep read-only workflows are manual only:
 Production Health, DNS Cutover Audit, Mail DNS Audit and Analytics
@@ -164,8 +165,17 @@ Cutover acceptance must document: working production deployment on exact SHA,
 form/TLS/DNS/analytics checks, verified rollback, monitored trial under the
 new controller, whether failures create actionable alerts, no legacy deploy
 trigger or external credential consumer, and valid old-organization admin
-permission. The **last** action is deletion of the old repository; deletion
-is not an acceptable test of the migration.
+permission. The final step is safe archival of the old repository after acceptance;
+deletion is not an acceptable test of the migration.
+
+### Post-release manual audit (2026-11-30)
+
+[Production Health](https://github.com/sismosmart-dev/sismosmart-web/actions/runs/46481699355)
+completed successfully on the released revision with `healthy-with-warnings`,
+no blocking faults, no public/origin failures or release mismatches, and six
+retained releases. Account quota and LVE telemetry were unavailable; the SSH
+fallback succeeded. This is point-in-time evidence, not unattended privileged
+monitoring equivalence or database recovery acceptance.
 
 ### Public DNS/mail regression checks in the existing 6-hour health job
 
