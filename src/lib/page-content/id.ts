@@ -156,7 +156,7 @@ export const idPages: BaseRoutePagesCopy = {
       { title: "Kontak media", description: "Untuk wawancara, gambar, atau demo: press@sismosmart.com." },
     ],
     links: [
-      { title: "Logo", description: "Logo vektor SVG", href: "/logo-symbol.svg" },
+      { title: "Logo", description: "Logo vektor SVG", href: "/logo-horizontal.svg" },
       { title: "Gambar produk", description: "Render resolusi tinggi", href: "/images/device/sismosmart-device-front.png" },
       { title: "Gambar media sosial", description: "Kartu 1200x630", href: "/images/og/sismosmart-og.png" },
     ],

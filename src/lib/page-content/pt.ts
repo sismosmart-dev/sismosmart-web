@@ -262,7 +262,7 @@ export const ptPages: BaseRoutePagesCopy = {
       {
         title: "Logo",
         description: "Logo vetorial SVG",
-        href: "/logo-symbol.svg",
+        href: "/logo-horizontal.svg",
       },
       {
         title: "Imagem do produto",

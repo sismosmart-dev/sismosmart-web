@@ -3,6 +3,7 @@ import { IBM_Plex_Sans, Sora } from "next/font/google";
 import "./globals.css";
 
 import { THEME_PREPAINT_SCRIPT } from "@/components/theme-toggle";
+import { assetPaths } from "@/lib/asset-paths";
 import { withBasePath } from "@/lib/base-path";
 import { defaultLocale, isLocale, siteConfig } from "@/lib/site";
 
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
   icons: {
     icon: withBasePath("/logo-symbol.svg"),
     shortcut: withBasePath("/logo-symbol.svg"),
-    apple: withBasePath("/logo-symbol.svg"),
+    apple: assetPaths.appleTouchIcon,
   },
   manifest: withBasePath("/site.webmanifest"),
   openGraph: {

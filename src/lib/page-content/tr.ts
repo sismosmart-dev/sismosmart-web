@@ -339,7 +339,7 @@ export const trPages: BaseRoutePagesCopy = {
       {
         title: "Logo",
         description: "SVG vektör logo",
-        href: "/logo-symbol.svg",
+        href: "/logo-horizontal.svg",
       },
       {
         title: "Ürün fotoğrafı",

@@ -63,13 +63,46 @@ test("machine-readable sitemap and full context routes are public plain text", a
   assert.match(llmsFullBody, /https:\/\/sismosmart\.com\/en\/privacy/);
 });
 
-test("BrandMark creates instance-safe SVG definition identifiers", () => {
+test("Pulse-S branding uses shared geometry and no instance-specific SVG definitions", () => {
   const source = readText("src/components/brand-mark.tsx");
+  const geometry = readText("src/lib/brand-geometry.ts");
+  const svg = readText("public/logo-symbol.svg");
+  const layout = readText("src/app/[locale]/layout.tsx");
+  assert.match(source, /brandGeometry/);
+  assert.match(source, /aria-hidden="true"/);
+  assert.doesNotMatch(source, /<defs|useId|<image/);
+  assert.match(layout, /<BrandMark inverse/);
+  for (const key of ["top", "bottom", "wave"]) {
+    const value = geometry.match(new RegExp(key + ': "([^"]+)"'))?.[1];
+    assert.ok(value);
+    assert.ok(svg.includes(value));
+  }
+  assert.ok(Buffer.byteLength(svg) < 2048);
+});
 
-  assert.match(source, /useId/);
-  assert.match(source, /replace\(\/\[\^a-zA-Z0-9_-\]\/g,\s*["']{2}\)/);
-  assert.doesNotMatch(source, /id=["']brand-surface["']/);
-  assert.doesNotMatch(source, /id=["']brand-wave["']/);
+test("brand compatibility assets have exact dimensions and small transfer sizes", async () => {
+  const { default: sharp } = await import("sharp");
+  for (const [name, size, maxBytes] of [
+    ["favicon-16x16.png", 16, 2048],
+    ["favicon-32x32.png", 32, 3072],
+    ["apple-touch-icon.png", 180, 12000],
+    ["android-chrome-192x192.png", 192, 12000],
+    ["android-chrome-512x512.png", 512, 32000],
+  ]) {
+    const file = path.join(rootDir, "public/images/icons", name);
+    const metadata = await sharp(file).metadata();
+    assert.equal(metadata.width, size);
+    assert.equal(metadata.height, size);
+    assert.ok(fs.statSync(file).size < maxBytes, name);
+  }
+  const ico = fs.readFileSync(path.join(rootDir, "public/images/icons/favicon.ico"));
+  assert.equal(ico.readUInt16LE(2), 1);
+  assert.equal(ico.readUInt16LE(4), 3);
+  assert.deepEqual([ico[6], ico[22], ico[38]], [16, 32, 48]);
+  assert.ok(ico.length < 10000);
+  const social = await sharp(path.join(rootDir, "public/images/og/sismosmart-og.png")).metadata();
+  assert.equal(social.width, 1200);
+  assert.equal(social.height, 630);
 });
 
 test("structured data exposes canonical identity and freshness fields", () => {
