@@ -1,55 +1,62 @@
 # Content API: database and release prerequisites
 
-The SismoSmart website currently has six locale-specific TypeScript content sources. Issue #29 tracks progressive, opt-in API-managed edits with no rebuild needed for subsequent publications. **Authoring API code is merged but disabled in production. The live database contains two empty CMS tables; production SQL grants are not yet verified, and CMS writing/publishing is not enabled.**
+The SismoSmart website uses six locale-specific TypeScript content sources as
+fallbacks for published CMS overrides. The protected authoring API is live:
+[#29](https://github.com/sismosmart-dev/sismosmart-web/issues/29) was accepted
+on 2026-11-01 after a real English homepage draft, publication, public
+verification and rollback without a code commit or deployment. On 2026-11-29,
+42 reviewed published documents across the six locales were reconciled with
+the source fallback. The current production release was verified on 2026-11-30
+(see [#85](https://github.com/sismosmart-dev/sismosmart-web/issues/85)).
 
-## Confirmed hosting facts (updated 2026-10-28)
+## Hosting and recovery evidence
 
-- cPanel/CloudLinux Passenger serves the standalone Next.js production app (Node.js 22.23.4 on the hosting panel).
-- The existing `sismosma_web` MariaDB/MySQL database has **two empty CMS tables**, `cms_content` and `cms_revision`, confirmed in signed-in phpMyAdmin on 2026-10-28. The hosting plan permits exactly **one database**, currently allocated to it. Do not rely on the cPanel summary disk-usage indicator to infer table or row counts.
-- A dedicated CMS database user has been visible in cPanel, but its effective database privileges are **not yet independently verified**. Inspect the grants and verify the intended account before activating CMS; do not silently reuse admin credentials.
-- cPanel's Backup screen reports **no automatically generated account backup**. One owner-downloaded production database SQL export has been verified, restored into an independent disposable MariaDB database and retained in two private device locations (the VPS copy is encrypted). The account's Cron Jobs screen previously reported **no cron jobs**. **Recurring fresh backup generation and multi-generation retention remain unverified** and are required before accepting production content writes.
-- No existing content database driver is in the current live application. `mysql2/promise` is included here for future protected runtime reads/writes; no connection is attempted while `CMS_DB_ENABLED` is absent/false.
+- cPanel/CloudLinux Passenger serves the standalone Next.js application.
+- The additive CMS schema was created on 2026-10-28. The two CMS tables were
+  empty at that time; this is historical evidence, not a current row count.
+- A real production SQL snapshot from that date was checksum-verified, restored
+  in an isolated MariaDB instance and retained privately off-host in encrypted
+  form. This proves one historical restore, not ongoing recoverability.
+- Independent verification of least-privilege SQL grants, recurring fresh
+  backups, multiple retained generations and new isolated restores remains
+  open in [#2](https://github.com/sismosmart-dev/sismosmart-web/issues/2).
+- The canonical Doppler config is `main`. Do not retire legacy configurations
+  until their consumers are verified.
 
-**2026-10-28 schema update:** The owner confirmed the production database
-was empty, and the two additive `cms_content` and `cms_revision` tables
-have since been created through the authenticated cPanel SQL interface.
-Both tables were verified empty and the public 8-route health probe passed.
-**A real owner-downloaded production SQL export and its independent isolated
-restoration were verified on 2026-10-28.** An additional encrypted off-host
-copy was verified on a separate owner-controlled VPS. This proves one snapshot
-can be recovered, **not** scheduled backup generation or retention across
-multiple snapshots, so the remaining guarded release requirements apply
-before enabling CMS writes. The canonical Doppler target is `main`; the
-separate older configs must remain until their consumers are migrated.
+Ordinary application-only releases with unchanged schema and data-mutation
+behavior do not require a new SQL export for each release. Assess recovery
+for schema changes, destructive operations or other material data risk
+before execution. The CMS acceptance does not waive recovery infrastructure
+requirements or authorize bypassing export restrictions.
 
-## Schema and safe activation sequence
+## Schema and runtime configuration safeguards
 
-1. Before any additional schema change, independently inspect the active database tables/rows and verify a fresh recoverable backup. The two existing CMS tables are currently empty. Do not assume a zero-byte display means there are zero tables.
+1. Before any additional schema change, independently inspect the active database tables/rows and verify a fresh recoverable backup. Do not assume a zero-byte display means there are zero tables.
 2. Verify that a dedicated CMS SQL user has only the rights needed on the existing CMS tables. Runtime queries use **SELECT**, **INSERT**, and **UPDATE** (including `SELECT ... FOR UPDATE` and `INSERT ... ON DUPLICATE KEY UPDATE`); they do not require runtime **DROP**, **ALTER**, **DELETE**, **CREATE**, or **GRANT**. Do not apply permissions without reviewing the actual host/user grants, and never use a panel/root account or expose the SQL port publicly. Use cPanel's local `localhost:3306` endpoint.
 3. The **additive** [`001_content_api.sql`](../../migrations/001_content_api.sql) migration has already created `cms_content` and `cms_revision`. Before any reapplication, independently confirm the current schema and the verified backup; do not assume additional DDL is required.
 4. Store `CMS_DB_ENABLED=true`, `CMS_DB_HOST`, `CMS_DB_USER`, `CMS_DB_PASSWORD`, `CMS_DB_NAME`, and (optional) `CMS_DB_PORT` in Doppler's production runtime scope **only after the DB user and data access are verified**. Never pass write-capable database credentials into scheduled health checks or source control.
-5. Publish only validated, approved records. First prove `en/home.hero` draft, publish, SEO consistency and rollback under a separate protected migration/release; then expand to other pages/locales.
+5. Publish only validated, approved records. The initial live `en/home.hero` draft/publish/rollback was accepted in #29. Verify affected locales and representations for subsequent changes.
 6. Keep source-controlled TypeScript copy as a failure fallback. Publication must invalidate the corresponding Next.js rendering and metadata caches and must not require a new GitHub deployment.
 
-**Runtime configuration preflight:** Both the protected runtime environment writer and the standalone deployment-package generator reject an enabled CMS unless all local SQL connection fields are present and the opt-in flags are valid. CMS writes additionally require a 32–256-character base64url admin token. With flags unset or false, existing production deployment remains unchanged. Passing this preflight is **not** backup/restore, grant, or publication acceptance; do not enable the CMS until the independent live release gates above succeed.
+**Runtime configuration preflight:** Both the protected runtime environment writer and the standalone deployment-package generator reject an enabled CMS unless all local SQL connection fields are present and the opt-in flags are valid. CMS writes additionally require a 32–256-character base64url admin token. With flags unset or false, existing production deployment remains unchanged. Passing this preflight is **not** backup/restore, grant, or publication acceptance; assess material changes against their applicable release and recovery gates.
 
 ## Operational boundaries
 
-Only documented keys in `src/lib/content-api/contracts.ts` are editable. No raw HTML is accepted; the runtime must not return drafts to public visitors. Limit admin writes to authenticated, audited operations. Version/optimistic-lock checks, read-only public fallback, and rollback testing are required before enabling writes.
+Only documented keys in `src/lib/content-api/contracts.ts` are editable. No raw HTML is accepted; the runtime must not return drafts to public visitors. Limit admin writes to authenticated, audited operations. Version/optimistic-lock checks, read-only public fallback, and rollback testing are required before changing write access.
 
-This repository is public. Never commit database passwords, SQL exports containing site/customer data, CMS bearer tokens, or cPanel browser session URLs. Existing deploy `runtime-env.mjs` uses an explicit allowlist and will require a reviewed update before any production CMS activation.
+This repository is public. Never commit database passwords, SQL exports containing site/customer data, CMS bearer tokens, or cPanel browser session URLs. Existing deploy `runtime-env.mjs` uses an explicit allowlist; review changes to that boundary before modifying runtime access.
 
-## Protected authoring API — staged, disabled by default
+## Protected authoring API — opt-in runtime
 
-This code path only becomes operational after the migration, backup/restore test,
-scoped database grants, production runtime secret allowlist and exact-release
-acceptance are completed. A merged feature PR alone does **not** activate the CMS.
+The live authoring path was accepted in #29. A merged feature PR alone does
+**not** change production flags; subsequent configuration changes require
+review of the runtime contract and applicable recovery safeguards.
 `CMS_DB_ENABLED` and `CMS_WRITE_ENABLED` must both be explicitly `true`, and
 `CMS_ADMIN_TOKEN` must be a randomly generated **32+ character base64url** bearer
 token stored in the protected server-only Doppler configuration. Never place it
 in frontend JavaScript, GitHub issue text, public docs or scheduled Actions.
 
-The first registered keys are `home.hero` and `home.meta`; locale must be one of
+The initial registered keys were `home.hero` and `home.meta`; locale must be one of
 `en`, `tr`, `es`, `id`, `pt`, `it`. Example URLs (do not paste real secrets):
 
 | Method and route | Action |
@@ -69,11 +76,10 @@ request bodies are rejected. Browser requests from any noncanonical Origin
 are rejected even if a token is provided. CORS is not enabled.
 
 The six localized homepage routes are deliberately dynamic so they can read
-published content from the SQL database at request time after activation, with
+published content from the SQL database at request time when enabled, with
 the existing TypeScript copy as safe fallback. The homepage HTML, page metadata
-and homepage JSON-LD use the same resolved, validated copy. Other pages remain
-static until migrated in #29. Dynamic route cost is limited to six homepages,
-with up to two read queries per request and at most two local DB connections per
+and homepage JSON-LD use the same resolved, validated copy. Registered subpages and guides also resolve
+published content as described below. The pool is limited to at most two local DB connections per
 Node/Passenger worker. Initial DB connection timeout is 1.5 seconds. Each
 public database read has a two-second total deadline including pool acquisition
 and execution. A late-acquired connection is returned unused; a timed-out
@@ -109,24 +115,22 @@ Do not enable unbounded connection pools.
 **A DB failure must never disclose drafts or break public content.** Database
 changes are transactionally recorded in `cms_revision`. Every successful
 publish/rollback is reflected in the homepage on the next request without a
-new GitHub deploy. First acceptance must verify exact HTTP responses for
-GET/PATCH/publish/rollback, published/draft separation, conflict handling,
-public HTML/meta/JSON-LD parity and a reset to baseline after `targetVersion: 0`.
+new GitHub deploy. For changes to these contracts, verify HTTP responses, draft isolation,
+conflict handling, public HTML/meta/JSON-LD parity and reset to baseline via
+`targetVersion: 0` in an appropriate test environment.
 
 **Production retention/restore gap:** The owner-downloaded production SQL dump
 is stored privately off-host and has been restored in an isolated MariaDB.
-However, cPanel still reports no scheduled server-created backups; recurring
-source exports, multi-generation retention, and restore checks for future
-snapshots have **not** been proven. Do not enable content writes until that
-sustainable recurring backup process and the other release gates are accepted.
+Recurring source exports, multi-generation retention, and restore checks for
+new snapshots have **not** been proven. Track these separately in #2; assess
+recovery before material data-risk changes.
 A GitHub release artifact does not protect the production SQL database.
 
-## Production backup readiness (updated 2026-10-28)
+## Historical production backup evidence (2026-10-28)
 
-The authenticated phpMyAdmin view shows `sismosma_web` with two empty CMS
-tables. Current privileges for the CMS SQL user have not yet been independently
-accepted. The cPanel Backup page still reports no automatically generated
-account backups; the last inspected Cron Jobs page reported no scheduled jobs.
+The 2026-10-28 authenticated database view showed two empty CMS tables.
+The historical cPanel Backup and Cron Jobs views showed no automatic account
+backups or scheduled jobs. Current SQL grant and backup continuity remain unverified.
 Previously verified executable utilities on the remote cPanel host:
 `mariadb-dump`, `mysqldump`, `mariadb`, `mysql`, `gzip`, `sha256sum`, `flock`,
 and `crontab`. No external backup service is required, but an off-host
@@ -136,16 +140,16 @@ On 2026-10-28 the owner manually downloaded an official cPanel SQL archive
 for `sismosma_web`. Its gzip integrity and checksum were checked; an actual
 independent MariaDB 11.4 import in a disposable network-isolated database
 restored exactly `cms_content` and `cms_revision`, with both primary keys
-verified and zero rows in each table. A private MSI copy and an age-encrypted
-VPS copy were independently checked against the same original checksum.
+verified and zero rows in each table. A private local copy and an age-encrypted
+off-host copy were independently checked against the same original checksum.
 No SQL contents, decryption identity or private backup path are published in
 this repository. An owner-operated, on-demand archiving script can verify newly
-manually downloaded exports and send an age-encrypted copy to the private VPS;
+manually downloaded exports and send an age-encrypted copy to private off-host storage;
 this is **not** a scheduled source backup and it does not delete older copies.
 The previous automated-export restriction was not bypassed.
 These checks establish recovery of **one real production snapshot** only.
-**Do not activate CMS writes or deploy a CMS-enabled release** until recurring
-fresh snapshots, retention, SQL grants and the exact-release acceptance pass.
+Do not treat this historical snapshot as evidence of current recovery.
+Recurring recovery remains open independently of ordinary code-only releases.
 
 ## Optional native SQL backup command (prepared; scheduled use not accepted)
 
@@ -242,14 +246,12 @@ row and two revision records were confirmed. The container and files were
 removed. This is evidence for the restore **mechanism**, not yet a completed
 backup or recovery test of the actual production cPanel database.
 
-For production acceptance, first export the *actual* live database using the
-approved secure method, verify SHA-256 and gzip, keep a private off-host copy,
-then restore that copy into a separately provisioned test database and observe
-successful recurring retention. Only then consider creating CMS tables,
-scoped runtime grants and enabling `CMS_DB_ENABLED`/`CMS_WRITE_ENABLED` under
-the existing GitHub environment review.
+For ongoing recovery acceptance, obtain an authorized fresh production
+export, verify SHA-256 and gzip, retain a private encrypted off-host copy,
+restore it in a separately provisioned test database and observe recurring
+retention. Do not bypass export restrictions or change grants without review.
 
-## Static-subpage introduction and SEO coverage (staged)
+## Static-subpage introduction and SEO coverage
 
 In addition to `home.hero` / `home.meta`, the first content expansion registers a
 `page.<pageKey>.intro` document for each of the **13 static subpage keys**:
@@ -278,8 +280,7 @@ remain source-controlled. Missing/invalid published overrides or an unavailable 
 fall back to existing TypeScript content and do not expose drafts. Pages are
 rendered on demand after this expansion to pick up published changes without
 releasing code; this must be monitored for latency on the shared 2 GB hosting
-plan. `CMS_DB_ENABLED` and `CMS_WRITE_ENABLED` remain off in production until
-backup/permissions/owner-reviewed release gates are fully satisfied.
+plan. Runtime flag changes remain explicit and protected.
 
 As with the home page, changes affecting legal, earthquake-safety or product
 performance claims require evidence and manual editorial review; a valid JSON
@@ -289,7 +290,7 @@ arbitrary HTML are not editable through this intro document.
 ### Markdown and AI-facing content consistency
 
 Each localized homepage and static subpage also exposes a canonical Markdown
-alternative (`/<locale>.md` or `/<locale>/<page>.md`). Once the CMS is activated,
+alternative (`/<locale>.md` or `/<locale>/<page>.md`). With CMS enabled,
 the localized Markdown handler reads the **same published content override** as
 the corresponding HTML page, including SEO/frontmatter title and description,
 visible page introduction and homepage hero text. With CMS disabled, Markdown
@@ -300,12 +301,12 @@ localized Markdown responses are rendered dynamically and use
 navigation index retains stable source-controlled labels and links; it does
 not expose unpublished drafts or claim to be an always-live CMS listing.
 
-Before activation, test a real approved publication in both HTML and the
-matching Markdown alternative, including canonical headers, SEO metadata and
-JSON-LD. The route still requires the usual backup/grant/production release
-acceptance; passing a static no-database Markdown test alone is insufficient.
+When changing publication or rendering behavior, test HTML and its Markdown
+alternative, canonical headers, SEO metadata and JSON-LD. #85 verified live
+representation and caching on 2026-11-30; this was not a new live CMS mutation
+or a measurement of edit-to-public latency.
 
-## Editorial section and guide body documents (staged)
+## Editorial section and guide body documents
 
 The second expansion adds `page.<pageKey>.sections` to nine plain-text
 card/FAQ/policy pages: `faq`, `privacy`, `terms`, `security`, `glossary`,
@@ -342,12 +343,11 @@ this API. Guide hub, shared footer/navigation text, detailed product sections,
 home sections and about/contact body copy have separately registered CMS
 keys; route destinations, citations and safety notices remain in source. Existing source-controlled guide
 `updatedAt` dates are not automatically advanced by this first CMS integration;
-publication-time metadata handling needs explicit acceptance before live edits.
+publication-time metadata handling should be verified when changing that behavior.
 
-All these changes are dormant until real production cPanel SQL backup,
-off-host retention, isolated restore, scoped grants and a protected production
-release have been verified. No database administration or provider support
-requests should be launched implicitly as part of this code change.
+Registered documents retain the same protected runtime flags and editorial
+contracts. No database administration or provider support request is
+implicit in a code release.
 
 ### Product, how-it-works and about page details
 
@@ -371,8 +371,7 @@ The long documents use the already-bounded 128 KiB admin request ceiling.
 
 Other CMS keys now cover homepage blocks, shared header/footer display text,
 contact form labels and guide hub presentation. Their link destinations,
-submission logic and safety notices remain source-controlled. Live SQL backup
-and release acceptance are still required to enable production editing.
+submission logic and safety notices remain source-controlled.
 
 ### Home sections, contact form labels and guide hub listings
 
@@ -395,15 +394,13 @@ The final public-copy expansion in this batch adds:
   dynamically rendered with no persistent hour-long stale cache.
 
 Long homepage/contact documents retain a strict 128 KiB admin request ceiling.
-Guide hub copy remains under the small-document 8 KiB limit. `CMS_DB_ENABLED`
-and `CMS_WRITE_ENABLED` remain disabled until verified real live backup,
-off-host retention, independent restore, scoped database grants and reviewed
-production release. A merged PR alone does not activate a live content editor.
+Guide hub copy remains under the small-document 8 KiB limit. Runtime flag
+changes remain protected; a merged PR alone does not change them.
 Shared navigation and footer display text are covered by the separately
 registered `site.chrome` document below, but link destinations, operational
 controls, consent behavior and safety notices remain source-controlled.
 
-### Shared navigation and footer text (staged)
+### Shared navigation and footer text
 
 `site.chrome` is a locale-scoped protected authoring document for the six languages.
 It contains `navigation.eyebrow`, `navigation.primaryCta`, and
@@ -422,4 +419,4 @@ already rendered layouts, so refresh an open tab to see a new publication.
 If CMS is unavailable or disabled, original source-controlled copy is used.
 A rollback to version zero resets the locale to source copy. Editorial approval
 is still required for footer legal wording, and real production throughput and
-publication freshness must be accepted before enabling CMS content writes.
+publication freshness should be checked when changing these behaviors.

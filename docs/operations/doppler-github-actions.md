@@ -5,9 +5,9 @@
 Doppler project: `sismosmart-web`. **The only target config is `main`.**
 
 The tracked `doppler.yaml` intentionally specifies only the project: it does
-**not** automatically select production secrets for local development. While
-legacy configs remain, an interactive `doppler setup` may still list all
-eight; this does not mean they are approved for new consumers. Authorized
+**not** automatically select production secrets for local development. An interactive
+`doppler setup` may still list legacy configs; this does not mean they are
+approved for new consumers. Authorized
 operators should use the repository's explicit `main`-scoped npm wrappers,
 not an ambient or legacy Doppler CLI selection. Do not put a production
 config default in `doppler.yaml` merely to shorten the setup prompt.
@@ -57,12 +57,15 @@ value-empty legacy names `MEASUREMENTPROTOCOLAPI`,
 review dependencies before any deletion. Do not interpret key-name or
 nonempty-value checks as production backup or secret-consumer proof.
 
-Eight Doppler configs still exist. The older `prd_ops` **read-only** token
+Eight Doppler configs were documented on 2026-10-28. The authorized
+metadata view on 2026-11-30 exposed five locked roots (`main`, `ci`,
+`prd_app`, `prd_deploy`, `prd_ops`). Limited visibility is not proof
+that the other three configs were deleted or unused. The older `prd_ops` **read-only** token
 `github-analytics-observability` was historically used by the **original**
 repository `SismoSmart/sismosmart-web`, whose overlapping scheduled Analytics
-workflow is now disabled. Token presence does not prove a current consumer or
-safe revocation. `prd_deploy` and `prd_sismosmart` retain legacy read-only
-tokens too. Do not revoke them or delete their configs until all
+workflow was previously verified disabled. Token presence does not prove a current consumer or
+safe revocation. `prd_deploy` and `prd_sismosmart` historically retained legacy read-only
+tokens too. Their current status must be verified. Do not revoke them or delete their configs until all
 consumers have been separately migrated and verified. Seven of eight configs
 are locked environment roots; their lifecycle is not an ordinary branch
 config deletion.
@@ -88,10 +91,10 @@ use this token in normal CI or automatically scheduled jobs.
    retire unused branch configs and their root environments as permitted by
    Doppler. Keep the project-backed audit trail.
 
-No production CMS write activation is accepted until the actual production
-backup, private off-host retention, independent recovery and release controls
-have their own approval and verification. Existing schema tables do not prove
-that application writes are safely recoverable.
+The live CMS authoring path was accepted in #29 on 2026-11-01. Ongoing
+backup, private off-host retention, independent recovery and grant verification
+remain separate work in #2. Assess recovery for material data-risk changes;
+ordinary application-only releases do not require a fresh SQL export each time.
 
 For operations using the consolidated config:
 
