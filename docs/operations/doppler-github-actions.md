@@ -93,7 +93,7 @@ use this token in normal CI or automatically scheduled jobs.
 
 The live CMS authoring path was accepted in #29 on 2026-11-01. Ongoing
 backup, private off-host retention, independent recovery and grant verification
-remain separate work in #2. Assess recovery for material data-risk changes;
+are deferred maintenance, not a cutover acceptance condition. Assess recovery for material data-risk changes;
 ordinary application-only releases do not require a fresh SQL export each time.
 
 For operations using the consolidated config:

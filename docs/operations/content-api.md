@@ -17,17 +17,15 @@ the source fallback. The current production release was verified on 2026-11-30
 - A real production SQL snapshot from that date was checksum-verified, restored
   in an isolated MariaDB instance and retained privately off-host in encrypted
   form. This proves one historical restore, not ongoing recoverability.
-- Independent verification of least-privilege SQL grants, recurring fresh
-  backups, multiple retained generations and new isolated restores remains
-  open in [#2](https://github.com/sismosmart-dev/sismosmart-web/issues/2).
+- Further SQL grant and recurring recovery verification is deferred maintenance,
+  not a condition of the accepted CMS feature or completed cutover.
 - The canonical Doppler config is `main`. Do not retire legacy configurations
   until their consumers are verified.
 
 Ordinary application-only releases with unchanged schema and data-mutation
 behavior do not require a new SQL export for each release. Assess recovery
 for schema changes, destructive operations or other material data risk
-before execution. The CMS acceptance does not waive recovery infrastructure
-requirements or authorize bypassing export restrictions.
+before execution. Existing safeguards and export restrictions remain in force.
 
 ## Schema and runtime configuration safeguards
 
@@ -122,8 +120,8 @@ conflict handling, public HTML/meta/JSON-LD parity and reset to baseline via
 **Production retention/restore gap:** The owner-downloaded production SQL dump
 is stored privately off-host and has been restored in an isolated MariaDB.
 Recurring source exports, multi-generation retention, and restore checks for
-new snapshots have **not** been proven. Track these separately in #2; assess
-recovery before material data-risk changes.
+new snapshots have **not** been proven. Further infrastructure work is deferred;
+assess recovery before material data-risk changes.
 A GitHub release artifact does not protect the production SQL database.
 
 ## Historical production backup evidence (2026-10-28)
@@ -149,7 +147,7 @@ this is **not** a scheduled source backup and it does not delete older copies.
 The previous automated-export restriction was not bypassed.
 These checks establish recovery of **one real production snapshot** only.
 Do not treat this historical snapshot as evidence of current recovery.
-Recurring recovery remains open independently of ordinary code-only releases.
+Further recurring recovery verification is deferred maintenance.
 
 ## Optional native SQL backup command (prepared; scheduled use not accepted)
 
