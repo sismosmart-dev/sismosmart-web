@@ -3,16 +3,19 @@ import Image from "next/image";
 
 import { PageHero } from "@/components/page-hero";
 import { PilotProgramForm } from "@/components/pilot-program-form";
+import { ButtonLink } from "@/components/ui/button";
 import { withBasePath } from "@/lib/base-path";
 import { getPages } from "@/lib/pages";
-import type { Locale } from "@/lib/site";
+import { getCopy, type Locale } from "@/lib/site";
 
 export function PilotProgramPage({ locale, pages }: { locale: Locale; pages?: RoutePagesCopy }) {
   const page = pages?.pilotProgram ?? getPages(locale).pilotProgram;
+  const labels = getCopy(locale);
 
   return (
     <main className="flex flex-1 flex-col gap-8 pb-16 pt-8 sm:gap-10 sm:pt-10" id="content">
       <PageHero
+        actions={<ButtonLink href="#pilot-application" size="lg">{labels.hero.primaryCta}</ButtonLink>}
         description={page.description}
         eyebrow={page.eyebrow}
         title={page.title}
@@ -51,7 +54,10 @@ export function PilotProgramPage({ locale, pages }: { locale: Locale; pages?: Ro
           />
         </div>
 
-        <section className="rounded-xl border border-border bg-surface-2 p-6 shadow-3 sm:p-8">
+        <section aria-labelledby="pilot-application" className="rounded-xl border border-border bg-surface-2 p-6 shadow-3 sm:p-8">
+          <h2 className="mb-6 scroll-mt-28 font-heading text-2xl text-fg lg:scroll-mt-48" id="pilot-application" tabIndex={-1}>
+            {labels.navigation.primaryCta}
+          </h2>
           <PilotProgramForm locale={locale} />
         </section>
       </section>

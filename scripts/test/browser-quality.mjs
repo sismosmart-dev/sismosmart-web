@@ -35,6 +35,7 @@ import {
   runMobileMenuScrollScenario,
   runMobileMenuPositionScenarios,
   runMobileMenuFallbackScenario,
+  runPilotApplicationJourney,
   runNavigationScenario,
 } from "./browser-quality-interactions.mjs";
 import { publishBrowserQualityReport } from "./browser-quality-report.mjs";
@@ -98,6 +99,7 @@ export async function runBrowserQuality() {
       ["mobile-menu-position", () => runMobileMenuPositionScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["mobile-menu-no-script", () => runMobileMenuFallbackScenario({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["keyboard", () => runKeyboardScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
+      ["pilot-application", () => runPilotApplicationJourney({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       [
         "navigation",
         () =>
