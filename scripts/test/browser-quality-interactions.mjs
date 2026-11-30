@@ -530,3 +530,79 @@ export async function runMobileMenuFallbackScenario({ baseUrl, blockedExternalHo
     await page.close();
   }
 }
+
+export async function runPilotApplicationJourney({ baseUrl, blockedExternalHosts, browser }) {
+  const results = [];
+  for (const [locale, width, height] of [
+    ...["en", "tr", "es", "id", "pt", "it"].map(locale => [locale, 390, 844]),
+    ["tr", 320, 480],
+    ["tr", 1440, 900],
+  ]) {
+    const key = "pilot-application-" + locale + "-" + width;
+    const page = await preparePage(browser, blockedExternalHosts, { width, height, isMobile: width < 1024 });
+    try {
+      const route = "/" + locale + "/pilot-program";
+      const product = await page.goto(baseUrl + "/" + locale + "/product", { waitUntil: "domcontentloaded" });
+      if (product?.status() !== 200) throw new Error("Product page unavailable");
+      const necessary = await page.$('[data-cookie-choice="necessary"]');
+      if (necessary && await necessary.isVisible()) await necessary.click();
+      const productLink = 'main a[href="' + route + '"]';
+      await page.waitForSelector(productLink, { visible: true });
+      const [response] = await Promise.all([
+        page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+        page.click(productLink),
+      ]);
+      if (response?.status() !== 200 || new URL(page.url()).pathname !== route) {
+        throw new Error("Pilot page unavailable from product CTA");
+      }
+      const link = 'main a[href="#pilot-application"]';
+      await page.waitForSelector(link, { visible: true, timeout: 5_000 });
+      await page.evaluate(async () => { await document.fonts.ready; });
+      for (const input of ["mouse", "keyboard"]) {
+        if (input === "mouse") await page.click(link);
+        else {
+          await page.$eval(link, element => element.focus());
+          await page.keyboard.press("Enter");
+        }
+        await page.waitForFunction(() => {
+          const heading = document.getElementById("pilot-application");
+          const field = document.querySelector('form[data-analytics-form="pilot_program"] input[name="name"]');
+          const header = document.querySelector("header");
+          if (!heading || !field || !header) return false;
+          const rect = heading.getBoundingClientRect();
+          return location.hash === "#pilot-application" && document.activeElement === heading &&
+            rect.top >= header.getBoundingClientRect().bottom && rect.bottom <= innerHeight &&
+            field.getBoundingClientRect().bottom <= innerHeight &&
+            document.documentElement.scrollWidth <= innerWidth;
+        }, { timeout: 5_000 });
+        await page.keyboard.press("Tab");
+        if (!await page.evaluate(() => document.activeElement?.matches('form[data-analytics-form="pilot_program"] input[name="name"]'))) {
+          throw new Error("Next Tab did not reach the first required field");
+        }
+      }
+      results.push({ key, locale, path: route, status: 200, viewport: width + "x" + height });
+    } catch (error) {
+      await screenshotFailure(page, key).catch(() => {});
+      throw new Error(key + ": " + error.message);
+    } finally {
+      await page.close();
+    }
+  }
+  const page = await preparePage(browser, blockedExternalHosts, { width: 390, height: 844, isMobile: true });
+  try {
+    await page.setJavaScriptEnabled(false);
+    const response = await page.goto(baseUrl + "/tr/pilot-program", { waitUntil: "domcontentloaded" });
+    if (response?.status() !== 200) throw new Error("Pilot page unavailable without JavaScript");
+    await page.click('main a[href="#pilot-application"]');
+    await page.waitForFunction(() => {
+      const heading = document.getElementById("pilot-application");
+      return location.hash === "#pilot-application" && heading &&
+        heading.getBoundingClientRect().top >= document.querySelector("header").getBoundingClientRect().bottom &&
+        heading.getBoundingClientRect().bottom <= innerHeight;
+    }, { timeout: 5_000 });
+    results.push({ key: "pilot-application-no-script", locale: "tr", path: "/tr/pilot-program", status: 200, viewport: "390x844" });
+  } finally {
+    await page.close();
+  }
+  return results;
+}
