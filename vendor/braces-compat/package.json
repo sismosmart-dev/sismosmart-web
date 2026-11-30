@@ -9,6 +9,6 @@
     "node": "20 || >=22"
   },
   "dependencies": {
-    "brace-expansion-upstream": "npm:brace-expansion@5.0.12"
+    "brace-expansion-upstream": "npm:brace-expansion@5.1.0"
   }
 }

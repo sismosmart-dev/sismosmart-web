@@ -51,28 +51,25 @@ test("Node runtime and package module mode remain aligned", () => {
   const packageJson = readJson("package.json");
   const pinnedNodeVersion = readText(".nvmrc").trim();
   const qualityWorkflow = readText(".github/workflows/quality-ci.yml");
-  const productionWorkflow = readText(".github/workflows/deploy-prod.yml");
-  const securityWorkflow = readText(".github/workflows/security.yml");
-  const dnsWorkflow = readText(".github/workflows/dns-cutover.yml");
-  const analyticsWorkflow = readText(
-    ".github/workflows/analytics-observability.yml",
-  );
   const deployConfig = readText("scripts/deploy/config.mjs");
 
-  assert.equal(pinnedNodeVersion, "22.18.0");
+  assert.match(pinnedNodeVersion, /^22\.\d+\.\d+$/);
+  const [, minor, patch] = pinnedNodeVersion.split(".").map(Number);
+  assert.ok(minor > 23 || (minor === 23 && patch >= 5), "Node 22 security baseline");
   assert.equal(packageJson.type, "module");
   assert.equal(packageJson.engines.node, ">=22.13.0 <27");
 
-  for (const workflow of [
-    qualityWorkflow,
-    productionWorkflow,
-    dnsWorkflow,
-    analyticsWorkflow,
-  ]) {
-    assert.match(workflow, /NODE_VERSION: "22\.18\.0"/);
+  // CI and release builders consume the single exact .nvmrc pin. The
+  // independently provisioned hosting runtime is not changed by this pin.
+  for (const file of fs.readdirSync(path.join(rootDir, ".github/workflows")).filter((name) => name.endsWith(".yml"))) {
+    const workflow = readText(".github/workflows/" + file);
+    if (!workflow.includes("actions/setup-node@")) continue;
+    const setups = workflow.match(/uses: actions\/setup-node@[a-f0-9]{40}/g) ?? [];
+    const pins = workflow.match(/^\s+node-version-file: ["']?\.nvmrc["']?\s*$/gm) ?? [];
+    assert.ok(setups.length > 0, file + ": immutable setup-node pin required");
+    assert.equal(pins.length, setups.length, file + ": every setup must use .nvmrc");
+    assert.doesNotMatch(workflow, /^\s+(?:node-version|NODE_VERSION):/m, file);
   }
-  assert.match(securityWorkflow, /node-version: "22\.18\.0"/);
-  assert.match(productionWorkflow, /NODE_VERSION: "22\.18\.0"/);
   assert.match(deployConfig, /REMOTE_NODE_VERSION \|\| "22\.18\.0"/);
   const prepareStandalone = readText("scripts/deploy/prepare-standalone.mjs");
   assert.ok(prepareStandalone.includes('import("./server.js")'));
@@ -633,7 +630,7 @@ test("production health monitoring is scheduled, least-privilege, and storage-sa
     workflow,
     /permissions:\s*\r?\n\s+actions:\s*read\r?\n\s+contents:\s*read/,
   );
-  assert.match(workflow, /NODE_VERSION:\s*["']22\.18\.0["']/);
+  assert.match(workflow, /node-version-file:\s*["']?\.nvmrc["']?/);
   assert.match(workflow, /npm run ops:production-health/);
   assert.match(
     workflow,
@@ -883,10 +880,23 @@ test("vulnerable transitive dependency paths use patched compatibility releases"
   const compatPackage = readJson("vendor/brace-expansion-compat/package.json");
   assert.equal(compatPackage.name, "brace-expansion");
   assert.equal(compareVersions(compatPackage.version, "5.0.9") >= 0, true);
-  assert.equal(
-    compatPackage.dependencies?.["brace-expansion-upstream"],
-    "npm:brace-expansion@5.0.12",
+  const upstreamAlias = compatPackage.dependencies?.["brace-expansion-upstream"];
+  const upstreamVersion = /^npm:brace-expansion@(5\.\d+\.\d+)$/.exec(upstreamAlias ?? "")?.[1];
+  assert.ok(upstreamVersion, "Use an exact compatible brace-expansion 5.x version");
+  assert.ok(compareVersions(upstreamVersion, "5.0.12") >= 0, "Unsafe upstream brace-expansion version");
+  const bracesCompat = readJson("vendor/braces-compat/package.json");
+  assert.equal(bracesCompat.dependencies?.["brace-expansion-upstream"], upstreamAlias);
+  const compatLock = readJson("package-lock.json").packages;
+  assert.equal(compatLock["vendor/brace-expansion-compat"].dependencies["brace-expansion-upstream"], upstreamAlias);
+  assert.equal(compatLock["vendor/braces-compat"].dependencies["brace-expansion-upstream"], upstreamAlias);
+  const upstreamEntries = Object.entries(compatLock).filter(([name]) =>
+    name === "node_modules/brace-expansion-upstream" || name.endsWith("/node_modules/brace-expansion-upstream"),
   );
+  assert.ok(upstreamEntries.length > 0, "Missing upstream brace-expansion lock entry");
+  for (const [, metadata] of upstreamEntries) {
+    assert.equal(metadata.name, "brace-expansion");
+    assert.equal(metadata.version, upstreamVersion);
+  }
 
   const compatModule = readText("vendor/brace-expansion-compat/index.js");
   assert.match(compatModule, /require\("brace-expansion-upstream"\)/);
