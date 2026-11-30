@@ -12,6 +12,7 @@ on:
         options:
           - deploy
           - validate-deploy
+          - validate-deploy-ubuntu26
           - status
           - reconcile
           - permissions
@@ -28,12 +29,12 @@ on:
         default: false
         type: boolean
       expected_sha:
-        description: Exact current main commit SHA for deploy/validate-deploy
+        description: Exact current main commit SHA for deploy or either validation operation
         required: false
         default: ""
         type: string
       confirmation:
-        description: Type deploy-production or validate-production
+        description: Type deploy-production, validate-production, or validate-production-ubuntu26
         required: false
         default: ""
         type: string
@@ -342,8 +343,8 @@ jobs:
 
   deploy:
     name: deploy/production
-    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.operation == 'deploy' || inputs.operation == 'validate-deploy') }}
-    runs-on: ubuntu-24.04
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.operation == 'deploy' || inputs.operation == 'validate-deploy' || inputs.operation == 'validate-deploy-ubuntu26') }}
+    runs-on: ${{ inputs.operation == 'validate-deploy-ubuntu26' && 'ubuntu-26.04' || 'ubuntu-24.04' }}
     environment:
       name: production-deploy
       url: https://sismosmart.com
@@ -356,6 +357,8 @@ jobs:
           CONFIRMATION: ${{ inputs.confirmation }}
           EXPECTED_SHA: ${{ inputs.expected_sha }}
           OPERATION: ${{ inputs.operation }}
+          VERIFY_FORM_DELIVERY: ${{ inputs.verify_form_delivery }}
+          APPLY_RETENTION: ${{ inputs.apply_retention }}
         shell: bash
         run: |
           set -euo pipefail
@@ -372,6 +375,19 @@ jobs:
           required_confirmation="validate-production"
           if [ "$OPERATION" = "deploy" ]; then
             required_confirmation="deploy-production"
+          elif [ "$OPERATION" = "validate-deploy-ubuntu26" ]; then
+            required_confirmation="validate-production-ubuntu26"
+            if [ "$VERIFY_FORM_DELIVERY" != "false" ] || [ "$APPLY_RETENTION" != "false" ]; then
+              echo "::error::Ubuntu 26 validation requires form delivery and retention changes to be disabled."
+              exit 1
+            fi
+            . /etc/os-release
+            test "$ID" = ubuntu
+            test "$VERSION_ID" = "26.04"
+            for tool in curl openssl ssh tar gzip git; do
+              command -v "$tool" >/dev/null
+            done
+            echo "PRODUCTION_VALIDATION_RUNNER=ubuntu-26.04"
           fi
           if [ "$CONFIRMATION" != "$required_confirmation" ]; then
             echo "::error::Confirmation must equal $required_confirmation."
@@ -426,7 +442,7 @@ jobs:
           npm audit --audit-level=moderate
 
       - name: Validate immutable artifact and isolated preflight
-        if: ${{ inputs.operation == 'validate-deploy' }}
+        if: ${{ inputs.operation == 'validate-deploy' || inputs.operation == 'validate-deploy-ubuntu26' }}
         env:
           WRITE_RUNTIME_ENV_FILE: "true"
           RELEASE_RETENTION_COUNT: ${{ vars.RELEASE_RETENTION_COUNT || '6' }}

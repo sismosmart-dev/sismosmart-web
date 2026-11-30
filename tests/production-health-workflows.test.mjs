@@ -132,6 +132,11 @@ test("deploy workflow reads keep only the latest three tagged mutation deploy ru
           },
           {
             conclusion: "failure",
+            created_at: "2026-10-01T01:08:30Z",
+            display_title: "Deploy Production / validate-deploy-ubuntu26",
+          },
+          {
+            conclusion: "failure",
             created_at: "2026-10-01T01:08:00Z",
             display_title: "Deploy Production / validate-deploy",
           },
