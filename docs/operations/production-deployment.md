@@ -18,7 +18,7 @@ Never use `DEPLOY_FAIL_AT` against production. Failure injection is for automate
 
 Every deployment logs a release ID and explicit state transitions:
 
-- `prepare`: build the standalone app, create one tar.gz artifact, calculate SHA-256, upload both files, verify checksum, extract into `<release>.partial`, normalize permissions and validate required files/runtime values.
+- `prepare`: perform the single clean standalone release build after the workflow lint, typecheck, test and audit gates; create one tar.gz artifact, calculate SHA-256, upload both files, verify checksum, extract into `<release>.partial`, normalize permissions and validate required files/runtime values. The independent PR build and browser gates remain unchanged.
 - `snapshot`: record the previous `current` target and Passenger registration, back up `.htaccess` and archive `public_html`. A recovery JSON file is written with mode `0600`.
 - `preflight`: start the new release on an unused localhost port using the known Passenger Node.js runtime. Verify `/en`, `/api/contact` and `/api/waitlist` without changing public traffic.
 - `activate`: replace the Passenger registration and start the new release. From this point, any error triggers automatic rollback.

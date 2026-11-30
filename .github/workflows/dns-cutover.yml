@@ -10,9 +10,6 @@ concurrency:
   group: dns-cutover-audit
   cancel-in-progress: true
 
-env:
-  NODE_VERSION: "22.18.0"
-
 jobs:
   audit:
     name: ops/dns-cutover
@@ -26,7 +23,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # v6.5.0
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies

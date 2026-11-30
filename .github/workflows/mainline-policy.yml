@@ -10,9 +10,6 @@ permissions:
   contents: read
   pull-requests: read
 
-env:
-  NODE_VERSION: "22.18.0"
-
 jobs:
   verify-pr-origin:
     name: governance/pr-origin
@@ -26,7 +23,7 @@ jobs:
         if: ${{ github.event_name == 'push' }}
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # v6.5.0
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
 
       - name: Verify main commit came through a merged pull request
         if: ${{ github.event_name == 'push' }}

@@ -156,7 +156,7 @@ test("GitHub API failures fail closed without retry", async () => {
 test("mainline workflow delegates to the tested verifier with read-only permissions", () => {
   const workflow = readText(".github/workflows/mainline-policy.yml");
 
-  assert.match(workflow, /NODE_VERSION: "22\.18\.0"/);
+  assert.match(workflow, /node-version-file: ["']?\.nvmrc["']?/);
   // Renovate may safely advance an action to a NEW full SHA. Enforce the
   // immutable 40-character pin, not a stale specific action release.
   assert.match(workflow, /actions\/checkout@[a-f0-9]{40}(?=\s|$)/);
