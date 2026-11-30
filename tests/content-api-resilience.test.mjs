@@ -102,3 +102,100 @@ test("a successful concurrent read does not clear a newer failure cooldown", asy
   assert.deepEqual(await read("en", "new"), { title: "Recovered" });
   assert.equal(calls, 3);
 });
+
+test("admin preview times out queued acquisition and releases the late unused connection", async () => {
+  const { readAdminContent } = await import("../src/lib/content-api/query.ts");
+  let acquire, released = 0, queried = 0;
+  const database = {
+    execute: () => new Promise(() => {}),
+    getConnection: () => new Promise((resolve) => { acquire = resolve; }),
+  };
+  await assert.rejects(Promise.race([
+    readAdminContent(database, "en", "home.hero", 20),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("TEST_GUARD")), 300)),
+  ]), /CMS_ADMIN_READ_TIMEOUT/);
+  acquire({
+    execute: async () => { queried++; return [[], []]; },
+    release: () => { released++; },
+    destroy: () => assert.fail("Late unused connection must be released"),
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(released, 1);
+  assert.equal(queried, 0);
+});
+
+test("admin preview destroys a stalled first query and never starts the revision query after timeout", async () => {
+  const { readAdminContent } = await import("../src/lib/content-api/query.ts");
+  let finish, queried = 0, destroyed = 0, released = 0;
+  const connection = {
+    execute: () => {
+      queried++;
+      return new Promise((resolve) => { finish = resolve; });
+    },
+    destroy: () => { destroyed++; },
+    release: () => { released++; },
+  };
+  const database = { execute: connection.execute, getConnection: async () => connection };
+  await assert.rejects(Promise.race([
+    readAdminContent(database, "en", "home.hero", 20),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("TEST_GUARD")), 300)),
+  ]), /CMS_ADMIN_READ_TIMEOUT/);
+  assert.equal(destroyed, 1);
+  finish([[], []]);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(queried, 1);
+  assert.equal(released, 0);
+});
+
+test("admin preview deadline covers both queries on one connection", async () => {
+  const { readAdminContent } = await import("../src/lib/content-api/query.ts");
+  let queried = 0, destroyed = 0, released = 0, rejectRevision;
+  const connection = {
+    execute: async () => {
+      queried++;
+      if (queried === 1) return [[], []];
+      return new Promise((_, reject) => { rejectRevision = reject; });
+    },
+    destroy: () => { destroyed++; },
+    release: () => { released++; },
+  };
+  const database = { execute: connection.execute, getConnection: async () => connection };
+  await assert.rejects(Promise.race([
+    readAdminContent(database, "en", "home.hero", 20),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("TEST_GUARD")), 300)),
+  ]), /CMS_ADMIN_READ_TIMEOUT/);
+  assert.equal(queried, 2);
+  assert.equal(destroyed, 1);
+  rejectRevision(new Error("late revision error"));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(released, 0);
+});
+
+test("admin preview returns the connection on success or ordinary query failure", async () => {
+  const { readAdminContent } = await import("../src/lib/content-api/query.ts");
+  let acquired = 0, released = 0, queried = 0, fail = false;
+  const connection = {
+    execute: async (sql, params) => {
+      queried++;
+      assert.deepEqual(params, ["en", "home.hero"]);
+      assert.match(sql, /^SELECT /);
+      if (fail) throw new Error("synthetic read failure");
+      return [[], []];
+    },
+    release: () => { released++; },
+    destroy: () => assert.fail("Completed read must return connection"),
+  };
+  const database = { execute: connection.execute, getConnection: async () => { acquired++; return connection; } };
+  assert.deepEqual(await readAdminContent(database, "en", "home.hero"), {
+    locale: "en", key: "home.hero", version: 0, publishedVersion: null,
+    draft: null, published: null, revisions: [],
+  });
+  assert.equal(acquired, 1);
+  assert.equal(queried, 2);
+  assert.equal(released, 1);
+  fail = true;
+  await assert.rejects(() => readAdminContent(database, "en", "home.hero"), /synthetic read failure/);
+  assert.equal(acquired, 2);
+  assert.equal(queried, 3);
+  assert.equal(released, 2);
+});
