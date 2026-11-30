@@ -99,7 +99,13 @@ test("draft never publishes, publication is atomic, and rollback restores a prio
   assert.equal(restored.publishedVersion, 5);
   assert.deepEqual(JSON.parse(db.state.published_json), content);
   assert.equal(db.revisions.get(5).action, "rollback");
-  const admin = await readAdminContent(db, "en", "home.hero");
+  let released = 0;
+  const admin = await readAdminContent({ getConnection: async () => ({
+    execute: db.execute.bind(db),
+    release: () => { released++; },
+    destroy: () => assert.fail("Successful preview must return connection"),
+  }) }, "en", "home.hero");
+  assert.equal(released, 1);
   assert.equal(admin.version, 5);
   assert.deepEqual(admin.published, content);
   assert.deepEqual(admin.draft, content);

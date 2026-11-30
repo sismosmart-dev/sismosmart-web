@@ -80,8 +80,14 @@ and execution. A late-acquired connection is returned unused; a timed-out
 active read destroys its connection rather than returning it to the pool.
 The existing bounded acquisition queue is retained. An optional CMS outage
 triggers a 15-second per-worker backoff to serve the source-controlled copy;
-a concurrent earlier success cannot clear a newer failure cooldown. Admin
-mutations keep their existing transaction semantics.
+a concurrent earlier success cannot clear a newer failure cooldown. The
+authenticated read-only admin preview uses a four-second total database
+deadline across connection acquisition and both content/revision queries
+on one connection. A timeout returns the existing no-store
+503 CMS_UNAVAILABLE response; a late-acquired connection is released unused,
+and an active timed-out connection is destroyed rather than reused.
+This is a client-side deadline, not proof of server-side SQL cancellation.
+Admin mutations keep their existing transaction semantics.
 
 ### Reviewed editorial fallback baseline
 
