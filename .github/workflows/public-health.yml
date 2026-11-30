@@ -20,7 +20,7 @@ jobs:
   probe:
     name: ops/public-health
     if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.SISMOSMART_PUBLIC_MONITOR_ENABLED == 'true') }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     environment: production
     timeout-minutes: 7
     steps:

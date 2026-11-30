@@ -24,7 +24,7 @@ jobs:
     name: ops/doppler-connectivity
     if: ${{ github.ref == 'refs/heads/main' }}
     environment: production-deploy
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 7
     steps:
       - name: Confirm requested main commit
