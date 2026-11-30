@@ -704,15 +704,21 @@ test("GitHub-hosted Ubuntu jobs pin the reviewed runner image", () => {
       /runs-on:[ \t]*ubuntu-latest/,
       name + " must not follow the moving ubuntu-latest label",
     );
-    for (const match of workflow.matchAll(/runs-on:[ \t]*(ubuntu-[^ \t\r\n#]+)/g)) {
-      ubuntuJobs.push([name, match[1]]);
+    for (const match of workflow.matchAll(/^\s*runs-on:[ \t]*(.+)$/gm)) {
+      const runner = match[1].trim();
+      if (name === "deploy-prod.yml" && runner === "${{ inputs.operation == 'validate-deploy-ubuntu26' && 'ubuntu-26.04' || 'ubuntu-24.04' }}") {
+        const jobHeaders = [...workflow.slice(0, match.index).matchAll(/^  ([a-z][a-z0-9_-]*):$/gm)];
+        assert.equal(jobHeaders.at(-1)?.[1], "deploy", "Only the release validation job may select Ubuntu 26");
+        continue;
+      }
+      ubuntuJobs.push([name, runner]);
     }
   }
 
   assert.ok(ubuntuJobs.length > 0, "expected GitHub-hosted Ubuntu jobs");
   for (const [name, runner] of ubuntuJobs) {
-    // Only the isolated opt-in compatibility workflow may use the candidate OS.
-    // All actual production and routine CI runners remain pinned to Ubuntu 24.
+    // Only the isolated candidate and explicit non-activating release validation
+    // may use Ubuntu 26. Ordinary production and CI remain pinned to Ubuntu 24.
     const expected = name === "ubuntu26-compat.yml" ? "ubuntu-26.04" : "ubuntu-24.04";
     assert.equal(runner, expected, name + " uses an unreviewed Ubuntu image");
   }

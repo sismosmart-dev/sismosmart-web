@@ -191,3 +191,20 @@ test("production release builds once from a clean tree after independent quality
   assert.equal((runner.match(/runLocalCommand\("npm run build"\)/g) ?? []).length, 1);
   assert.match(runner, /await cleanNextBuildArtifacts\(\);[\s\S]*?runLocalCommand\("npm run build"\);[\s\S]*?runLocalCommand\("npm run deploy:prepare"\);[\s\S]*?await createReleaseArtifact\(/);
 });
+
+test("Ubuntu 26 production candidate is a dedicated non-activating operation", () => {
+  const workflow = readText(".github/workflows/deploy-prod.yml").replace(/\r\n/g, "\n");
+  const job = workflow.slice(workflow.indexOf("\n  deploy:\n"));
+  assert.match(workflow, /^\s+- validate-deploy-ubuntu26$/m);
+  assert.ok(job.includes("runs-on: ${{ inputs.operation == 'validate-deploy-ubuntu26' && 'ubuntu-26.04' || 'ubuntu-24.04' }}"));
+  assert.ok(job.includes("inputs.operation == 'deploy' || inputs.operation == 'validate-deploy' || inputs.operation == 'validate-deploy-ubuntu26'"));
+  assert.match(job, /required_confirmation="validate-production-ubuntu26"/);
+  assert.match(job, /\[ "\$VERIFY_FORM_DELIVERY" != "false" \] \|\| \[ "\$APPLY_RETENTION" != "false" \]/);
+  assert.match(job, /test "\$VERSION_ID" = "26.04"/);
+  assert.ok(job.indexOf('test "$VERSION_ID" = "26.04"') < job.indexOf("Fetch and mask Doppler main secrets"));
+  assert.match(job, /- name: Validate immutable artifact and isolated preflight\n\s+if: \$\{\{ inputs.operation == 'validate-deploy' \|\| inputs.operation == 'validate-deploy-ubuntu26' \}\}/);
+  assert.match(job, /- name: Deploy standalone app transactionally\n\s+if: \$\{\{ inputs.operation == 'deploy' \}\}/);
+  assert.match(job, /- name: Verify production\n\s+if: \$\{\{ inputs.operation == 'deploy' \}\}/);
+  assert.match(workflow, /group: deploy-production\n\s+cancel-in-progress: false/);
+  assert.doesNotMatch(workflow, /^\s+(?:push|pull_request|schedule|workflow_run):/m);
+});
