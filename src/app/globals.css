@@ -186,6 +186,14 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Keep the reading position behind the mobile navigation overlay. */
+@media (width < 64rem) {
+  html:has(details[data-mobile-nav][open]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
 body {
   background-color: var(--bg);
   color: var(--fg);
