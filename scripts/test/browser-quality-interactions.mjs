@@ -1,3 +1,4 @@
+import { negotiationCases, requestRepresentation, checkRepresentation } from "../ops/content-negotiation.mjs";
 import {
   preparePage,
   screenshotFailure,
@@ -139,63 +140,11 @@ export async function runConsentScenario({
 }
 
 export async function runContentNegotiationScenario({ baseUrl }) {
-  const cases = [
-    ...["en", "tr", "es", "id", "pt", "it"].flatMap((locale) => [
-      [`/${locale}`, "text/html, text/markdown;q=0.2", "text/html"],
-      [`/${locale}`, "text/markdown, text/html;q=0.2", "text/markdown"],
-    ]),
-    ["/en/product", "text/html, text/markdown;q=0.2", "text/html"],
-    ["/en/product", "text/markdown, text/html;q=0.2", "text/markdown"],
-    ["/en/product", "text/html, text/markdown", "text/html"],
-    ["/en/product", "text/html", "text/html", "HEAD"],
-    ["/en/product", "text/markdown", "text/markdown", "HEAD"],
-    ["/en/guides", "text/html", "text/html"],
-    ["/tr/guides", "text/markdown", "text/markdown"],
-    ["/en/product.md", "text/html", "text/markdown"],
-    ["/en/nonexistent-cache-contract-page", "text/html", "text/html", "GET", 404],
-    ["/en/nonexistent-cache-contract-page", "text/html", "text/html", "HEAD", 404],
-    ["/en/nonexistent-cache-contract-page", "text/markdown", "text/html", "GET", 404],
-    ["/en/nonexistent-cache-contract-page", "*/*", "text/x-component"],
-    ["/images/device/sismosmart-device-front-320.webp", "image/webp", "image/webp"],
-    ["/en/product", "*/*", "text/x-component"],
-  ];
-  for (const [path, accept, expected, method = "GET", status = 200] of cases) {
-    const isRsc = expected === "text/x-component";
-    const options = {
-      method,
-      headers: isRsc ? { accept, rsc: "1" } : { accept },
-      redirect: isRsc ? "manual" : "error",
-      signal: AbortSignal.timeout(10_000),
-    };
-    let response = await fetch(baseUrl + path, options);
+  for (const [path, accept, expected, method = "GET", status = 200] of negotiationCases) {
+    const response = await requestRepresentation({ baseUrl, path, accept, expected, method });
     try {
-      // Next may redirect an RSC request to its canonical cache-busting URL.
-      // Only follow one same-origin redirect to the same page, never an external URL.
-      if (isRsc && response.status >= 300 && response.status < 400) {
-        const location = response.headers.get("location");
-        const target = location && new URL(location, baseUrl);
-        if (!target || target.origin !== new URL(baseUrl).origin ||
-            target.pathname !== path || !target.searchParams.has("_rsc")) {
-          throw new Error("Unexpected RSC redirect for " + path);
-        }
-        void response.body?.cancel().catch(() => undefined);
-        response = await fetch(target, { ...options, redirect: "error" });
-      }
-      const type = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-      const vary = (response.headers.get("vary") ?? "").toLowerCase().split(",").map((value) => value.trim());
-      const cache = (response.headers.get("cache-control") ?? "").toLowerCase().split(",").map((value) => value.trim());
-      if (response.status !== status || type !== expected) {
-        throw new Error("Unexpected representation for " + path + " and " + accept);
-      }
-      if ((expected === "text/html" || isRsc) && (!cache.includes("no-store") || !vary.includes("rsc"))) {
-        throw new Error("HTML cache/RSC protection missing for " + path);
-      }
-      if (expected === "text/markdown" && (!vary.includes("accept") || !cache.includes("max-age=0") || !cache.includes("must-revalidate"))) {
-        throw new Error("Markdown negotiation cache protection missing for " + path);
-      }
-      if (expected === "image/webp" && (!cache.includes("public") || cache.includes("no-store") || cache.includes("private"))) {
-        throw new Error("Static asset cache eligibility missing for " + path);
-      }
+      const failure = checkRepresentation(response, expected, status, "origin");
+      if (failure) throw new Error(failure + " for " + path + " and " + accept);
     } finally {
       void response.body?.cancel().catch(() => undefined);
     }

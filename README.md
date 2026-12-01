@@ -92,6 +92,7 @@ Safe, non-activating checks are available to authorized operators:
 ```bash
 npm run doppler:ops:status
 npm run doppler:deploy:validate
+npm run ops:public-delivery
 BASE_URL=https://sismosmart.com npm run verify:post-deploy
 ```
 
