@@ -190,6 +190,7 @@ export function MobileNavigation(props: MobileNavigationProps) {
         aria-label={props.menuLabel}
         className={toggleClass}
         data-mobile-nav-trigger=""
+        hidden
         type="button"
       >
         <MenuGlyph />
