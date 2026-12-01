@@ -279,3 +279,72 @@ test("direct Markdown URLs stay Markdown regardless of HTML preference", async (
   }));
   assert.equal(rewritePath(response), "/markdown/en/product");
 });
+
+
+test("HTML recovery guards preserve every supported page and guide route", async () => {
+  const { proxy } = await loadProxy();
+  const { locales } = await import("../src/lib/site.ts");
+  const { staticPageKeys, routeSegments } = await import("../src/lib/pages.ts");
+  const { guideLocales } = await import("../src/lib/guides/types.ts");
+  const { getGuides } = await import("../src/lib/guides/catalog.ts");
+  const paths = [
+    ...locales.flatMap(locale => ["/" + locale, ...staticPageKeys.map(key => "/" + locale + routeSegments[key])]),
+    ...guideLocales.flatMap(locale => ["/" + locale + "/guides", ...getGuides(locale).map(guide => "/" + locale + "/guides/" + guide.slug)]),
+    "/", "/api/contact", "/openapi.json", "/robots.txt", "/llms.txt",
+    "/images/icons/favicon.ico", "/tr/product.webp", "/tr/nonexistent/deep", "/markdown/tr/product",
+    "/en/%70roduct", "/en/%67uides/building-seismic-monitoring-device",
+  ];
+  for (const pathname of paths) {
+    const response = proxy(new NextRequest("https://sismosmart.com" + pathname, { headers: { Accept: "text/html" } }));
+    assert.equal(response.headers.get("x-middleware-next"), "1", pathname);
+  }
+});
+
+test("invalid HTML routes return localized script-free recovery with a real 404", async () => {
+  const { proxy } = await loadProxy();
+  const { locales } = await import("../src/lib/site.ts");
+  const { getLayoutChromeLabels } = await import("../src/lib/pages.ts");
+  for (const [pathname, locale] of [
+    ["/zz", "en"], ["/TR", "en"], ["/tr/nonexistent", "tr"],
+    ["/en/guides/nonexistent", "en"], ["/en/%67uides/nonexistent", "en"],
+    ...locales.map(locale => ["/" + locale + "/nonexistent", locale]),
+    ...["es", "id", "pt", "it"].map(locale => ["/" + locale + "/guides", locale]),
+  ]) {
+    const response = proxy(new NextRequest("https://sismosmart.com" + pathname, { headers: { Accept: "text/html" } }));
+    assert.equal(response.status, 404, pathname);
+    assert.equal(response.headers.get("content-type"), "text/html; charset=utf-8");
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+    const vary = response.headers.get("vary").toLowerCase().split(",").map(value => value.trim());
+    assert.ok(vary.includes("accept") && vary.includes("rsc"));
+    const body = await response.text();
+    assert.ok(body.includes('<html lang="' + locale + '">'), pathname);
+    assert.ok(body.includes(getLayoutChromeLabels(locale).notFoundTitle), pathname);
+    assert.ok(body.includes('<a href="/' + locale + '" hreflang="' + locale + '" lang="' + locale + '">'), pathname);
+    assert.equal((body.match(/<a href=/g) || []).length, 6, pathname);
+    assert.doesNotMatch(body, /<script|__next_error__/);
+  }
+});
+
+test("404 response does not reflect the request path or query; HEAD has no body", async () => {
+  const { proxy } = await loadProxy();
+  const url = "https://sismosmart.com/tr/unique-injection-probe?next=%3Cscript%3E";
+  const get = proxy(new NextRequest(url, { headers: { Accept: "text/html" } }));
+  assert.equal(get.status, 404);
+  assert.doesNotMatch(await get.text(), /unique-injection-probe|%3Cscript|<script/);
+  const head = proxy(new NextRequest(url, { method: "HEAD", headers: { Accept: "text/html" } }));
+  assert.equal(head.status, 404);
+  assert.equal(await head.text(), "");
+  for (const request of [
+    new NextRequest(url, { method: "POST" }),
+    new NextRequest(url),
+    new NextRequest(url, { headers: { Accept: "*/*" } }),
+    new NextRequest(url, { headers: { Accept: "text/html;q=0, */*" } }),
+    new NextRequest(url, { headers: { Accept: "*/*", RSC: "1" } }),
+    new NextRequest(url, { headers: { Accept: "text/html", RSC: "1" } }),
+    new NextRequest(url, { headers: { Accept: "text/markdown" } }),
+    new NextRequest("https://sismosmart.com/tr/nonexistent.md"),
+  ]) {
+    assert.equal(proxy(request).headers.get("x-middleware-next"), "1");
+  }
+});
