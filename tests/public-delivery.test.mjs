@@ -55,9 +55,14 @@ test("controlled recovery markup allows only the optional known beacon and local
   for (const locale of locales) {
     assert.equal(checkRecoveryMarkup(markup(locale), locale), null);
     assert.equal(checkRecoveryMarkup(markup(locale, beacon), locale), null);
+    assert.equal(checkRecoveryMarkup(markup(locale, beacon.replace("</script>", "</SCRIPT \t>")), locale), null);
   }
   for (const script of [
     "<script>alert(1)</script>", beacon + beacon,
+    beacon.replace("</script>", "</script malformed>"),
+    beacon.replace("</script>", "</script/>"),
+    beacon.replace("</script>", "unexpected</script >"),
+    "<script>unexpected</script malformed>",
     beacon.replace("static.cloudflareinsights.com", "example.com"),
     beacon.replace(" crossorigin=", ' onload="bad" crossorigin='),
     beacon.replace(" integrity=", ' src="https://example.com/x.js" integrity='),

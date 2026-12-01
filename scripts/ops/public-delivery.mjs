@@ -42,9 +42,12 @@ export function checkRecoveryMarkup(html, locale) {
   // Accept zero scripts, or exactly one empty external Cloudflare analytics
   // tag. Do not whitelist arbitrary scripts or infer consent from its presence.
   const starts = [...html.matchAll(/<script\b/gi)];
-  const scripts = [...html.matchAll(/<script\b([^>]*)>\s*<\/script\s*>/gi)];
+  // Recognize browser-tolerated closing-tag variants as well, then reject
+  // malformed closings and any nonempty body rather than filtering them out.
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b([^>]*)>/gi)];
   if (starts.length !== scripts.length || scripts.length > 1) return "recovery-script";
   if (scripts.length) {
+    if (scripts[0][2].trim() || scripts[0][3].trim()) return "recovery-script";
     const attrs = new Map();
     // Consume the complete controlled attribute list, rejecting duplicate,
     // unknown, unquoted-valued or partially parsed attributes.
