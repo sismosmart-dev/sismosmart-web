@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import sitemap from "../src/app/sitemap.ts";
 import robots from "../src/app/robots.ts";
 import { webManifest } from "../src/app/manifest-data.ts";
+import { renderAgentPageMarkdown } from "../src/lib/markdown-content.ts";
 import { buildPageMetadata } from "../src/lib/metadata.ts";
 import {
   getFooterNavigation,
@@ -17,6 +18,7 @@ import {
   staticPageKeys,
 } from "../src/lib/pages.ts";
 import {
+  getCopy,
   locales,
   productStageNotices,
   safetyNotices,
@@ -673,4 +675,24 @@ test("technology frequency chart is illustrative and not a damage or safety diag
   const chart = readTextSync("src/components/frequency-trend.tsx");
   assert.match(chart, /aria-label=\{title\}/);
   assert.match(chart, /role="img"/);
+});
+
+test("homepage setup and device data access remain qualified design targets across all locales", () => {
+  const expected = {
+    en: ["Planned 100 × 100 mm wall-mounted, mains-powered device", "The design targets wall mounting, mains power, app pairing and Wi-Fi setup. Autonomous vibration recording and the features below still need pilot validation.", "Planned data flow from device to phone", "Local measurement and secure transfer when connected are design targets. Device security, reporting and long-term trend views still need pilot validation.", "Requirements for device data access and processing, including any necessary personal information, are not finalized and must be defined before pilot data collection.", "The design aims to provide motion records for qualified engineering review, not safety decisions."],
+    tr: ["Planlanan 100 × 100 mm boyutunda, duvara monte edilen ve prizden beslenen cihaz", "Tasarım, duvara montajı, prizden beslemeyi, uygulamayla eşleştirmeyi ve Wi-Fi kurulumunu hedefler. Bağımsız titreşim kaydı ve aşağıdaki özellikler henüz pilotlarda doğrulanmalı.", "Cihazdan telefona planlanan veri akışı", "Yerel ölçüm ve bağlantı olduğunda güvenli veri aktarımı tasarım hedefleridir. Cihaz güvenliği, raporlama ve uzun dönem eğilim ekranları henüz pilotlarda doğrulanmalı.", "Gerekebilecek kişisel bilgiler dahil, cihaz verisine erişim ve verinin işlenmesine ilişkin gereklilikler henüz kesinleşmedi; pilot veri toplama başlamadan önce tanımlanmalı.", "Tasarım, güvenlik kararları için değil, yetkin mühendislerin incelemesi için hareket kayıtları sağlamayı hedefler."],
+    es: ["Dispositivo previsto de 100 × 100 mm, fijado a la pared y alimentado desde el enchufe", "El diseño contempla el montaje en pared, la alimentación eléctrica, el emparejamiento con la app y la configuración Wi-Fi. El registro autónomo de vibraciones y las funciones siguientes aún requieren validación piloto.", "Flujo de datos previsto del dispositivo al teléfono", "La medición local y la transferencia segura cuando haya conexión son objetivos de diseño. La seguridad del dispositivo, los informes y las tendencias a largo plazo aún requieren validación piloto.", "Los requisitos de acceso y tratamiento de los datos del dispositivo, incluida cualquier información personal necesaria, aún no son definitivos y deben definirse antes de recoger datos piloto.", "El diseño busca proporcionar registros de movimiento para la revisión por ingenieros cualificados, no para tomar decisiones de seguridad."],
+    id: ["Rencana perangkat 100 × 100 mm yang dipasang di dinding dan ditenagai dari stopkontak", "Desain menargetkan pemasangan di dinding, daya dari stopkontak, pemasangan melalui aplikasi, dan pengaturan Wi-Fi. Perekaman getaran secara mandiri dan fitur di bawah ini masih perlu divalidasi melalui pilot.", "Rencana alur data dari perangkat ke ponsel", "Pengukuran lokal dan pengiriman data yang aman saat koneksi tersedia adalah target desain. Keamanan perangkat, laporan, dan tampilan tren jangka panjang masih perlu divalidasi melalui pilot.", "Persyaratan akses dan pemrosesan data perangkat, termasuk informasi pribadi yang mungkin diperlukan, belum final dan harus ditetapkan sebelum pengumpulan data pilot.", "Desain bertujuan menyediakan rekaman gerakan untuk tinjauan insinyur yang berkualifikasi, bukan untuk keputusan keamanan bangunan."],
+    pt: ["Dispositivo previsto de 100 × 100 mm, montado na parede e alimentado pela tomada", "O projeto prevê montagem na parede, alimentação pela tomada, pareamento pelo app e configuração do Wi-Fi. O registro autônomo de vibrações e os recursos abaixo ainda precisam de validação piloto.", "Fluxo de dados previsto do dispositivo ao celular", "A medição local e a transferência segura quando houver conexão são metas de projeto. A segurança do dispositivo, os relatórios e as tendências de longo prazo ainda precisam de validação piloto.", "Os requisitos de acesso e tratamento dos dados do dispositivo, incluindo eventuais informações pessoais necessárias, ainda não estão definidos e devem ser estabelecidos antes da coleta de dados piloto.", "O projeto busca fornecer registros de movimento para análise por engenheiros qualificados, não para decisões de segurança."],
+    it: ["Dispositivo previsto da 100 × 100 mm, montato a parete e alimentato dalla presa", "Il progetto prevede il montaggio a parete, l'alimentazione dalla presa, l'associazione tramite app e la configurazione Wi-Fi. La registrazione autonoma delle vibrazioni e le funzioni seguenti richiedono ancora una validazione pilota.", "Flusso di dati previsto dal dispositivo al telefono", "La misura locale e il trasferimento sicuro quando è disponibile una connessione sono obiettivi di progetto. Sicurezza del dispositivo, report e trend a lungo termine richiedono ancora una validazione pilota.", "I requisiti di accesso e trattamento dei dati del dispositivo, incluse eventuali informazioni personali necessarie, non sono ancora definitivi e devono essere definiti prima della raccolta dei dati pilota.", "Il progetto mira a fornire registrazioni del movimento per la valutazione di ingegneri qualificati, non per decisioni sulla sicurezza."],
+  };
+  for (const [locale, values] of Object.entries(expected)) {
+    const copy = getCopy(locale);
+    assert.deepEqual([copy.hero.deviceTitle, copy.hero.deviceDescription, copy.demo.title, copy.demo.description, copy.demo.bullets[1], copy.demo.bullets[2]], values, locale + " home pilot claims");
+    const markdown = renderAgentPageMarkdown(locale, "home");
+    for (const phrase of [values[1], values[3], values[4], values[5]]) {
+      assert.ok(markdown.includes(phrase), locale + " Markdown qualification missing");
+    }
+  }
+  assert.deepEqual(Object.keys(expected).sort(), [...locales].sort());
 });

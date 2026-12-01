@@ -37,9 +37,8 @@ export const trCopy: SiteCopy = {
       { label: "Güç hedefi", value: "30-60 sn süperkapasitör" },
     ],
     deviceEyebrow: "SismoSmart cihazı",
-    deviceTitle: "Duvara sabitlenen, prizden beslenen 100 × 100 mm'lik cihaz",
-    deviceDescription:
-      "Cihazı duvara yapıştırıp prize takıyorsunuz, uygulamadan eşleyip Wi-Fi'nizi tanımlıyorsunuz. Sonrasında kendi başına çalışıyor: bina titreşimini ölçüyor, gündelik hayatınıza karışmıyor. Aşağıdaki özellikler henüz tasarım aşamasında.",
+    deviceTitle: "Planlanan 100 × 100 mm boyutunda, duvara monte edilen ve prizden beslenen cihaz",
+    deviceDescription: "Tasarım, duvara montajı, prizden beslemeyi, uygulamayla eşleştirmeyi ve Wi-Fi kurulumunu hedefler. Bağımsız titreşim kaydı ve aşağıdaki özellikler henüz pilotlarda doğrulanmalı.",
     deviceSpecs: [
       "3 eksende hareket ölçümü",
       "Olayın cihazda yerel olarak kaydı",
@@ -146,9 +145,8 @@ export const trCopy: SiteCopy = {
   },
   demo: {
     eyebrow: "Veri akışı",
-    title: "Ölçüm cihazda başlıyor, telefonunuzda bitiyor.",
-    description:
-      "Tasarımda ölçüm cihazda yapılıyor, bağlantı olduğunda veri güvenli biçimde aktarılacak. Cihaz güvenliği, raporlama ve uzun dönem eğilim ekranları pilotta doğrulanacak.",
+    title: "Cihazdan telefona planlanan veri akışı",
+    description: "Yerel ölçüm ve bağlantı olduğunda güvenli veri aktarımı tasarım hedefleridir. Cihaz güvenliği, raporlama ve uzun dönem eğilim ekranları henüz pilotlarda doğrulanmalı.",
     previewLabel: "Bina kaydı",
     networkLabel: "Mahalle ağı",
     sensorLabel: "Cihaz",
@@ -157,8 +155,8 @@ export const trCopy: SiteCopy = {
     eventValue: "Örnek olay kaydı",
     bullets: [
       "Şu anki tasarım ADXL355 sınıfı bir sensör, üç eksende 250 Hz örnekleme ve belgelenmiş bir gürültü hedefi içeriyor; nihai performans için dondurulmuş malzeme listesi (BOM) ve tezgâh ölçümü gerekiyor.",
-      "Binanızın titreşim verisini görmek için kişisel bilgi paylaşmanız gerekmiyor.",
-      "Cihaz karar vermez; mühendisin inceleyeceği veriyi toplar.",
+      "Gerekebilecek kişisel bilgiler dahil, cihaz verisine erişim ve verinin işlenmesine ilişkin gereklilikler henüz kesinleşmedi; pilot veri toplama başlamadan önce tanımlanmalı.",
+      "Tasarım, güvenlik kararları için değil, yetkin mühendislerin incelemesi için hareket kayıtları sağlamayı hedefler.",
     ],
     cta: "Teknolojiye bak",
     ctaHref: "/technology",

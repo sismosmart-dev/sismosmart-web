@@ -35,9 +35,8 @@ export const idCopy: SiteCopy = {
       { label: "Target daya", value: "30-60 dtk superkapasitor" },
     ],
     deviceEyebrow: "Perangkat SismoSmart",
-    deviceTitle: "Perangkat 100 × 100 mm yang ditempel di dinding dan ditenagai dari stopkontak",
-    deviceDescription:
-      "Anda menempelkannya ke dinding, mencolokkannya, memasangkannya lewat aplikasi, lalu memberinya Wi-Fi. Setelah itu ia bekerja sendiri: mengukur getaran bangunan tanpa mengganggu keseharian Anda. Fitur di bawah ini masih dalam tahap desain.",
+    deviceTitle: "Rencana perangkat 100 × 100 mm yang dipasang di dinding dan ditenagai dari stopkontak",
+    deviceDescription: "Desain menargetkan pemasangan di dinding, daya dari stopkontak, pemasangan melalui aplikasi, dan pengaturan Wi-Fi. Perekaman getaran secara mandiri dan fitur di bawah ini masih perlu divalidasi melalui pilot.",
     deviceSpecs: ["Pengukuran gerak tiga sumbu", "Perekaman kejadian secara lokal di perangkat", "Enkripsi data perangkat"],
     meterTopLabel: "Deteksi",
     meterTopValue: "Menunggu validasi",
@@ -86,9 +85,8 @@ export const idCopy: SiteCopy = {
   },
   demo: {
     eyebrow: "Alur data",
-    title: "Pengukuran dimulai di perangkat dan berakhir di ponsel Anda.",
-    description:
-      "Desain saat ini mengukur secara lokal dan ditujukan untuk mengirim data perangkat dengan aman saat koneksi tersedia. Keamanan perangkat, laporan, dan tren masih menunggu validasi pilot.",
+    title: "Rencana alur data dari perangkat ke ponsel",
+    description: "Pengukuran lokal dan pengiriman data yang aman saat koneksi tersedia adalah target desain. Keamanan perangkat, laporan, dan tampilan tren jangka panjang masih perlu divalidasi melalui pilot.",
     previewLabel: "Rekaman bangunan",
     networkLabel: "Jaringan lingkungan",
     sensorLabel: "Perangkat",
@@ -97,8 +95,8 @@ export const idCopy: SiteCopy = {
     eventValue: "Rekaman contoh",
     bullets: [
       "Desain saat ini menargetkan sensor kelas ADXL355, sampling tiga sumbu 250 Hz, dan sasaran kebisingan yang terdokumentasi; kinerja akhir menunggu daftar komponen (BOM) yang dibekukan dan pengujian meja.",
-      "Anda bisa melihat data getaran bangunan tanpa menyerahkan informasi pribadi.",
-      "Perangkat tidak mengambil keputusan menggantikan insinyur. Ia memberi insinyur data yang lebih baik.",
+      "Persyaratan akses dan pemrosesan data perangkat, termasuk informasi pribadi yang mungkin diperlukan, belum final dan harus ditetapkan sebelum pengumpulan data pilot.",
+      "Desain bertujuan menyediakan rekaman gerakan untuk tinjauan insinyur yang berkualifikasi, bukan untuk keputusan keamanan bangunan.",
     ],
     cta: "Lihat teknologi",
     ctaHref: "/technology",

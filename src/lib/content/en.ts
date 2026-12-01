@@ -37,9 +37,8 @@ export const enCopy: SiteCopy = {
       { label: "Power target", value: "30-60 s supercap" },
     ],
     deviceEyebrow: "The SismoSmart device",
-    deviceTitle: "A 100 × 100 mm device that mounts on the wall and runs off a socket",
-    deviceDescription:
-      "You stick it to the wall, plug it in, pair it from the app and give it your Wi-Fi. After that it runs on its own, measuring the building's vibration without getting in your way. The features below are still at the design stage.",
+    deviceTitle: "Planned 100 × 100 mm wall-mounted, mains-powered device",
+    deviceDescription: "The design targets wall mounting, mains power, app pairing and Wi-Fi setup. Autonomous vibration recording and the features below still need pilot validation.",
     deviceSpecs: [
       "Three-axis motion sensing",
       "Local event recording on the device",
@@ -146,9 +145,8 @@ export const enCopy: SiteCopy = {
   },
   demo: {
     eyebrow: "Data flow",
-    title: "Measurement starts at the device and ends on your phone.",
-    description:
-      "In the design, measurement happens on the device and data is sent securely when there is a connection. Device security, reporting and long-term trend views will be validated in pilots.",
+    title: "Planned data flow from device to phone",
+    description: "Local measurement and secure transfer when connected are design targets. Device security, reporting and long-term trend views still need pilot validation.",
     previewLabel: "Building record",
     networkLabel: "Neighborhood mesh",
     sensorLabel: "Device",
@@ -157,8 +155,8 @@ export const enCopy: SiteCopy = {
     eventValue: "Example event record",
     bullets: [
       "The current design targets an ADXL355-class sensor, 250 Hz three-axis sampling and a documented noise objective; final performance awaits a frozen bill of materials and bench evidence.",
-      "You can see your building's vibration data without handing over personal information.",
-      "The device makes no decisions; it collects data for the engineer to review.",
+      "Requirements for device data access and processing, including any necessary personal information, are not finalized and must be defined before pilot data collection.",
+      "The design aims to provide motion records for qualified engineering review, not safety decisions.",
     ],
     cta: "See the technology",
     ctaHref: "/technology",

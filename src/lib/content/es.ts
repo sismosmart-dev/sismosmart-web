@@ -35,9 +35,8 @@ export const esCopy: SiteCopy = {
       { label: "Objetivo de energía", value: "30-60 s supercap" },
     ],
     deviceEyebrow: "El dispositivo SismoSmart",
-    deviceTitle: "Un dispositivo de 100 × 100 mm que se fija a la pared y funciona desde el enchufe",
-    deviceDescription:
-      "Lo pegas a la pared, lo enchufas, lo emparejas desde la app y le das tu Wi-Fi. Después funciona solo: mide la vibración del edificio sin molestar en el día a día. Las funciones de abajo aún están en fase de diseño.",
+    deviceTitle: "Dispositivo previsto de 100 × 100 mm, fijado a la pared y alimentado desde el enchufe",
+    deviceDescription: "El diseño contempla el montaje en pared, la alimentación eléctrica, el emparejamiento con la app y la configuración Wi-Fi. El registro autónomo de vibraciones y las funciones siguientes aún requieren validación piloto.",
     deviceSpecs: [
       "Medición en tres ejes",
       "Registro local de eventos en el dispositivo",
@@ -90,9 +89,8 @@ export const esCopy: SiteCopy = {
   },
   demo: {
     eyebrow: "Flujo de datos",
-    title: "La medición empieza en el dispositivo y termina en tu teléfono.",
-    description:
-      "El diseño actual mide localmente y pretende transferir los datos del dispositivo de forma segura cuando haya conectividad. La seguridad del dispositivo, los informes y las tendencias siguen pendientes de validación.",
+    title: "Flujo de datos previsto del dispositivo al teléfono",
+    description: "La medición local y la transferencia segura cuando haya conexión son objetivos de diseño. La seguridad del dispositivo, los informes y las tendencias a largo plazo aún requieren validación piloto.",
     previewLabel: "Registro del edificio",
     networkLabel: "Red de barrio",
     sensorLabel: "Dispositivo",
@@ -101,8 +99,8 @@ export const esCopy: SiteCopy = {
     eventValue: "Registro de ejemplo",
     bullets: [
       "El diseño actual apunta a un sensor de clase ADXL355, muestreo triaxial a 250 Hz y un objetivo de ruido documentado; el rendimiento final requiere una lista de materiales (BOM) congelada y pruebas de banco.",
-      "Puedes ver los datos de vibración de tu edificio sin entregar información personal.",
-      "El dispositivo no decide por el ingeniero. Le da mejores datos.",
+      "Los requisitos de acceso y tratamiento de los datos del dispositivo, incluida cualquier información personal necesaria, aún no son definitivos y deben definirse antes de recoger datos piloto.",
+      "El diseño busca proporcionar registros de movimiento para la revisión por ingenieros cualificados, no para tomar decisiones de seguridad.",
     ],
     cta: "Ver la tecnología",
     ctaHref: "/technology",
