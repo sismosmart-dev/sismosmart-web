@@ -1,12 +1,14 @@
 # Technical claims register
 
-Last reviewed: 2026-10-01
+Claim evidence last reviewed: 2026-10-01
+
+Review policy last revised: 2026-12-01
 
 ## Purpose
 
 This register governs high-impact product, safety, security, privacy, certification, and operational claims published by SismoSmart. It is an engineering and content-control record, not legal advice. The public site must not present a design target, roadmap item, simulation result, or unverified estimate as a deployed and independently validated capability.
 
-Every material claim needs four things before publication: a **Claim class**, an **Evidence status**, **Approved wording**, and a **Translation rule**. Product and legal owners must review the register before launch, after a material architecture change, and before adding a new locale.
+Every material claim needs four things before publication: a **Claim class**, an **Evidence status**, **Approved wording**, and a **Translation rule**. Review the register before launch, after a material architecture change, and before adding a new locale. Seek responsible domain and legal review when required by the risk and applicable law, as described below.
 
 ## Status vocabulary
 
@@ -37,13 +39,16 @@ Every material claim needs four things before publication: a **Claim class**, an
 1. English is the control wording for this register; Turkish is the first reviewed operational translation.
 2. Every locale must preserve modality and uncertainty. “Designed to,” “target,” “may,” “planned,” and “validation pending” must never become a statement of current certainty.
 3. The phrases **not an emergency service**, **does not determine whether a building is safe**, and **pilot validation** must retain their full safety meaning in every translation.
-4. Certification names, performance numbers, legal terms, and data-residency statements require a second reviewer familiar with the target language and the underlying evidence.
-5. Machine translation may be used only as a draft. Approval must be recorded in the pull request that changes the claim.
+4. New or materially changed certification, performance, legal or data-residency claims require a qualified review of the underlying evidence and the affected language. Exact translations of existing supported wording, and removal or qualification of unsupported claims, do not require a separate reviewer solely because a locale is involved.
+5. AI-assisted and human translations follow the same evidence, meaning and safety requirements. Compare each affected locale with the control wording, record the checks and any uncertainty in the pull request, and verify rendered content. Do not publish a translation whose material meaning cannot be verified.
 
 ## Review and release process
 
 - A pull request changing a registered claim must identify the claim class, evidence link or evidence status, and all affected locales.
 - CI verifies canonical/hreflang, sitemap, browser accessibility, and the presence of the global safety and pre-launch notices.
-- Product, Engineering, and the responsible domain owner review high-risk wording. Legal review is required where regulation, certification, privacy, insurance, safety, or investment solicitation is implicated.
+- **Routine, evidence-preserving changes:** grammar, clarity, translations within approved evidence boundaries, removal of unsupported claims, and explicit qualification of design targets or pilot limitations may proceed through the normal PR and CI process without separate human editorial approval. Record the evidence status, affected locales, semantic comparison, safety checks and relevant rendered-output verification. CI alone does not verify factual claims.
+- **Material new or stronger claims:** new or expanded product capabilities, measurable performance or safety claims, certification, privacy/data-residency promises, and legal or investment representations require appropriate evidence and responsible domain review before publication; obtain qualified legal or regulatory review where applicable. Do not treat an agent review as independent expert sign-off. If evidence is missing or meaning uncertain, omit the claim or retain the existing supported limitation.
+- Never weaken the prohibited absolutes, official-alert/engineering disclaimers, or product-stage limitations. The normal repository review, security, CI and deployment gates remain unchanged.
+- General substantiation references: [Türkiye Ministry of Trade — commercial advertising and unfair commercial practices](https://tuketici.ticaret.gov.tr/yayinlar/tuketici-bilgi-rehberi/ticari-reklamlar-ve-haksiz-ticari-uygulamalar-hakkinda-bilgilendirme); [EU Unfair Commercial Practices Directive, Articles 6, 7 and 12](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02005L0029-20260927). These references are not a legal determination for any particular product or market.
 - Evidence links may point to private controlled records. Secrets, personal data, customer data, and confidential raw reports must not be copied into this repository.
 - Re-review occurs quarterly, before a pilot begins, before certification claims change, and after any product incident or material architecture change.
