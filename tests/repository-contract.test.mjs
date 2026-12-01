@@ -778,6 +778,14 @@ test("product comparison remains keyboard-scrollable on narrow viewports", async
   );
 });
 
+test("product comparison exposes named table and native row and column headers", () => {
+  const productPage = readText("src/components/localized-pages/product-page.tsx");
+  assert.match(productPage, /aria-label=\{page\.comparisonTitle\}[\s\S]*role="region"[\s\S]*tabIndex=\{0\}/);
+  assert.match(productPage, /<table aria-label=\{page\.comparisonTitle\}/);
+  assert.equal((productPage.match(/<th scope="col"/g) || []).length, 4);
+  assert.match(productPage, /<th scope="row"[^>]*>\s*\{row\.label\}\s*<\/th>/);
+});
+
 test("browser accessibility checks run in CI with a pinned local browser", () => {
   const packageJson = readJson("package.json");
   assert.match(packageJson.scripts["browser:install"], /chrome-headless-shell@150\.0\.7871\.24/);
