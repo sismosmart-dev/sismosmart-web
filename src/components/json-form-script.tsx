@@ -32,9 +32,9 @@ const script = `
   }
 
   // Native minlength counts whitespace; the API validates trimmed text.
-  // Scope the extra check to explicitly annotated contact fields.
-  function checkContactLength(field) {
-    const message = field.dataset.contactLengthMessage;
+  // Scope the extra check to explicitly annotated text fields.
+  function checkTextLength(field) {
+    const message = field.dataset.formLengthMessage;
     if (!message) return;
     const length = field.value.trim().length;
     const tooShort = field.value !== "" && field.minLength >= 0 && length < field.minLength;
@@ -45,8 +45,8 @@ const script = `
   for (const type of ["input", "change"]) {
     document.addEventListener(type, (event) => {
       const field = event.target;
-      if (field instanceof HTMLElement && field.matches("[data-contact-length-message]")) {
-        checkContactLength(field);
+      if (field instanceof HTMLElement && field.matches("[data-form-length-message]")) {
+        checkTextLength(field);
       }
     });
   }
@@ -54,7 +54,7 @@ const script = `
   // After the browser chooses the first invalid field, expose that field.
   document.addEventListener("invalid", (event) => {
     const field = event.target;
-    if (!(field instanceof HTMLElement) || !field.matches("[data-contact-length-message]")) return;
+    if (!(field instanceof HTMLElement) || !field.matches("[data-form-length-message], [data-form-validation-focus]")) return;
     requestAnimationFrame(() => {
       if (document.activeElement !== field || field.validity.valid) return;
       const rect = field.getBoundingClientRect();
@@ -67,7 +67,7 @@ const script = `
   document.addEventListener("reset", (event) => {
     const form = event.target;
     if (form instanceof HTMLFormElement) {
-      for (const field of form.querySelectorAll("[data-contact-length-message]")) {
+      for (const field of form.querySelectorAll("[data-form-length-message]")) {
         field.setCustomValidity("");
       }
     }
@@ -88,8 +88,8 @@ const script = `
       return;
     }
 
-    for (const field of form.querySelectorAll("[data-contact-length-message]")) {
-      checkContactLength(field);
+    for (const field of form.querySelectorAll("[data-form-length-message]")) {
+      checkTextLength(field);
     }
     if (!form.reportValidity()) return;
 

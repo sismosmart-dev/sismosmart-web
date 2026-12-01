@@ -426,3 +426,97 @@ export async function runContactValidationScenarios({ baseUrl, blockedExternalHo
   }
   return results;
 }
+
+export async function runPilotValidationScenarios({ baseUrl, blockedExternalHosts, browser }) {
+  const results = [];
+  for (const locale of ["en", "tr", "es", "id", "pt", "it"]) {
+    const key = "pilot-validation-" + locale;
+    const selector = 'form[data-analytics-form="pilot_program"]';
+    const page = await preparePage(browser, blockedExternalHosts, { width: 320, height: 700, isMobile: true });
+    try {
+      await page.goto(baseUrl + "/" + locale + "/pilot-program", { waitUntil: "networkidle2" });
+      await chooseNecessaryConsentIfVisible(page);
+      await page.waitForFunction(s => !document.querySelector(s + ' [type="submit"]').disabled, { timeout: 5000 }, selector);
+      const metadata = await page.$eval(selector, form => {
+        const fields = Object.fromEntries(["name", "email", "organization", "country", "role", "message"].map(name => {
+          const e = form.elements[name];
+          return [name, [e.minLength, e.maxLength, Boolean(document.getElementById(e.getAttribute("aria-describedby"))?.textContent.trim())]];
+        }));
+        const count = form.elements.number_of_buildings;
+        return { fields, count: [count.min, count.max, count.step, Boolean(document.getElementById(count.getAttribute("aria-describedby"))?.textContent.trim())] };
+      });
+      if (JSON.stringify(metadata) !== JSON.stringify({ fields: { name: [1,500,true], email: [-1,320,true], organization: [1,500,true], country: [1,500,true], role: [1,500,true], message: [1,3000,true] }, count: ["1","100000","1",true] })) {
+        throw new Error("Pilot field limits or associated hints missing");
+      }
+      await page.evaluate(() => {
+        window.__pilotRequests = 0;
+        window.fetch = async () => {
+          window.__pilotRequests++;
+          return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json" } });
+        };
+      });
+      const fields = { name: "Ada", email: "synthetic@example.invalid", organization: "   ", country: "Test", role: "Engineer", number_of_buildings: "100001", message: "Synthetic message" };
+      for (const [name, value] of Object.entries(fields)) {
+        const input = selector + ' [name="' + name + '"]';
+        await page.waitForSelector(input, { visible: true });
+        await page.type(input, value);
+      }
+      await page.select(selector + ' [name="interest_type"]', "campuses");
+      await page.select(selector + ' [name="building_type"]', "campus");
+      await page.focus(selector + ' [name="consent"]');
+      await page.keyboard.press("Space");
+      const submit = selector + ' [type="submit"]';
+      async function replace(name, value) {
+        await page.focus(selector + ' [name="' + name + '"]');
+        await page.keyboard.down("Control");
+        try { await page.keyboard.press("A"); } finally { await page.keyboard.up("Control"); }
+        await page.keyboard.type(value);
+      }
+      async function expectInvalid(name) {
+        await page.focus(submit);
+        await page.keyboard.press("Enter");
+        await page.waitForFunction((s, n) => {
+          const input = document.querySelector(s).elements[n];
+          const rect = input.getBoundingClientRect();
+          return document.activeElement === input && !input.validity.valid &&
+            Boolean(input.validationMessage) && rect.top >= document.querySelector("header").getBoundingClientRect().bottom && rect.bottom <= innerHeight;
+        }, { timeout: 5000 }, selector, name);
+        if (await page.evaluate(() => window.__pilotRequests) !== 0) throw new Error("Invalid pilot request sent");
+      }
+      for (const [name, max] of [["name", 500], ["message", 3000]]) {
+        const input = selector + ' [name="' + name + '"]';
+        await page.focus(input);
+        await page.keyboard.down("Control");
+        try { await page.keyboard.press("A"); } finally { await page.keyboard.up("Control"); }
+        await page.keyboard.sendCharacter("x".repeat(max + 1));
+        if (await page.$eval(input, element => element.value.length) !== max) {
+          throw new Error("Maximum length not enforced for " + name);
+        }
+      }
+      await replace("name", "Ada");
+      await replace("message", "Synthetic message");
+      await expectInvalid("organization");
+      await replace("organization", "Example");
+      await expectInvalid("number_of_buildings");
+      await replace("number_of_buildings", "0");
+      await expectInvalid("number_of_buildings");
+      await replace("number_of_buildings", "1.5");
+      await expectInvalid("number_of_buildings");
+      await replace("number_of_buildings", "100000");
+      await replace("message", "   ");
+      await expectInvalid("message");
+      await replace("message", "Synthetic message");
+      await page.focus(submit);
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(s => document.querySelector(s + " [data-form-status]").dataset.state === "success", { timeout: 5000 }, selector);
+      if (await page.evaluate(() => window.__pilotRequests) !== 1) throw new Error("Corrected pilot request not sent exactly once");
+      results.push({ key, locale, path: "/" + locale + "/pilot-program", status: 200, viewport: "320x700" });
+    } catch (error) {
+      await screenshotFailure(page, key).catch(() => {});
+      throw new Error(key + ": " + error.message);
+    } finally {
+      await page.close();
+    }
+  }
+  return results;
+}

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { locales } from "@/lib/site";
+import { waitlistFormLimits } from "@/lib/waitlist-form-limits";
 import { contactFormLimits } from "@/lib/contact-form-limits";
 
 export const rateLimitWindowMs = 10 * 60 * 1000;
@@ -91,8 +92,8 @@ const consentSchema = z
   .union([z.literal(true), z.literal("true"), z.literal("on")])
   .transform(() => true);
 
-const optionalText = z.string().trim().max(500).optional();
-const optionalLongText = z.string().trim().max(3000).optional();
+const optionalText = z.string().trim().max(waitlistFormLimits.text.max).optional();
+const optionalLongText = z.string().trim().max(waitlistFormLimits.message.max).optional();
 
 const optionalNumber = z.preprocess(
   (value) => {
@@ -100,7 +101,7 @@ const optionalNumber = z.preprocess(
     if (typeof value === "string" && !/\D/.test(value)) return Number(value);
     return value;
   },
-  z.number().int().min(0).max(100000).optional(),
+  z.number().int().min(waitlistFormLimits.buildings.min).max(waitlistFormLimits.buildings.max).optional(),
 );
 
 const baseFields = {
@@ -126,8 +127,8 @@ export const waitlistSchema = z.object({
   ...baseFields,
   building_type: optionalText,
   country: optionalText,
-  email: z.string().trim().email().max(320),
-  interest_type: z.string().trim().max(120).optional(),
+  email: z.string().trim().email().max(waitlistFormLimits.email.max),
+  interest_type: z.string().trim().max(waitlistFormLimits.interest.max).optional(),
   message: optionalLongText,
   name: optionalText,
   number_of_buildings: optionalNumber,
@@ -143,7 +144,7 @@ export const waitlistSchema = z.object({
       ctx.addIssue({ code: "custom", path: [field], message: "Required for pilot applications" });
     }
   }
-  if (data.number_of_buildings === undefined || data.number_of_buildings < 1) {
+  if (data.number_of_buildings === undefined || data.number_of_buildings < waitlistFormLimits.buildings.pilotMin) {
     ctx.addIssue({ code: "custom", path: ["number_of_buildings"], message: "A positive building count is required" });
   }
 });
