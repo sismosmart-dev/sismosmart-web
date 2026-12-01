@@ -32,6 +32,7 @@ import {
   runContentNegotiationScenario,
   runCspScenario,
   runKeyboardScenarios,
+  runMobileMenuInterruptedActivation,
   runMobileMenuScrollScenario,
   runMobileMenuPositionScenarios,
   runMobileMenuFallbackScenario,
@@ -99,6 +100,7 @@ export async function runBrowserQuality() {
       ["mobile-menu-position", () => runMobileMenuPositionScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["mobile-menu-no-script", () => runMobileMenuFallbackScenario({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["keyboard", () => runKeyboardScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
+      ["mobile-menu-interrupted-activation", () => runMobileMenuInterruptedActivation({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["pilot-application", () => runPilotApplicationJourney({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       [
         "navigation",

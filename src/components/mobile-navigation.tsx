@@ -30,6 +30,8 @@ const NAVIGATION_SCRIPT = `
   function getDialog() { return document.querySelector("dialog[data-mobile-nav-dialog]"); }
   function getTrigger() { return document.querySelector("[data-mobile-nav-trigger]"); }
 
+  // Handle our own controls before descendant listeners can interrupt bubbling
+  // during initial load. Do not cancel or intercept unrelated clicks.
   document.addEventListener("click", function (event) {
     var dialog = getDialog();
     var trigger = getTrigger();
@@ -46,7 +48,7 @@ const NAVIGATION_SCRIPT = `
         event.target.closest("[data-mobile-nav-dialog] [data-mobile-nav-close]"))) {
       dialog.close();
     }
-  });
+  }, true);
   document.addEventListener("close", function (event) {
     var dialog = getDialog();
     var trigger = getTrigger();
