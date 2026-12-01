@@ -1,3 +1,4 @@
+import { waitlistFormLimits } from "@/lib/waitlist-form-limits";
 import { contactFormLimits } from "@/lib/contact-form-limits";
 import {
   maxFormBodyBytes,
@@ -178,22 +179,22 @@ export const openApiDocument = {
       WaitlistRequest: {
         properties: {
           ...commonFormProperties,
-          building_type: { maxLength: 500, type: "string" },
-          country: { maxLength: 500, type: "string" },
-          email: { format: "email", maxLength: 320, type: "string" },
-          interest_type: { maxLength: 120, type: "string" },
-          message: { maxLength: 3000, type: "string" },
-          name: { maxLength: 500, type: "string" },
+          building_type: { maxLength: waitlistFormLimits.text.max, type: "string" },
+          country: { maxLength: waitlistFormLimits.text.max, type: "string" },
+          email: { format: "email", maxLength: waitlistFormLimits.email.max, type: "string" },
+          interest_type: { maxLength: waitlistFormLimits.interest.max, type: "string" },
+          message: { maxLength: waitlistFormLimits.message.max, type: "string" },
+          name: { maxLength: waitlistFormLimits.text.max, type: "string" },
           number_of_buildings: {
             oneOf: [
-              { maximum: 100000, minimum: 0, type: "integer" },
+              { maximum: waitlistFormLimits.buildings.max, minimum: waitlistFormLimits.buildings.min, type: "integer" },
               { pattern: "^0*(?:[0-9]{1,5}|100000)$", type: "string" },
               { const: "", type: "string" },
               { type: "null" },
             ],
           },
-          organization: { maxLength: 500, type: "string" },
-          role: { maxLength: 500, type: "string" },
+          organization: { maxLength: waitlistFormLimits.text.max, type: "string" },
+          role: { maxLength: waitlistFormLimits.text.max, type: "string" },
         },
         required: ["consent", "email"],
         description: "Email and consent suffice for newsletter subscriptions. Pilot applications (source pilot-program or path ending in /pilot-program) require all pilot fields and a positive building count. Text is trimmed before validation.",
@@ -209,7 +210,7 @@ export const openApiDocument = {
             ...Object.fromEntries(pilotRequiredTextFields.map((field) => [field, { pattern: "\\S" }])),
             number_of_buildings: {
               oneOf: [
-                { maximum: 100000, minimum: 1, type: "integer" },
+                { maximum: waitlistFormLimits.buildings.max, minimum: waitlistFormLimits.buildings.pilotMin, type: "integer" },
                 { pattern: "^0*(?:[1-9][0-9]{0,4}|100000)$", type: "string" },
               ],
             },

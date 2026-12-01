@@ -10,6 +10,8 @@ import {
   TextInput,
 } from "@/components/ui/field";
 import type { Locale } from "@/lib/site";
+import { buildingCountHint, lengthHint } from "@/lib/form-field-copy";
+import { waitlistFormLimits } from "@/lib/waitlist-form-limits";
 import { withBasePath } from "@/lib/base-path";
 
 type PilotProgramFormProps = {
@@ -267,12 +269,12 @@ export function PilotProgramForm({ locale }: PilotProgramFormProps) {
         </label>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label={labels.nameLabel} name="name" autoComplete="name" required />
-          <TextField label={labels.emailLabel} name="email" autoComplete="email" required type="email" />
-          <TextField label={labels.organizationLabel} name="organization" autoComplete="organization" required />
-          <TextField label={labels.countryLabel} name="country" autoComplete="country-name" required />
-          <TextField label={labels.roleLabel} name="role" autoComplete="organization-title" required />
-          <TextField label={labels.numberLabel} name="number_of_buildings" min={1} required type="number" />
+          <TextField locale={locale} label={labels.nameLabel} name="name" autoComplete="name" required />
+          <TextField locale={locale} label={labels.emailLabel} name="email" autoComplete="email" required type="email" />
+          <TextField locale={locale} label={labels.organizationLabel} name="organization" autoComplete="organization" required />
+          <TextField locale={locale} label={labels.countryLabel} name="country" autoComplete="country-name" required />
+          <TextField locale={locale} label={labels.roleLabel} name="role" autoComplete="organization-title" required />
+          <TextField locale={locale} label={labels.numberLabel} name="number_of_buildings" required type="number" />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -280,9 +282,19 @@ export function PilotProgramForm({ locale }: PilotProgramFormProps) {
           <SelectField label={labels.buildingLabel} name="building_type" options={buildingOptions[locale]} />
         </div>
 
-        <Field label={labels.messageLabel}>
-          <TextArea name="message" required />
-        </Field>
+        <div>
+          <Field label={labels.messageLabel}>
+            <TextArea
+              aria-describedby="pilot-message-length"
+              data-form-length-message={lengthHint(locale, waitlistFormLimits.message)}
+              minLength={waitlistFormLimits.message.min}
+              maxLength={waitlistFormLimits.message.max}
+              name="message"
+              required
+            />
+          </Field>
+          <p className="mt-1 text-xs text-fg-muted" id="pilot-message-length">{lengthHint(locale, waitlistFormLimits.message)}</p>
+        </div>
 
         <ConsentCheckbox label={labels.consentLabel} />
 
@@ -304,7 +316,7 @@ export function PilotProgramForm({ locale }: PilotProgramFormProps) {
 type TextFieldProps = {
   autoComplete?: string;
   label: string;
-  min?: number;
+  locale: Locale;
   name: string;
   required?: boolean;
   type?: "email" | "number" | "text";
@@ -313,21 +325,32 @@ type TextFieldProps = {
 function TextField({
   autoComplete,
   label,
-  min,
+  locale,
   name,
   required,
   type = "text",
 }: TextFieldProps) {
+  const id = "pilot-" + name + "-hint";
+  const limits = type === "email" ? waitlistFormLimits.email : waitlistFormLimits.text;
+  const count = { min: waitlistFormLimits.buildings.pilotMin, max: waitlistFormLimits.buildings.max };
+  const hint = type === "number" ? buildingCountHint(locale, count) : lengthHint(locale, limits);
+  const constraints = type === "number"
+    ? { min: count.min, max: count.max, step: 1, "data-form-validation-focus": "" }
+    : { minLength: "min" in limits ? limits.min : undefined, maxLength: limits.max, "data-form-length-message": hint };
   return (
-    <Field label={label}>
-      <TextInput
-        autoComplete={autoComplete}
-        min={min}
-        name={name}
-        required={required}
-        type={type}
-      />
-    </Field>
+    <div className="min-w-0">
+      <Field label={label}>
+        <TextInput
+          aria-describedby={id}
+          autoComplete={autoComplete}
+          name={name}
+          required={required}
+          type={type}
+          {...constraints}
+        />
+      </Field>
+      <p className="mt-1 text-xs text-fg-muted" id={id}>{hint}</p>
+    </div>
   );
 }
 

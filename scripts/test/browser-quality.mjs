@@ -26,7 +26,7 @@ import {
 } from "./browser-quality-server.mjs";
 export { isAddressInUseFailure } from "./browser-quality-server.mjs";
 import { runPageScenario } from "./browser-quality-page.mjs";
-import { runContactValidationScenarios, runFormReliabilityScenarios, runFormScenarios } from "./browser-quality-forms.mjs";
+import { runPilotValidationScenarios, runContactValidationScenarios, runFormReliabilityScenarios, runFormScenarios } from "./browser-quality-forms.mjs";
 import {
   runConsentScenario,
   runContentNegotiationScenario,
@@ -120,6 +120,7 @@ export async function runBrowserQuality() {
             browser,
           }),
       ],
+      ["pilot-validation", () => runPilotValidationScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["contact-validation", () => runContactValidationScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       [
         "form-reliability",
