@@ -108,6 +108,39 @@ published fields with the fallback and reconcile approved public text in a
 reviewed source change. Do not automatically copy private drafts or undo
 editorial approvals. Confirm CMS-disabled output in each affected locale
 before accepting the fallback change.
+For the six homepage device setup and data-access fields, an offline
+comparison is available against the checked-out source:
+
+```bash
+node --import ./tests/alias-loader.mjs scripts/ops/compare-home-publication.mjs < /path/to/private-projection.json
+```
+
+Use the exact reviewed release checkout. In an already authorized environment,
+prepare a minimal JSON projection with exactly the six locale keys (`en`,
+`tr`, `es`, `id`, `pt`, `it`). For each positively verified published
+`home.sections` document, use an object containing only `publishedVersion`
+(a positive integer) and `fields` (an object with these six string keys):
+`hero.deviceTitle`, `hero.deviceDescription`, `demo.title`,
+`demo.description`, `demo.bullets.1`, `demo.bullets.2`.
+Use JSON `null` for a locale only if the absence of a published document was
+positively verified. Failed or unavailable reads are not absence; do not run
+a complete comparison until every locale has a verified observation.
+
+Keep the projection private and outside the repository. Do not include raw
+admin responses, drafts, revision history, credentials, or unrelated fields.
+The command accepts stdin only (bounded to 128 KiB), has no network or
+production write path, and emits only locale, published version, field names,
+classification and counts, never field text. Exit 0 means the supplied
+projection has only exact matches or explicitly verified absences; exit 2
+means at least one difference requires semantic review; exit 1 means the
+input was invalid. Neither an exact match nor an absence supplied to this
+tool independently proves current production state. A difference can be an
+equivalent translation or a contradiction: review it against the technical
+claims register, not an automatic overwrite. The published version is not the
+optimistic-lock version for authoring. Any subsequent publication must use
+the approved version-checked workflow and preserve unrelated copy and drafts.
+Verify affected live representations through permitted access separately.
+
 Do not enable unbounded connection pools.
 
 **A DB failure must never disclose drafts or break public content.** Database
