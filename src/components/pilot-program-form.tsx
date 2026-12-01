@@ -285,6 +285,7 @@ export function PilotProgramForm({ locale }: PilotProgramFormProps) {
         <div>
           <Field label={labels.messageLabel}>
             <TextArea
+              data-journey-field=""
               aria-describedby="pilot-message-length"
               data-form-length-message={lengthHint(locale, waitlistFormLimits.message)}
               minLength={waitlistFormLimits.message.min}
@@ -341,6 +342,7 @@ function TextField({
     <div className="min-w-0">
       <Field label={label}>
         <TextInput
+          data-journey-field=""
           aria-describedby={id}
           autoComplete={autoComplete}
           name={name}
@@ -365,7 +367,7 @@ function SelectField({
 }) {
   return (
     <Field label={label}>
-      <Select name={name} required>
+      <Select data-journey-field="" name={name} required>
         <option value="">-</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>

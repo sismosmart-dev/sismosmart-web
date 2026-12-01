@@ -39,6 +39,7 @@ import {
   runPilotApplicationJourney,
   runNavigationScenario,
 } from "./browser-quality-interactions.mjs";
+import { runJourneyAnalyticsScenarios } from "./browser-quality-journey.mjs";
 import { publishBrowserQualityReport } from "./browser-quality-report.mjs";
 export { formatBrowserSafeSummary } from "./browser-quality-report.mjs";
 
@@ -121,6 +122,7 @@ export async function runBrowserQuality() {
             browser,
           }),
       ],
+      ["journey-analytics", () => runJourneyAnalyticsScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["pilot-validation", () => runPilotValidationScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["contact-validation", () => runContactValidationScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       [

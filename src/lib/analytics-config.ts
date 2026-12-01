@@ -7,6 +7,8 @@ export type AnalyticsPublicConfig = Readonly<{
   clarityId: string;
   consentKey: string;
   formSuccessEvent: string;
+  journeyCtaEvent: string;
+  pilotStartEvent: string;
 }>;
 
 function envOrFallback(value: string | undefined, fallback: string) {
@@ -35,6 +37,8 @@ export function getAnalyticsPublicConfig(): AnalyticsPublicConfig {
       : "",
     consentKey: analyticsConfig.consent.storageKey,
     formSuccessEvent: analyticsConfig.events.formSuccess,
+    journeyCtaEvent: analyticsConfig.events.journeyCta,
+    pilotStartEvent: analyticsConfig.events.pilotStart,
   };
 }
 

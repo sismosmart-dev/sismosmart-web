@@ -15,7 +15,7 @@ export function PilotProgramPage({ locale, pages }: { locale: Locale; pages?: Ro
   return (
     <main className="flex flex-1 flex-col gap-8 pb-16 pt-8 sm:gap-10 sm:pt-10" id="content">
       <PageHero
-        actions={<ButtonLink href="#pilot-application" size="lg">{labels.hero.primaryCta}</ButtonLink>}
+        actions={<ButtonLink data-journey-stage="pilot_to_application" href="#pilot-application" size="lg">{labels.hero.primaryCta}</ButtonLink>}
         description={page.description}
         eyebrow={page.eyebrow}
         title={page.title}

@@ -63,6 +63,9 @@ function consentScript(config: {
   clarityId: string;
   consentKey: string;
   formSuccessEvent: string;
+  journeyCtaEvent: string;
+  pilotStartEvent: string;
+  locale: Locale;
   gaId: string;
   gtmId: string;
 }) {
@@ -247,6 +250,41 @@ function consentScript(config: {
     track,
   };
 
+  // Explicit, low-cardinality journey stages. No href, query string, label
+  // text, input value or identifier is passed to analytics.
+  const journeyStages = new Set([
+    "guide_to_product", "guide_hub_to_product", "guide_hub_to_pilot",
+    "product_hero_to_pilot", "product_end_to_pilot", "pilot_to_application",
+  ]);
+  function trackJourney(name, stage) {
+    try {
+      return track(name, { stage, locale: config.locale });
+    } catch {
+      // Measurement must never interrupt navigation or editing.
+      return false;
+    }
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!event.isTrusted || event.button !== 0 || !(event.target instanceof Element)) return;
+    const link = event.target.closest("main a[data-journey-stage]");
+    const stage = link?.dataset.journeyStage;
+    if (journeyStages.has(stage)) trackJourney(config.journeyCtaEvent, stage);
+  }, true);
+
+  // Count the first trusted edit of an explicitly marked application field
+  // per document, only if the existing consent gate actually queues it.
+  let pilotStarted = false;
+  for (const type of ["input", "change"]) {
+    document.addEventListener(type, (event) => {
+      const field = event.target;
+      if (pilotStarted || !event.isTrusted || !(field instanceof HTMLElement) ||
+          !field.matches("[data-journey-field]") ||
+          !field.closest('form[data-analytics-form="pilot_program"]')) return;
+      pilotStarted = trackJourney(config.pilotStartEvent, "pilot_form");
+    });
+  }
+
   document.addEventListener("click", (event) => {
     const resetButton = event.target.closest("[data-cookie-reset]");
     if (!resetButton) return;
@@ -317,6 +355,9 @@ export function CookieConsent({ locale }: { locale: Locale }) {
             clarityId: analytics.clarityId,
             consentKey: analytics.consentKey,
             formSuccessEvent: analytics.formSuccessEvent,
+            journeyCtaEvent: analytics.journeyCtaEvent,
+            pilotStartEvent: analytics.pilotStartEvent,
+            locale,
             gaId: analytics.gaId,
             gtmId: analytics.gtmId,
           }),

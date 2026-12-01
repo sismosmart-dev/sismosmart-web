@@ -238,7 +238,7 @@ export function ProductPage({ locale, pages }: { locale: Locale; pages?: RoutePa
     <main className="flex flex-1 flex-col gap-8 pb-16 pt-8 sm:gap-10 sm:pt-10" id="content">
       <PageHero
         actions={
-          <ButtonLink href={getLocalizedHref(locale, page.ctaHref)} size="lg">
+          <ButtonLink data-journey-stage={page.ctaHref === "/pilot-program" ? "product_hero_to_pilot" : undefined} href={getLocalizedHref(locale, page.ctaHref)} size="lg">
             {page.ctaLabel}
           </ButtonLink>
         }
@@ -399,6 +399,7 @@ export function ProductPage({ locale, pages }: { locale: Locale; pages?: RoutePa
             title={labels.ctaTitle}
           />
           <ButtonLink
+            data-journey-stage={page.ctaHref === "/pilot-program" ? "product_end_to_pilot" : undefined}
             href={getLocalizedHref(locale, page.ctaHref)}
             size="lg"
             variant="signal"
