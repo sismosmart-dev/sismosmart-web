@@ -137,7 +137,7 @@ test("protected content write APIs are disabled by default and dynamic homepage 
   const publish = fs("src/app/api/admin/content/[locale]/[key]/publish/route.ts");
   const rollback = fs("src/app/api/admin/content/[locale]/[key]/rollback/route.ts");
   const admin = fs("src/lib/content-api/admin.ts");
-  const home = fs("src/app/[locale]/page.tsx");
+  const home = fs("src/app/[locale]/(site)/page.tsx");
   const structured = fs("src/lib/structured-data.ts");
   const runtime = fs("scripts/deploy/runtime-env.mjs");
   const prepare = fs("scripts/deploy/prepare-standalone.mjs");

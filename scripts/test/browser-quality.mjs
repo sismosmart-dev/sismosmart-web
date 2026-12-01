@@ -25,7 +25,7 @@ import {
   startNextServer,
 } from "./browser-quality-server.mjs";
 export { isAddressInUseFailure } from "./browser-quality-server.mjs";
-import { runPageScenario } from "./browser-quality-page.mjs";
+import { runDocumentLanguageScenarios, runPageScenario } from "./browser-quality-page.mjs";
 import { runPilotValidationScenarios, runContactValidationScenarios, runFormReliabilityScenarios, runFormScenarios } from "./browser-quality-forms.mjs";
 import {
   runConsentScenario,
@@ -94,6 +94,7 @@ export async function runBrowserQuality() {
 
 
     for (const [key, task] of [
+      ["document-language", () => runDocumentLanguageScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["content-negotiation", () => runContentNegotiationScenario({ baseUrl: app.baseUrl })],
       ["csp-inline-handlers", () => runCspScenario({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["mobile-menu-scroll", () => runMobileMenuScrollScenario({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],

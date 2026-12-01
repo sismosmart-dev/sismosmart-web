@@ -31,7 +31,7 @@ test("hub source is never allowed to change canonical locale or arbitrary hrefs"
   void ignored;
   assert.throws(() => validateContentDocument("guides.hub", { ...body, locale: "fr" }));
   assert.throws(() => validateContentDocument("guides.hub", { ...body, intro: "<iframe src=evil>" }), /CMS_HTML_NOT_ALLOWED/);
-  const html = readFileSync("src/app/[locale]/guides/page.tsx", "utf8");
+  const html = readFileSync("src/app/[locale]/(site)/guides/page.tsx", "utf8");
   const route = readFileSync("src/app/markdown/guides/[locale]/route.ts", "utf8");
   assert.match(html, /await getCmsGuideHub\(resolved\)/);
   assert.match(route, /getCmsGuideHub\(resolved\)/);

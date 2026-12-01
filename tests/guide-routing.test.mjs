@@ -75,6 +75,7 @@ test("dynamic guide route files exist", () => {
     "src",
     "app",
     "[locale]",
+    "(site)",
     "guides",
     "page.tsx",
   );
@@ -83,14 +84,15 @@ test("dynamic guide route files exist", () => {
     "src",
     "app",
     "[locale]",
+    "(site)",
     "guides",
     "[slug]",
     "page.tsx",
   );
-  assert.ok(fs.existsSync(hubPath), "src/app/[locale]/guides/page.tsx must exist");
+  assert.ok(fs.existsSync(hubPath), "src/app/[locale]/(site)/guides/page.tsx must exist");
   assert.ok(
     fs.existsSync(detailPath),
-    "src/app/[locale]/guides/[slug]/page.tsx must exist",
+    "src/app/[locale]/(site)/guides/[slug]/page.tsx must exist",
   );
 });
 
@@ -316,14 +318,14 @@ test("guide-links component source renders ordinary anchors", () => {
 });
 
 test("hub route source uses async params and notFound", () => {
-  const source = readText("src/app/[locale]/guides/page.tsx");
+  const source = readText("src/app/[locale]/(site)/guides/page.tsx");
   assert.match(source, /Promise<\{[^}]*locale/, "Hub route must use async Promise params");
   assert.match(source, /notFound/, "Hub route must call notFound for invalid locale");
   assert.match(source, /generateStaticParams/, "Hub route must export generateStaticParams");
 });
 
 test("detail route source uses async params and notFound", () => {
-  const source = readText("src/app/[locale]/guides/[slug]/page.tsx");
+  const source = readText("src/app/[locale]/(site)/guides/[slug]/page.tsx");
   assert.match(
     source,
     /Promise<\{[^}]*slug/,
@@ -742,7 +744,7 @@ test("hub metadata includes markdown alternate for guide hubs", () => {
 });
 
 test("hub route StructuredData call uses exact data and id", () => {
-  const source = readText("src/app/[locale]/guides/page.tsx");
+  const source = readText("src/app/[locale]/(site)/guides/page.tsx");
   assert.match(source, /import.*StructuredData.*from\s*["']@\/components\/structured-data["']/, "Hub route must import StructuredData");
   assert.match(source, /import.*getGuideHubStructuredData.*from\s*["']@\/lib\/guides\/structured-data["']/, "Hub route must import getGuideHubStructuredData");
   const sdCallMatch = source.match(/<StructuredData[\s\S]*?\/>/);
@@ -752,7 +754,7 @@ test("hub route StructuredData call uses exact data and id", () => {
 });
 
 test("detail route StructuredData call uses exact data and id", () => {
-  const source = readText("src/app/[locale]/guides/[slug]/page.tsx");
+  const source = readText("src/app/[locale]/(site)/guides/[slug]/page.tsx");
   assert.match(source, /import.*StructuredData.*from\s*["']@\/components\/structured-data["']/, "Detail route must import StructuredData");
   assert.match(source, /import.*getGuideStructuredData.*from\s*["']@\/lib\/guides\/structured-data["']/, "Detail route must import getGuideStructuredData");
   const sdCallMatch = source.match(/<StructuredData[\s\S]*?\/>/);
