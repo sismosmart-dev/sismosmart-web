@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { getCopy } from "../src/lib/site.ts";
 import { getPages } from "../src/lib/pages.ts";
@@ -44,3 +45,73 @@ for (const [locale, copy] of Object.entries(reviewed)) {
     assert.equal(getPages(locale).investors.title, copy.investor);
   });
 }
+
+const publicationScript = "scripts/ops/compare-home-publication.mjs";
+const projectedFields = source => ({
+  "hero.deviceTitle": source.hero.deviceTitle,
+  "hero.deviceDescription": source.hero.deviceDescription,
+  "demo.title": source.demo.title,
+  "demo.description": source.demo.description,
+  "demo.bullets.1": source.demo.bullets[1],
+  "demo.bullets.2": source.demo.bullets[2],
+});
+const publicationFixture = () => Object.fromEntries(Object.keys(reviewed).map(locale => [
+  locale, { publishedVersion: 4, fields: projectedFields(getCopy(locale)) },
+]));
+function comparePublication(input, args = []) {
+  const result = spawnSync(process.execPath, ["--import", "./tests/alias-loader.mjs", publicationScript, ...args], {
+    input: typeof input === "string" ? input : JSON.stringify(input),
+    encoding: "utf8", timeout: 10_000,
+  });
+  assert.ifError(result.error);
+  return result;
+}
+
+test("offline home publication comparison reports exact matches and explicit absence without raw text", () => {
+  const fixture = publicationFixture();
+  fixture.tr = null;
+  const result = comparePublication(fixture);
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.summary.exactMatches, 30);
+  assert.equal(report.summary.reviewRequired, 0);
+  assert.equal(report.summary.absentPublications, 1);
+  assert.equal(report.locales.tr.status, "absent-publication");
+  assert.equal(report.locales.en.publishedVersion, 4);
+  assert.equal(report.locales.en.fields["hero.deviceTitle"], "exact-match");
+  assert.ok(!result.stdout.includes(getCopy("en").hero.deviceDescription));
+});
+
+test("offline home publication comparison reports differences for review, not automatic semantic conclusions", () => {
+  const fixture = publicationFixture();
+  fixture.en.fields["demo.bullets.1"] = "Synthetic different public wording.";
+  fixture.it.fields["hero.deviceTitle"] = "Another synthetic title.";
+  const result = comparePublication(fixture);
+  assert.equal(result.status, 2, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.summary.exactMatches, 34);
+  assert.equal(report.summary.reviewRequired, 2);
+  assert.equal(report.locales.en.fields["demo.bullets.1"], "review-required");
+  assert.equal(report.locales.it.fields["hero.deviceTitle"], "review-required");
+  assert.ok(!result.stdout.includes("Synthetic different public wording."));
+});
+
+test("offline home publication comparison rejects incomplete, private, invalid or oversized input without echo", () => {
+  const missing = publicationFixture(); delete missing.es;
+  const privateInput = publicationFixture(); privateInput.en.draft = "SYNTHETIC_PRIVATE_VALUE";
+  const privateField = publicationFixture(); privateField.tr.fields.token = "SYNTHETIC_PRIVATE_VALUE";
+  const invalidVersion = publicationFixture(); invalidVersion.id.publishedVersion = 0;
+  const missingField = publicationFixture(); delete missingField.pt.fields["demo.title"];
+  const invalidField = publicationFixture(); invalidField.it.fields["demo.title"] = null;
+  for (const input of [missing, privateInput, privateField, invalidVersion, missingField, invalidField, "{invalid", "x".repeat(131_073)]) {
+    const result = comparePublication(input);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /^HOME_PUBLICATION_INPUT_INVALID\s*$/);
+    assert.ok(!result.stderr.includes("SYNTHETIC_PRIVATE_VALUE"));
+  }
+  const extraArgument = comparePublication(publicationFixture(), ["unexpected"]);
+  assert.equal(extraArgument.status, 1);
+  assert.equal(extraArgument.stdout, "");
+  assert.match(extraArgument.stderr, /^HOME_PUBLICATION_INPUT_INVALID\s*$/);
+});
