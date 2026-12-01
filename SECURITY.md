@@ -4,12 +4,12 @@ SismoSmart Web is a public production website repository. Please report suspecte
 
 ## Supported Scope
 
-Security review covers the current `main` branch and the production deployment generated from it.
+Security review covers the current `main` branch and the independently verified production deployment, which may run a different revision until the next guarded release.
 
 In scope:
 
 - Authentication, deployment, CI/CD, and supply-chain controls in this repository.
-- Public website routes, API form handlers, security headers, consent behavior, and telemetry configuration.
+- Public website routes, API form handlers, the protected CMS authoring API and publication cache behavior, security headers, consent behavior, and telemetry configuration.
 - Exposed secrets or sensitive data in source, workflow output, deployment artifacts, or public assets.
 
 Out of scope:
@@ -17,6 +17,8 @@ Out of scope:
 - Denial-of-service testing against production infrastructure.
 - Social engineering, phishing, spam, or physical attacks.
 - Findings that require access to private credentials or systems you do not own.
+
+Protected CMS access is server-side and authenticated. Treat draft isolation, version conflicts, publication and rollback as security-sensitive operations; follow the [Content API authoring and verification guide](docs/operations/content-api.md). Never include bearer tokens, full private CMS responses or private draft content in public reports.
 
 ## Reporting
 

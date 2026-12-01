@@ -6,8 +6,12 @@ fallbacks for published CMS overrides. The protected authoring API is live:
 on 2026-11-01 after a real English homepage draft, publication, public
 verification and rollback without a code commit or deployment. On 2026-11-29,
 42 reviewed published documents across the six locales were reconciled with
-the source fallback. The current production release was verified on 2026-11-30
-(see [#85](https://github.com/sismosmart-dev/sismosmart-web/issues/85)).
+the source fallback. Historical production delivery was verified on 2026-11-30
+(see [#85](https://github.com/sismosmart-dev/sismosmart-web/issues/85)); this date
+does not establish which revision is deployed today. On 2026-12-02, six
+`home.sections` documents were reconciled through the authenticated authoring
+API; [#155](https://github.com/sismosmart-dev/sismosmart-web/issues/155)
+separately tracks visitor-facing delivery verification.
 
 ## Hosting and recovery evidence
 
@@ -72,6 +76,55 @@ must use `Content-Type: application/json` and include an integer
 returns 422. Invalid locale/key, unapproved fields, HTML markup and oversized
 request bodies are rejected. Browser requests from any noncanonical Origin
 are rejected even if a token is provided. CORS is not enabled.
+
+### Routine editorial workflow
+
+For authorized editors, this is the no-deploy path for an existing registered
+locale/content key. The protected API uses the existing server-side
+`CMS_ADMIN_TOKEN` in Doppler's canonical `main` config; see
+[Doppler and GitHub Actions](doppler-github-actions.md). Use a backend-only
+secret reference, never the token value in source control, a browser, issue,
+log, or assistant conversation. Fix the client to the canonical HTTPS origin
+and explicitly allowlist its needed methods and paths. **A read-only client
+policy is not a separately scoped read-only token:** the underlying
+administrator token remains privileged and is unsuitable for unattended
+public health checks.
+
+1. **Read and review:** Authenticated GET returns `version` for optimistic
+   locking, `publishedVersion` for the last published revision, and separate
+   `draft` and `published` documents. Check the locale/key and actual
+   field contracts in `src/lib/content-api/contracts.ts`. If the existing
+   draft differs from publication, stop and reconcile the editor's work; do
+   not overwrite it.
+2. **Save one bounded draft:** Start from the complete validated published
+   document (or a verified permitted baseline when no publication exists).
+   Modify only approved fields, preserving all unrelated fields, links,
+   translations and notices. PATCH the **complete document** as `content`,
+   with `expectedVersion` from the latest GET. Read back the entire draft
+   and confirm the published document remains unchanged. Never assume a
+   partial JSON object merges with existing copy.
+3. **Publish deliberately:** POST to the registered `/publish` route using
+   `expectedVersion` from the latest verified draft state. If any operation
+   returns HTTP 409, stop, re-read and review the conflicting change instead
+   of blindly retrying. Check both the returned version and the publication.
+4. **Verify two separate outcomes:** Authenticated GET must show the intended
+   `published` document and new `publishedVersion`; verify affected
+   visitor-facing HTML/Markdown, metadata and structured data through
+   permitted access. If visitor delivery cannot be checked, record that
+   acceptance as **pending**, not as a successful site-render test. Do not
+   work around access restrictions or weaken CDN/security controls.
+5. **Recover selectively:** Preserve the prior published revision identifier.
+   A reviewed rollback requires the current `expectedVersion` and a valid
+   earlier published `targetVersion`, followed by the same readback and
+   delivery checks. `targetVersion: 0` **clears CMS draft and publication**
+   to restore deployed source fallback; it is not a routine undo for a typo
+   and must not silently discard editorial work.
+
+A validated text publication requires neither a new commit nor a production
+deployment. For durable claim corrections, reconcile the TypeScript fallback
+through a reviewed source change as well; source edits alone do not replace
+published CMS content. Preserve editorial approvals, private drafts and
+revision history when doing so.
 
 The six localized homepage routes are deliberately dynamic so they can read
 published content from the SQL database at request time when enabled, with

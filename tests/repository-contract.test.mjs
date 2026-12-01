@@ -118,6 +118,25 @@ test("contribution guidance follows the production-only Doppler model", () => {
   assert.doesNotMatch(contributing, /create (?:a )?persistent \.env/i);
 });
 
+test("CMS authoring guidance is discoverable and separates publication from delivery", () => {
+  const runbook = "docs/operations/content-api.md";
+  for (const file of ["README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/operations/maintenance-ownership.md"]) {
+    const relative = path.relative(path.dirname(file), runbook).split(path.sep).join("/");
+    assert.ok(readText(file).includes("](" + relative + ")"), file + ": missing Content API guide link");
+    assert.ok(fs.existsSync(path.resolve(rootDir, path.dirname(file), relative)), file);
+  }
+
+  const guidance = readText(runbook);
+  assert.match(guidance, /### Routine editorial workflow/);
+  assert.match(guidance, /CMS_ADMIN_TOKEN/);
+  assert.match(guidance, /expectedVersion/);
+  assert.match(guidance, /publishedVersion/);
+  assert.match(guidance, /HTML\/Markdown/);
+  assert.match(guidance, /unrelated fields/i);
+  assert.match(guidance, /draft/i);
+  assert.match(guidance, /targetVersion/);
+});
+
 test("request routing negotiates Markdown narrowly and defaults HTML to English", () => {
   const nextConfig = readText("next.config.ts");
   const proxy = readText("src/proxy.ts");

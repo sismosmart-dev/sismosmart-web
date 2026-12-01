@@ -12,7 +12,8 @@ The multilingual public website for **SismoSmart**, a pre-launch seismic monitor
 
 The site supports six locales: **English (`en`), Turkish (`tr`), Spanish (`es`), Indonesian (`id`), Portuguese (`pt`), and Italian (`it`)**.
 
-- `src/lib/content` and `src/lib/page-content` hold localized public copy.
+- `src/lib/content` and `src/lib/page-content` hold localized source-controlled fallback copy.
+- Validated published CMS content takes precedence when available; the protected Content API can publish editorial changes without a code deployment.
 - `src/lib/guides` contains English and Turkish guides.
 - Canonical URLs, `hreflang`, sitemaps, structured data, and Markdown alternatives must remain consistent with the published website.
 - Sitemap modification dates reflect verified significant content updates: guide dates come from the guide catalog; catalog pages omit `lastmod` until a reliable per-page date is available. Build/deployment time is not a content freshness signal.
@@ -33,6 +34,12 @@ The website exposes machine-readable resources alongside its HTML pages:
 | [`/AGENTS.md`](https://sismosmart.com/AGENTS.md) | Guidance for agents consuming the public website |
 
 Agent-facing materials must not make stronger product claims than the corresponding human-facing content.
+
+### Editing website content
+
+The public `/openapi.json` covers **contact and waitlist forms**, not protected editorial operations. Authorized editors use the existing MySQL/MariaDB-backed Content API to read, draft, publish and, when necessary, roll back localized copy. Published CMS documents take precedence over the TypeScript fallback; updating source alone does not replace an existing publication. No new GitHub deployment is needed for a validated CMS text publication.
+
+Follow the [Content API authoring and verification guide](docs/operations/content-api.md) for the version-checked workflow, secret-handling rules and separate visitor-facing HTML/Markdown verification. Keep unsupported product claims out of both sources.
 
 ## Getting started
 
@@ -73,7 +80,7 @@ Run `npm run verify:ci` for lint, typecheck, tests and build. The historical `np
 | --- | --- |
 | `src/app` | Next.js App Router pages and public route handlers |
 | `src/components` | UI and interaction components |
-| `src/lib` | Localized content, guides, SEO metadata, structured data, and public contracts |
+| `src/lib` | Localized fallback copy, CMS resolution, guides, SEO metadata, structured data and public contracts |
 | `src/app/api/_lib` | Server-only form validation and forwarding |
 | `scripts` | Deployment, health, browser-quality, and operations tools |
 | `tests` | Content, security, deployment, accessibility/browser, SEO, and repository contracts |
