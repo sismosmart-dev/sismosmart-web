@@ -280,10 +280,12 @@ rendered on demand after this expansion to pick up published changes without
 releasing code; this must be monitored for latency on the shared 2 GB hosting
 plan. Runtime flag changes remain explicit and protected.
 
-As with the home page, changes affecting legal, earthquake-safety or product
-performance claims require evidence and manual editorial review; a valid JSON
-schema is not, by itself, proof that a claim is acceptable. URL fields and
-arbitrary HTML are not editable through this intro document.
+As with the home page, apply the risk-based technical claims register before
+publication. Material new or stronger legal, earthquake-safety or product
+performance claims require appropriate evidence and responsible review; routine
+evidence-preserving wording corrections do not require separate human editorial
+approval. A valid JSON schema is not, by itself, proof that a claim is acceptable.
+URL fields and arbitrary HTML are not editable through this intro document.
 
 ### Markdown and AI-facing content consistency
 
@@ -335,9 +337,9 @@ and restore the original TypeScript content.
 
 **Review before accepting edited guide claims or legal/security copy:** strict
 JSON shape, length and markup checks cannot verify scientific or legal facts.
-Authorizing users must apply the technical claims register and editorial
-review. Reference lists and source links cannot be silently changed through
-this API. Guide hub, shared footer/navigation text, detailed product sections,
+Authorizing users must apply the risk-based technical claims register,
+including the required review for material new or stronger claims. Reference
+lists and source links cannot be silently changed through this API. Guide hub, shared footer/navigation text, detailed product sections,
 home sections and about/contact body copy have separately registered CMS
 keys; route destinations, citations and safety notices remain in source. Existing source-controlled guide
 `updatedAt` dates are not automatically advanced by this first CMS integration;

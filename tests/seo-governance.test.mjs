@@ -311,6 +311,17 @@ test("technical claims have an evidence and translation governance register", as
   }
 });
 
+test("claim review distinguishes evidence-preserving corrections from stronger claims", async () => {
+  const claims = await read("docs/governance/technical-claims-register.md");
+  const cms = await read("docs/operations/content-api.md");
+  assert.match(claims, /Routine, evidence-preserving changes/);
+  assert.match(claims, /without separate human editorial approval/);
+  assert.match(claims, /Material new or stronger claims/);
+  assert.match(claims, /Do not treat an agent review as independent expert sign-off/);
+  assert.match(claims, /Never weaken the prohibited absolutes/);
+  assert.match(cms, /evidence-preserving wording corrections do not require separate human editorial\s+approval/);
+});
+
 test("browser runbook documents deterministic coverage and privacy boundaries", async () => {
   const runbook = await read("docs/operations/browser-quality.md");
   for (const phrase of [
