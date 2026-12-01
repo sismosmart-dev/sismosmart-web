@@ -607,6 +607,15 @@ export async function runMobileMenuFallbackScenario({ baseUrl, blockedExternalHo
   }
 }
 
+const productDesignWording = {
+  tr: ["Cihaz tasarımı", "Bunlar pilotlarda doğrulanması gereken tasarım hedefleri.", "Cihaz sayısı ve yerleşimi, binaya ve ölçüm amacına göre pilotta belirlenir.", "Planlanan Wi-Fi bağlantısı, veri güvenliği, uygulama ekranları ve yazılım güncellemeleri."],
+  en: ["Device design", "These are design targets that still need pilot validation.", "Device count and placement will be determined in the pilot based on the building and measurement goal.", "Planned Wi-Fi connectivity, data security, app review screens and software updates."],
+  es: ["Diseño del dispositivo", "Son objetivos de diseño pendientes de validación en pilotos.", "La cantidad y la ubicación de los dispositivos se definirán en el piloto según el edificio y el objetivo de medición.", "Conectividad Wi-Fi prevista, seguridad de los datos, pantallas de revisión y actualizaciones de software."],
+  id: ["Desain perangkat", "Ini adalah target desain yang masih perlu divalidasi dalam pilot.", "Jumlah dan penempatan perangkat akan ditentukan dalam pilot sesuai bangunan dan tujuan pengukuran.", "Konektivitas Wi-Fi yang direncanakan, keamanan data, layar tinjauan app, dan pembaruan software."],
+  pt: ["Projeto do dispositivo", "São objetivos de projeto que ainda precisam de validação nos pilotos.", "A quantidade e a posição dos dispositivos serão definidas no piloto conforme o prédio e o objetivo da medição.", "Conectividade Wi-Fi planejada, segurança dos dados, telas de revisão e atualizações de software."],
+  it: ["Progetto del dispositivo", "Sono obiettivi di progetto ancora da validare nei progetti pilota.", "Il numero e la posizione dei dispositivi saranno definiti nel progetto pilota in base all'edificio e all'obiettivo di misura.", "Connettività Wi-Fi prevista, sicurezza dei dati, schermate di revisione e aggiornamenti software."],
+};
+
 export async function runPilotApplicationJourney({ baseUrl, blockedExternalHosts, browser }) {
   const results = [];
   for (const [locale, width, height] of [
@@ -620,6 +629,15 @@ export async function runPilotApplicationJourney({ baseUrl, blockedExternalHosts
       const route = "/" + locale + "/pilot-program";
       const product = await page.goto(baseUrl + "/" + locale + "/product", { waitUntil: "domcontentloaded" });
       if (product?.status() !== 200) throw new Error("Product page unavailable");
+      const wording = await page.evaluate(([heading, qualification, placement, securityTarget]) => {
+        const headings = [...document.querySelectorAll("main h2")];
+        const overview = headings.find(node => node.textContent === heading)?.parentElement;
+        return Boolean(overview?.querySelector("p:last-child")?.textContent === qualification &&
+          [...(overview.parentElement?.querySelectorAll("p") || [])].some(node => node.textContent === securityTarget) &&
+          [...document.querySelectorAll("main p")].some(node => node.textContent === placement));
+      }, productDesignWording[locale]);
+      if (!wording) throw new Error("Product design overview is missing the localized pilot evidence qualification");
+
       const necessary = await page.$('[data-cookie-choice="necessary"]');
       if (necessary && await necessary.isVisible()) await necessary.click();
       const productLink = 'main a[href="' + route + '"]';
