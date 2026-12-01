@@ -1,13 +1,7 @@
 /**
- * Natural-frequency trend, the visual counterpart to the "structural health
- * tracking" section on the technology page. It shows the one thing that makes
- * the product's monitoring claim concrete: a building's natural frequency holds
- * roughly steady (with a small seasonal wobble) for months, then steps down and
- * stays down after an event. That permanent drop is the early sign of stiffness
- * loss the copy talks about.
- *
- * It is a schematic, not recorded data, and is generated deterministically (no
- * Date/Math.random) so the markup is stable across server renders.
+ * An illustrative natural-frequency trend using synthetic example data.
+ * The depicted change is not recorded data, a diagnosis or a validated
+ * device measurement. Deterministic values keep server renders stable.
  */
 
 type FrequencyTrendProps = {
@@ -27,11 +21,10 @@ const PAD_B = 28;
 const MONTHS = 12;
 const EVENT_MONTH = 7;
 
-// Frequency band shown on the Y axis, in Hz. A five-storey RC building sits
-// around here, matching the FAQ answer.
+// Illustrative frequency band in Hz; not a measured building reference.
 const F_MIN = 2.8;
 const F_MAX = 3.5;
-const F_HEALTHY = 3.32;
+const F_REFERENCE = 3.32;
 const F_AFTER = 3.05;
 
 function xAt(month: number): number {
@@ -46,13 +39,12 @@ function yAt(freq: number): number {
 }
 
 function freqAt(month: number): number {
-  // Seasonal wobble: buildings stiffen slightly in cold months. Small, so it
-  // reads as noise around the baseline rather than as a trend.
+  // Synthetic variation around the example reference.
   const seasonal = Math.sin((month / MONTHS) * Math.PI * 2) * 0.03;
-  if (month < EVENT_MONTH) return F_HEALTHY + seasonal;
-  // The event drops the frequency and it does not recover.
+  if (month < EVENT_MONTH) return F_REFERENCE + seasonal;
+  // This example depicts a persistent decrease after the marked event.
   const settle = Math.min(1, (month - EVENT_MONTH) / 0.6);
-  return F_HEALTHY + seasonal - (F_HEALTHY - F_AFTER) * settle;
+  return F_REFERENCE + seasonal - (F_REFERENCE - F_AFTER) * settle;
 }
 
 function buildLine(): string {
@@ -108,7 +100,7 @@ export function FrequencyTrend({
         ))}
       </g>
 
-      {/* Healthy baseline */}
+      {/* Example reference baseline */}
       <line
         opacity="0.5"
         stroke="var(--signal)"
@@ -116,15 +108,15 @@ export function FrequencyTrend({
         strokeWidth="1.25"
         x1={PAD_L}
         x2={WIDTH - PAD_R}
-        y1={yAt(F_HEALTHY)}
-        y2={yAt(F_HEALTHY)}
+        y1={yAt(F_REFERENCE)}
+        y2={yAt(F_REFERENCE)}
       />
       <text
         fill="var(--signal)"
         fontSize="12"
         fontWeight="600"
         x={PAD_L + 6}
-        y={yAt(F_HEALTHY) - 8}
+        y={yAt(F_REFERENCE) - 8}
       >
         {baselineLabel}
       </text>
