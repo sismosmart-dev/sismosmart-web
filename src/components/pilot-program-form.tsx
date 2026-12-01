@@ -297,7 +297,7 @@ export function PilotProgramForm({ locale }: PilotProgramFormProps) {
           <p className="mt-1 text-xs text-fg-muted" id="pilot-message-length">{lengthHint(locale, waitlistFormLimits.message)}</p>
         </div>
 
-        <ConsentCheckbox label={labels.consentLabel} />
+        <ConsentCheckbox label={labels.consentLabel} locale={locale} />
 
         <FormStatus />
 
