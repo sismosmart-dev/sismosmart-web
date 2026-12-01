@@ -433,6 +433,13 @@ export async function runPilotValidationScenarios({ baseUrl, blockedExternalHost
     const key = "pilot-validation-" + locale;
     const selector = 'form[data-analytics-form="pilot_program"]';
     const page = await preparePage(browser, blockedExternalHosts, { width: 320, height: 700, isMobile: true });
+    let stage = "load";
+    const networkWrites = [];
+    page.on("request", request => {
+      if (!["GET", "HEAD"].includes(request.method())) {
+        networkWrites.push({ method: request.method(), path: new URL(request.url()).pathname });
+      }
+    });
     try {
       await page.goto(baseUrl + "/" + locale + "/pilot-program", { waitUntil: "networkidle2" });
       await chooseNecessaryConsentIfVisible(page);
@@ -448,18 +455,38 @@ export async function runPilotValidationScenarios({ baseUrl, blockedExternalHost
       if (JSON.stringify(metadata) !== JSON.stringify({ fields: { name: [1,500,true], email: [-1,320,true], organization: [1,500,true], country: [1,500,true], role: [1,500,true], message: [1,3000,true] }, count: ["1","100000","1",true] })) {
         throw new Error("Pilot field limits or associated hints missing");
       }
-      await page.evaluate(() => {
-        window.__pilotRequests = 0;
-        window.fetch = async () => {
-          window.__pilotRequests++;
+      await page.evaluate((selector) => {
+        const form = document.querySelector(selector);
+        window.__pilotRequests = [];
+        window.fetch = async (url, options) => {
+          const target = new URL(url, location.href);
+          const path = target.pathname;
+          const method = options?.method || "GET";
+          // Capture only the expected synthetic pilot request. Never forward.
+          const record = { path, method, payload: null };
+          window.__pilotRequests.push(record);
+          try { record.payload = JSON.parse(options?.body || "null"); } catch { return new Response(null, { status: 400 }); }
+          if (target.origin !== location.origin || path !== new URL(form.dataset.endpoint, location.href).pathname || method !== "POST") {
+            return new Response(null, { status: 400 });
+          }
           return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json" } });
         };
-      });
+      }, selector);
+      // A focus change during keyboard automation can silently truncate input.
+      // Check the actual DOM value, not just the value sent to the keyboard.
+      async function expectValue(name, value) {
+        const actual = await page.$eval(selector, (form, name) => form.elements[name].value, name);
+        if (actual !== value) {
+          throw new Error("Input mismatch for " + name + " (expected length " + value.length + ", actual length " + actual.length + ")");
+        }
+      }
       const fields = { name: "Ada", email: "synthetic@example.invalid", organization: "   ", country: "Test", role: "Engineer", number_of_buildings: "100001", message: "Synthetic message" };
       for (const [name, value] of Object.entries(fields)) {
         const input = selector + ' [name="' + name + '"]';
         await page.waitForSelector(input, { visible: true });
+        stage = "initial-" + name;
         await page.type(input, value);
+        await expectValue(name, value);
       }
       await page.select(selector + ' [name="interest_type"]', "campuses");
       await page.select(selector + ' [name="building_type"]', "campus");
@@ -467,12 +494,24 @@ export async function runPilotValidationScenarios({ baseUrl, blockedExternalHost
       await page.keyboard.press("Space");
       const submit = selector + ' [type="submit"]';
       async function replace(name, value) {
+        stage = "edit-" + name;
         await page.focus(selector + ' [name="' + name + '"]');
         await page.keyboard.down("Control");
         try { await page.keyboard.press("A"); } finally { await page.keyboard.up("Control"); }
         await page.keyboard.type(value);
+        await expectValue(name, value);
       }
-      async function expectInvalid(name) {
+      async function expectInvalid(name, value) {
+        stage = "invalid-" + name + "-" + (name === "number_of_buildings" ? value : "whitespace");
+        await expectValue(name, value);
+        const precondition = await page.$eval(selector, (form, name) => ({
+          firstInvalid: [...form.elements].find(element => element.willValidate && !element.validity.valid)?.name,
+          valid: form.elements[name].validity.valid,
+          requests: window.__pilotRequests.length,
+        }), name);
+        if (precondition.valid || precondition.firstInvalid !== name || precondition.requests !== 0 || networkWrites.length) {
+          throw new Error("Invalid submission precondition: " + JSON.stringify(precondition));
+        }
         await page.focus(submit);
         await page.keyboard.press("Enter");
         await page.waitForFunction((s, n) => {
@@ -481,7 +520,7 @@ export async function runPilotValidationScenarios({ baseUrl, blockedExternalHost
           return document.activeElement === input && !input.validity.valid &&
             Boolean(input.validationMessage) && rect.top >= document.querySelector("header").getBoundingClientRect().bottom && rect.bottom <= innerHeight;
         }, { timeout: 5000 }, selector, name);
-        if (await page.evaluate(() => window.__pilotRequests) !== 0) throw new Error("Invalid pilot request sent");
+        if (networkWrites.length || await page.evaluate(() => window.__pilotRequests.length) !== 0) throw new Error("Invalid pilot request sent");
       }
       for (const [name, max] of [["name", 500], ["message", 3000]]) {
         const input = selector + ' [name="' + name + '"]';
@@ -495,25 +534,50 @@ export async function runPilotValidationScenarios({ baseUrl, blockedExternalHost
       }
       await replace("name", "Ada");
       await replace("message", "Synthetic message");
-      await expectInvalid("organization");
+      await expectInvalid("organization", "   ");
       await replace("organization", "Example");
-      await expectInvalid("number_of_buildings");
+      await expectInvalid("number_of_buildings", "100001");
       await replace("number_of_buildings", "0");
-      await expectInvalid("number_of_buildings");
+      await expectInvalid("number_of_buildings", "0");
       await replace("number_of_buildings", "1.5");
-      await expectInvalid("number_of_buildings");
+      await expectInvalid("number_of_buildings", "1.5");
       await replace("number_of_buildings", "100000");
       await replace("message", "   ");
-      await expectInvalid("message");
+      await expectInvalid("message", "   ");
       await replace("message", "Synthetic message");
+      stage = "corrected-submit";
+      const expected = { ...fields, organization: "Example", number_of_buildings: "100000", interest_type: "campuses", building_type: "campus" };
+      for (const [name, value] of Object.entries(expected)) await expectValue(name, value);
+      const ready = await page.$eval(selector, form =>
+        form.elements.consent.checked && [...form.elements].every(element => !element.willValidate || element.validity.valid) &&
+        window.__pilotRequests.length === 0);
+      if (!ready || networkWrites.length) throw new Error("Corrected pilot form not ready");
       await page.focus(submit);
       await page.keyboard.press("Enter");
       await page.waitForFunction(s => document.querySelector(s + " [data-form-status]").dataset.state === "success", { timeout: 5000 }, selector);
-      if (await page.evaluate(() => window.__pilotRequests) !== 1) throw new Error("Corrected pilot request not sent exactly once");
+      const requests = await page.evaluate(() => window.__pilotRequests);
+      if (networkWrites.length || requests.length !== 1 || requests[0].method !== "POST" ||
+          requests[0].path !== "/api/waitlist" || requests[0].payload?.consent !== true ||
+          requests[0].payload?.source !== "pilot-program" || requests[0].payload?.locale !== locale ||
+          Object.entries(expected).some(([name, value]) => requests[0].payload?.[name] !== (name === "number_of_buildings" ? Number(value) : value))) {
+        throw new Error("Corrected pilot request did not match expected synthetic payload exactly once");
+      }
       results.push({ key, locale, path: "/" + locale + "/pilot-program", status: 200, viewport: "320x700" });
     } catch (error) {
       await screenshotFailure(page, key).catch(() => {});
-      throw new Error(key + ": " + error.message);
+      const diagnostic = await page.$eval(selector, form => ({
+        active: document.activeElement?.name || document.activeElement?.tagName,
+        firstInvalid: [...form.elements].find(element => element.willValidate && !element.validity.valid)?.name,
+        requests: window.__pilotRequests?.length,
+        headerBottom: document.querySelector("header").getBoundingClientRect().bottom,
+        fields: ["organization", "number_of_buildings", "message"].map(name => {
+          const element = form.elements[name];
+          const rect = element.getBoundingClientRect();
+          return { name, length: element.value.length, trimmedLength: element.value.trim().length,
+            valid: element.validity.valid, top: Math.round(rect.top), bottom: Math.round(rect.bottom) };
+        }),
+      })).catch(() => null);
+      throw new Error(key + " [" + stage + "]: " + error.message + "; " + JSON.stringify({ diagnostic, networkWrites }));
     } finally {
       await page.close();
     }
