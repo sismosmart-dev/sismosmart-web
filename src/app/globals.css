@@ -197,8 +197,12 @@ html {
       display: none;
     }
 
-    [data-mobile-nav-trigger] {
-      display: inline-flex;
+    /* Override Tailwind's hidden default only when the enhanced control
+       is usable. The HTML hidden attribute protects the unstyled state. */
+    @layer base {
+      [data-mobile-nav-trigger][hidden] {
+        display: inline-flex !important;
+      }
     }
   }
 }

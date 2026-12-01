@@ -566,8 +566,34 @@ export async function runMobileMenuFallbackScenario({ baseUrl, blockedExternalHo
   const page = await preparePage(browser, blockedExternalHosts, { width: 320, height: 480, isMobile: true, hasTouch: true });
   try {
     await page.setJavaScriptEnabled(false);
-    const response = await page.goto(baseUrl + "/tr", { waitUntil: "domcontentloaded" });
+    // CSS is not guaranteed to arrive before DOMContentLoaded. Keep the
+    // native disclosure usable even when the stylesheet never arrives.
+    const session = await page.createCDPSession();
+    try {
+      await session.send("Network.enable");
+      await session.send("Network.setBlockedURLs", { urls: ["*.css"] });
+      await page.goto(baseUrl + "/tr", { waitUntil: "load" });
+      const initial = await page.evaluate(() => ({
+        noScript: matchMedia("(scripting: none)").matches,
+        headerPosition: getComputedStyle(document.querySelector("header")).position,
+        triggerHidden: getComputedStyle(document.querySelector("[data-mobile-nav-trigger]")).display === "none",
+      }));
+      if (!initial.noScript || initial.headerPosition !== "static" || !initial.triggerHidden) {
+        throw new Error("Unstyled no-script menu must expose only the native disclosure: " + JSON.stringify(initial));
+      }
+      await page.click("[data-mobile-nav-fallback] summary");
+      await page.waitForFunction(() => document.querySelector("[data-mobile-nav-fallback]")?.open);
+      await page.waitForSelector('[data-mobile-nav-fallback] nav a[href="/tr/product"]', { visible: true });
+    } finally {
+      await session.send("Network.setBlockedURLs", { urls: [] });
+      await session.detach();
+    }
+    await page.goto("about:blank");
+    const response = await page.goto(baseUrl + "/tr", { waitUntil: "load" });
     if (response?.status() !== 200) throw new Error("Fallback page unavailable");
+    if (await page.$eval("header", element => getComputedStyle(element).position) !== "sticky") {
+      throw new Error("Styled fallback stylesheet not applied");
+    }
     await page.waitForSelector("[data-mobile-nav-fallback] summary", { visible: true });
     if (await page.$eval("[data-mobile-nav-trigger]", element => getComputedStyle(element).display !== "none")) {
       throw new Error("Scripted menu trigger visible without JavaScript");
