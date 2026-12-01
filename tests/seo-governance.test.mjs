@@ -626,3 +626,25 @@ function readTextSync(relativePath) {
   const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   return readFileSync(path.join(rootDir, relativePath), "utf8");
 }
+
+test("how-it-works section headings preserve pilot uncertainty in all six locales", () => {
+  const source = readTextSync("src/components/localized-pages/how-it-works-page.tsx");
+  const expected = {
+    en: ["Planned setup and event recording", "Setup and event recording still need pilot validation.", "Local detection and post-event reporting", "Detection reliability and report completeness still need pilot validation.", "Multi-device correlation", "Cross-device confirmation is a design target; its effect on false alarms has not yet been demonstrated."],
+    tr: ["Planlanan kurulum ve olay kaydı", "Kurulum ve olay kaydı henüz pilotlarda doğrulanmalı.", "Cihaz üzerinde algılama ve olay sonrası rapor", "Algılama güvenilirliği ve rapor bütünlüğü henüz pilotlarda doğrulanmalı.", "Çoklu cihaz korelasyonu", "Cihazların birbirini doğrulaması bir tasarım hedefidir; yanlış alarmlara etkisi henüz gösterilmedi."],
+    es: ["Instalación y registro de eventos previstos", "La instalación y el registro de eventos aún requieren validación piloto.", "Detección local e informe posterior al evento", "La fiabilidad de la detección y la integridad del informe aún requieren validación piloto.", "Correlación entre dispositivos", "La confirmación entre dispositivos es un objetivo de diseño; su efecto en las falsas alarmas aún no se ha demostrado."],
+    id: ["Rencana pemasangan dan perekaman kejadian", "Pemasangan dan perekaman kejadian masih perlu divalidasi melalui pilot.", "Deteksi lokal dan laporan pascakejadian", "Keandalan deteksi dan kelengkapan laporan masih perlu divalidasi melalui pilot.", "Korelasi antarperangkat", "Konfirmasi antarperangkat adalah target desain; pengaruhnya terhadap alarm palsu belum dibuktikan."],
+    pt: ["Instalação e registro de eventos planejados", "A instalação e o registro de eventos ainda precisam de validação piloto.", "Detecção local e relatório pós-evento", "A confiabilidade da detecção e a integridade do relatório ainda precisam de validação piloto.", "Correlação entre dispositivos", "A confirmação entre dispositivos é uma meta de projeto; seu efeito sobre falsos alarmes ainda não foi demonstrado."],
+    it: ["Installazione e registrazione degli eventi previste", "L'installazione e la registrazione degli eventi richiedono ancora una validazione pilota.", "Rilevamento locale e report dopo l'evento", "L'affidabilità del rilevamento e la completezza del report richiedono ancora una validazione pilota.", "Correlazione tra dispositivi", "La conferma tra dispositivi è un obiettivo di progetto; il suo effetto sui falsi allarmi non è ancora dimostrato."],
+  };
+  const keys = ["flowTitle", "flowDescription", "signalsTitle", "signalsDescription", "networkTitle", "networkDescription"];
+  for (const [locale, values] of Object.entries(expected)) {
+    const block = source.split("  " + locale + ": {")[1]?.split("\n  },")[0];
+    assert.ok(block, locale);
+    keys.forEach((key, index) => {
+      const actual = block.match(new RegExp(key + ':\\s*"([^"]+)"'))?.[1];
+      assert.equal(actual, values[index], locale + " " + key + " must retain evidence qualification");
+    });
+  }
+  assert.deepEqual(Object.keys(expected).sort(), [...locales].sort());
+});

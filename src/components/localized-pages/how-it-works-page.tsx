@@ -31,89 +31,71 @@ const howItWorksLabels: Record<
 > = {
   tr: {
     flowEyebrow: "Kurulum",
-    flowTitle: "Duvardan rapora giden yol",
-    flowDescription:
-      "Sizin yapmanız gereken kısım birkaç dakika sürüyor, ağır işi bundan sonra cihaz üstleniyor.",
+    flowTitle: "Planlanan kurulum ve olay kaydı",
+    flowDescription: "Kurulum ve olay kaydı henüz pilotlarda doğrulanmalı.",
     signalsEyebrow: "Sarsıntı",
-    signalsTitle: "Cihaz önce kendi kararını verir, doğrulamayı sonra yapar",
-    signalsDescription:
-      "Sarsıntı anındaki hızlı tespit kadar, sarsıntı bittikten sonra elde kalan kayıt da değerli.",
+    signalsTitle: "Cihaz üzerinde algılama ve olay sonrası rapor",
+    signalsDescription: "Algılama güvenilirliği ve rapor bütünlüğü henüz pilotlarda doğrulanmalı.",
     networkEyebrow: "Birlikte kullanım",
-    networkTitle: "Cihaz sayısı arttıkça veri güvenilirleşiyor",
-    networkDescription:
-      "Yakındaki cihazlar aynı olayı görünce kayıt doğrulanmış sayılıyor ve yanlış alarm ihtimali düşüyor.",
+    networkTitle: "Çoklu cihaz korelasyonu",
+    networkDescription: "Cihazların birbirini doğrulaması bir tasarım hedefidir; yanlış alarmlara etkisi henüz gösterilmedi.",
     guideLinksHeading: "Sensör yerleşiminden deprem sonrası ölçüme",
   },
   en: {
     flowEyebrow: "Setup",
-    flowTitle: "From wall to report",
-    flowDescription:
-      "The setup is simple. The device does the heavy work after that.",
+    flowTitle: "Planned setup and event recording",
+    flowDescription: "Setup and event recording still need pilot validation.",
     signalsEyebrow: "Shaking",
-    signalsTitle: "The device acts first, then checks nearby signals",
-    signalsDescription:
-      "Fast local detection matters. So does the report after the shaking stops.",
+    signalsTitle: "Local detection and post-event reporting",
+    signalsDescription: "Detection reliability and report completeness still need pilot validation.",
     networkEyebrow: "Together",
-    networkTitle: "One device is useful. Several are better.",
-    networkDescription:
-      "Nearby devices help confirm the same event and reduce false alarms.",
+    networkTitle: "Multi-device correlation",
+    networkDescription: "Cross-device confirmation is a design target; its effect on false alarms has not yet been demonstrated.",
     guideLinksHeading: "From sensor placement to post-earthquake measurement",
   },
   es: {
     flowEyebrow: "Instalación",
-    flowTitle: "De la pared al informe",
-    flowDescription:
-      "La instalación es simple. Después, el dispositivo hace el trabajo pesado.",
+    flowTitle: "Instalación y registro de eventos previstos",
+    flowDescription: "La instalación y el registro de eventos aún requieren validación piloto.",
     signalsEyebrow: "Temblor",
-    signalsTitle: "El dispositivo actúa primero y luego revisa señales cercanas",
-    signalsDescription:
-      "La detección local rápida importa. También el informe después del temblor.",
+    signalsTitle: "Detección local e informe posterior al evento",
+    signalsDescription: "La fiabilidad de la detección y la integridad del informe aún requieren validación piloto.",
     networkEyebrow: "Juntos",
-    networkTitle: "Un dispositivo ayuda. Varios ayudan más.",
-    networkDescription:
-      "Los dispositivos cercanos confirman el mismo evento y reducen falsas alarmas.",
+    networkTitle: "Correlación entre dispositivos",
+    networkDescription: "La confirmación entre dispositivos es un objetivo de diseño; su efecto en las falsas alarmas aún no se ha demostrado.",
   },
   it: {
     flowEyebrow: "Installazione",
-    flowTitle: "Dalla parete al report",
-    flowDescription:
-      "L'installazione è semplice. Dopo, il dispositivo fa il lavoro pesante.",
+    flowTitle: "Installazione e registrazione degli eventi previste",
+    flowDescription: "L'installazione e la registrazione degli eventi richiedono ancora una validazione pilota.",
     signalsEyebrow: "Scossa",
-    signalsTitle: "Il dispositivo agisce prima, poi controlla i segnali vicini",
-    signalsDescription:
-      "Il rilevamento locale rapido conta. Conta anche il report dopo la scossa.",
+    signalsTitle: "Rilevamento locale e report dopo l'evento",
+    signalsDescription: "L'affidabilità del rilevamento e la completezza del report richiedono ancora una validazione pilota.",
     networkEyebrow: "Insieme",
-    networkTitle: "Un dispositivo è utile. Più dispositivi sono meglio.",
-    networkDescription:
-      "I dispositivi vicini confermano lo stesso evento e riducono i falsi allarmi.",
+    networkTitle: "Correlazione tra dispositivi",
+    networkDescription: "La conferma tra dispositivi è un obiettivo di progetto; il suo effetto sui falsi allarmi non è ancora dimostrato.",
   },
   id: {
     flowEyebrow: "Pemasangan",
-    flowTitle: "Dari dinding ke laporan",
-    flowDescription:
-      "Pemasangannya sederhana. Setelah itu perangkat yang bekerja keras.",
+    flowTitle: "Rencana pemasangan dan perekaman kejadian",
+    flowDescription: "Pemasangan dan perekaman kejadian masih perlu divalidasi melalui pilot.",
     signalsEyebrow: "Guncangan",
-    signalsTitle: "Perangkat bertindak dulu, lalu memeriksa sinyal sekitar",
-    signalsDescription:
-      "Deteksi lokal yang cepat penting. Laporan setelah guncangan berhenti juga penting.",
+    signalsTitle: "Deteksi lokal dan laporan pascakejadian",
+    signalsDescription: "Keandalan deteksi dan kelengkapan laporan masih perlu divalidasi melalui pilot.",
     networkEyebrow: "Bersama",
-    networkTitle: "Satu perangkat berguna. Beberapa lebih baik.",
-    networkDescription:
-      "Perangkat sekitar membantu mengonfirmasi kejadian yang sama dan mengurangi alarm salah.",
+    networkTitle: "Korelasi antarperangkat",
+    networkDescription: "Konfirmasi antarperangkat adalah target desain; pengaruhnya terhadap alarm palsu belum dibuktikan.",
   },
   pt: {
     flowEyebrow: "Instalação",
-    flowTitle: "Da parede ao relatório",
-    flowDescription:
-      "A instalação é simples. Depois disso, o dispositivo faz o trabalho pesado.",
+    flowTitle: "Instalação e registro de eventos planejados",
+    flowDescription: "A instalação e o registro de eventos ainda precisam de validação piloto.",
     signalsEyebrow: "Tremor",
-    signalsTitle: "O dispositivo age primeiro e depois confere sinais próximos",
-    signalsDescription:
-      "Detecção local rápida importa. O relatório depois do tremor também.",
+    signalsTitle: "Detecção local e relatório pós-evento",
+    signalsDescription: "A confiabilidade da detecção e a integridade do relatório ainda precisam de validação piloto.",
     networkEyebrow: "Juntos",
-    networkTitle: "Um dispositivo é útil. Vários são melhores.",
-    networkDescription:
-      "Dispositivos próximos confirmam o mesmo evento e reduzem falsos alarmes.",
+    networkTitle: "Correlação entre dispositivos",
+    networkDescription: "A confirmação entre dispositivos é uma meta de projeto; seu efeito sobre falsos alarmes ainda não foi demonstrado.",
   },
 };
 
