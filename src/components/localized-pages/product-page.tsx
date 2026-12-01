@@ -357,23 +357,24 @@ export function ProductPage({ locale, pages }: { locale: Locale; pages?: RoutePa
         <div
           aria-label={page.comparisonTitle}
           className="mt-8 overflow-x-auto"
+          role="region"
           tabIndex={0}
         >
-          <table className="min-w-full border-separate border-spacing-y-3 text-left">
+          <table aria-label={page.comparisonTitle} className="min-w-full border-separate border-spacing-y-3 text-left">
             <thead>
               <tr className="text-sm uppercase tracking-normal text-fg-subtle">
-                <th className="px-4 py-2">{labels.category}</th>
-                <th className="px-4 py-2 text-primary-600">SismoSmart</th>
-                <th className="px-4 py-2">{labels.traditional}</th>
-                <th className="px-4 py-2">{labels.mobile}</th>
+                <th scope="col" className="px-4 py-2">{labels.category}</th>
+                <th scope="col" className="px-4 py-2 text-primary-600">SismoSmart</th>
+                <th scope="col" className="px-4 py-2">{labels.traditional}</th>
+                <th scope="col" className="px-4 py-2">{labels.mobile}</th>
               </tr>
             </thead>
             <tbody>
               {page.comparisonRows.map((row) => (
                 <tr key={row.label}>
-                  <td className="rounded-l-2xl border border-r-0 border-border bg-[var(--surface-2)] px-4 py-4 font-semibold text-fg">
+                  <th scope="row" className="rounded-l-2xl border border-r-0 border-border bg-[var(--surface-2)] px-4 py-4 text-left font-semibold text-fg">
                     {row.label}
-                  </td>
+                  </th>
                   <td className="border-y border-primary-300/60 bg-[color-mix(in_srgb,var(--primary-500)_12%,var(--surface))] px-4 py-4 font-medium text-fg">
                     {row.sismosmart}
                   </td>

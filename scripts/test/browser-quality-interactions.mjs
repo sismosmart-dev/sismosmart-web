@@ -638,6 +638,20 @@ export async function runPilotApplicationJourney({ baseUrl, blockedExternalHosts
       }, productDesignWording[locale]);
       if (!wording) throw new Error("Product design overview is missing the localized pilot evidence qualification");
 
+      const comparison = await page.evaluate(() => {
+        const table = document.querySelector("main table");
+        const region = table?.parentElement;
+        const rows = [...(table?.tBodies[0]?.rows || [])];
+        const columns = [...(table?.tHead?.rows[0]?.cells || [])];
+        return Boolean(region?.getAttribute("role") === "region" &&
+          region.tabIndex === 0 && region.getAttribute("aria-label") &&
+          table.getAttribute("aria-label") === region.getAttribute("aria-label") &&
+          columns.length === 4 && columns.every(cell => cell.matches('th[scope="col"]')) &&
+          rows.length > 0 && rows.every(row => row.cells[0]?.matches('th[scope="row"]') &&
+            [...row.cells].slice(1).every(cell => cell.matches("td"))));
+      });
+      if (!comparison) throw new Error("Product comparison lost accessible table headers or scroll-region semantics");
+
       const necessary = await page.$('[data-cookie-choice="necessary"]');
       if (necessary && await necessary.isVisible()) await necessary.click();
       const productLink = 'main a[href="' + route + '"]';
