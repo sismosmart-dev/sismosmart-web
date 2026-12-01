@@ -15,14 +15,13 @@ function languageAlternates(path: string) {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
   const entries: MetadataRoute.Sitemap = [];
 
+  // Catalog pages can be CMS-overridden; a build timestamp is not a
+  // trustworthy significant content modification date. Omit it.
   for (const locale of locales) {
     entries.push({
       url: `${siteConfig.url}/${locale}`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 1,
       alternates: {
@@ -38,7 +37,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
       entries.push({
         url: `${siteConfig.url}/${locale}${path}`,
-        lastModified: now,
         changeFrequency: "monthly",
         priority: 0.8,
         alternates: {
