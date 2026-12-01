@@ -26,7 +26,7 @@ import {
 } from "./browser-quality-server.mjs";
 export { isAddressInUseFailure } from "./browser-quality-server.mjs";
 import { runDocumentLanguageScenarios, runPageScenario } from "./browser-quality-page.mjs";
-import { runPilotValidationScenarios, runContactValidationScenarios, runFormReliabilityScenarios, runFormScenarios } from "./browser-quality-forms.mjs";
+import { runPilotValidationScenarios, runContactValidationScenarios, runFormReliabilityScenarios, runFormPrivacyScenarios, runFormScenarios } from "./browser-quality-forms.mjs";
 import {
   runConsentScenario,
   runContentNegotiationScenario,
@@ -123,6 +123,7 @@ export async function runBrowserQuality() {
           }),
       ],
       ["journey-analytics", () => runJourneyAnalyticsScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
+      ["form-privacy", () => runFormPrivacyScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["pilot-validation", () => runPilotValidationScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       ["contact-validation", () => runContactValidationScenarios({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       [

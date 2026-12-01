@@ -88,7 +88,7 @@ export function ContactForm({ copy, locale }: ContactFormProps) {
           <p className="mt-1 text-xs text-fg-muted" id="contact-message-length">{lengthHint(locale, contactFormLimits.message)}</p>
         </div>
 
-        <ConsentCheckbox label={copy.consentLabel} />
+        <ConsentCheckbox label={copy.consentLabel} locale={locale} />
 
         <FormStatus />
 

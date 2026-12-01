@@ -78,7 +78,7 @@ export function LaunchInterestForm({
           </Button>
         </div>
 
-        <ConsentCheckbox label={consentLabel} />
+        <ConsentCheckbox label={consentLabel} locale={locale} />
 
         <FormStatus />
       </form>

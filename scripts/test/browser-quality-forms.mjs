@@ -584,3 +584,74 @@ export async function runPilotValidationScenarios({ baseUrl, blockedExternalHost
   }
   return results;
 }
+
+// Privacy review must not discard a draft or toggle the consent checkbox.
+export async function runFormPrivacyScenarios({ baseUrl, blockedExternalHosts, browser }) {
+  const results = [];
+  const notices = {
+    en: "opens in a new tab",
+    tr: "yeni sekmede açılır",
+    es: "se abre en una pestaña nueva",
+    id: "dibuka di tab baru",
+    pt: "abre num novo separador",
+    it: "si apre in una nuova scheda",
+  };
+  for (const locale of Object.keys(notices)) {
+    const privacyUrl = baseUrl + "/" + locale + "/privacy";
+    const policy = await fetch(privacyUrl);
+    if (policy.status !== 200) throw new Error("Privacy policy unavailable: " + locale);
+    for (const [suffix, kind] of [["", "waitlist"], ["/contact", "contact"], ["/pilot-program", "pilot_program"]]) {
+      const path = "/" + locale + suffix;
+      const key = "form-privacy-" + locale + "-" + kind;
+      const selector = 'form[data-analytics-form="' + kind + '"]';
+      const page = await preparePage(browser, blockedExternalHosts, { width: 390, height: 844 });
+      let popup;
+      try {
+        const response = await page.goto(baseUrl + path, { waitUntil: "domcontentloaded" });
+        if (response?.status() !== 200) throw new Error("Form page unavailable");
+        await chooseNecessaryConsentIfVisible(page);
+        const evidence = await page.$eval(selector, (form, expectedUrl, notice) => {
+          const links = form.querySelectorAll("[data-form-privacy]");
+          const link = links[0];
+          const consent = form.elements.consent;
+          return links.length === 1 && link instanceof HTMLAnchorElement &&
+            link.href === expectedUrl && link.target === "_blank" &&
+            link.relList.contains("noopener") && link.textContent.includes(notice) &&
+            !link.closest("label") && link.getBoundingClientRect().height > 0 &&
+            consent.required && !consent.checked;
+        }, privacyUrl, notices[locale]);
+        if (!evidence) throw new Error("Missing independent localized privacy link or consent changed");
+        await page.type(selector + ' [name="email"]', "draft@example.invalid");
+        await page.focus(selector + ' [name="consent"]');
+        await page.keyboard.press("Tab");
+        if (!await page.evaluate(s => document.activeElement?.matches(s + " [data-form-privacy]"), selector)) {
+          throw new Error("Privacy link not reachable after consent by keyboard");
+        }
+        // Exercise real keyboard activation once for each form type. All
+        // locales above still have their exact destination, label and focus checked.
+        if (locale === "tr") {
+          const [target] = await Promise.all([
+            browser.waitForTarget(t => t.type() === "page" && t.url() === privacyUrl, { timeout: 10_000 }),
+            page.keyboard.press("Enter"),
+          ]);
+          popup = await target.page();
+          if (!popup) throw new Error("Privacy tab did not open");
+          await popup.waitForFunction(l => document.documentElement.lang === l && Boolean(document.querySelector("main h1")), { timeout: 10_000 }, locale);
+          if (!await popup.evaluate(() => window.opener === null)) throw new Error("Privacy tab retained opener");
+        }
+        const preserved = await page.$eval(selector, (form, expectedPath) =>
+          location.pathname === expectedPath && form.elements.email.value === "draft@example.invalid" &&
+          form.elements.consent.required && !form.elements.consent.checked, path);
+        if (!preserved) throw new Error("Draft or consent changed during privacy review");
+        results.push({ key, locale, path, status: 200, viewport: "390x844" });
+      } catch (error) {
+        await screenshotFailure(page, key).catch(() => {});
+        throw new Error(key + ": " + error.message);
+      } finally {
+        if (popup) await popup.close();
+        await page.close();
+      }
+    }
+  }
+  return results;
+}

@@ -4,6 +4,8 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
+import { getPages, routeSegments } from "@/lib/pages";
+import { getLocalizedHref, type Locale } from "@/lib/site";
 
 /**
  * Shared form primitives. The three forms (contact, pilot, newsletter) used to
@@ -61,24 +63,46 @@ export function Select({
   );
 }
 
+const privacyNewTabNotice: Record<Locale, string> = {
+  en: "opens in a new tab",
+  tr: "yeni sekmede açılır",
+  es: "se abre en una pestaña nueva",
+  id: "dibuka di tab baru",
+  pt: "abre num novo separador",
+  it: "si apre in una nuova scheda",
+};
+
 export function ConsentCheckbox({
   label,
+  locale,
   name = "consent",
 }: {
   label: string;
+  locale: Locale;
   name?: string;
 }) {
   return (
-    <label className="flex cursor-pointer select-none items-start gap-3 py-1.5 text-sm leading-6 text-fg-muted">
-      <input
-        required
-        className="mt-0.5 h-5 w-5 shrink-0 rounded border-border-strong text-primary-600 accent-[var(--primary-600)]"
-        name={name}
-        type="checkbox"
-        value="true"
-      />
-      <span>{label}</span>
-    </label>
+    <div className="space-y-1">
+      <label className="flex cursor-pointer select-none items-start gap-3 py-1.5 text-sm leading-6 text-fg-muted">
+        <input
+          required
+          className="mt-0.5 h-5 w-5 shrink-0 rounded border-border-strong text-primary-600 accent-[var(--primary-600)]"
+          name={name}
+          type="checkbox"
+          value="true"
+        />
+        <span>{label}</span>
+      </label>
+      <a
+        className="ml-8 inline-flex min-h-11 items-center text-sm leading-6 text-fg-muted underline underline-offset-2 hover:text-fg"
+        data-form-privacy=""
+        href={getLocalizedHref(locale, routeSegments.privacy)}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        {getPages(locale).privacy.title} ({privacyNewTabNotice[locale]})
+      </a>
+    </div>
   );
 }
 
