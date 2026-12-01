@@ -35,9 +35,8 @@ export const ptCopy: SiteCopy = {
       { label: "Meta de energia", value: "30-60 s supercap" },
     ],
     deviceEyebrow: "O dispositivo SismoSmart",
-    deviceTitle: "Um dispositivo de 100 × 100 mm que se fixa na parede e funciona na tomada",
-    deviceDescription:
-      "Você cola na parede, liga na tomada, pareia pelo app e passa o Wi-Fi. Depois ele trabalha sozinho: mede a vibração do prédio sem atrapalhar o dia a dia. Os recursos abaixo ainda estão em fase de projeto.",
+    deviceTitle: "Dispositivo previsto de 100 × 100 mm, montado na parede e alimentado pela tomada",
+    deviceDescription: "O projeto prevê montagem na parede, alimentação pela tomada, pareamento pelo app e configuração do Wi-Fi. O registro autônomo de vibrações e os recursos abaixo ainda precisam de validação piloto.",
     deviceSpecs: ["Medição em três eixos", "Registro local de eventos no dispositivo", "Criptografia dos dados do dispositivo"],
     meterTopLabel: "Detecção",
     meterTopValue: "Validação pendente",
@@ -86,9 +85,8 @@ export const ptCopy: SiteCopy = {
   },
   demo: {
     eyebrow: "Fluxo de dados",
-    title: "A medição começa no dispositivo e termina no seu celular.",
-    description:
-      "O projeto atual mede localmente e pretende transferir dados do dispositivo com segurança quando houver conectividade. Segurança do dispositivo, relatórios e tendências ainda aguardam validação piloto.",
+    title: "Fluxo de dados previsto do dispositivo ao celular",
+    description: "A medição local e a transferência segura quando houver conexão são metas de projeto. A segurança do dispositivo, os relatórios e as tendências de longo prazo ainda precisam de validação piloto.",
     previewLabel: "Registro do prédio",
     networkLabel: "Rede do bairro",
     sensorLabel: "Dispositivo",
@@ -97,8 +95,8 @@ export const ptCopy: SiteCopy = {
     eventValue: "Registro de exemplo",
     bullets: [
       "O projeto atual mira um sensor classe ADXL355, amostragem de três eixos a 250 Hz e uma meta de ruído documentada; o desempenho final exige BOM congelada e testes de bancada.",
-      "Você consegue ver os dados de vibração do seu prédio sem entregar informação pessoal.",
-      "O dispositivo não decide no lugar do engenheiro. Ele dá ao engenheiro dados melhores.",
+      "Os requisitos de acesso e tratamento dos dados do dispositivo, incluindo eventuais informações pessoais necessárias, ainda não estão definidos e devem ser estabelecidos antes da coleta de dados piloto.",
+      "O projeto busca fornecer registros de movimento para análise por engenheiros qualificados, não para decisões de segurança.",
     ],
     cta: "Ver a tecnologia",
     ctaHref: "/technology",

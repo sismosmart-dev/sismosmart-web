@@ -35,9 +35,8 @@ export const itCopy: SiteCopy = {
       { label: "Target energia", value: "30-60 s supercap" },
     ],
     deviceEyebrow: "Il dispositivo SismoSmart",
-    deviceTitle: "Un dispositivo da 100 × 100 mm che si fissa alla parete e funziona dalla presa",
-    deviceDescription:
-      "Lo attacchi al muro, lo colleghi alla presa, lo abbini dall'app e gli dai il Wi-Fi. Poi lavora da solo: misura la vibrazione dell'edificio senza intralciare la giornata. Le funzioni qui sotto sono ancora in fase di progetto.",
+    deviceTitle: "Dispositivo previsto da 100 × 100 mm, montato a parete e alimentato dalla presa",
+    deviceDescription: "Il progetto prevede il montaggio a parete, l'alimentazione dalla presa, l'associazione tramite app e la configurazione Wi-Fi. La registrazione autonoma delle vibrazioni e le funzioni seguenti richiedono ancora una validazione pilota.",
     deviceSpecs: ["Misura del movimento su tre assi", "Registrazione locale degli eventi sul dispositivo", "Cifratura dei dati del dispositivo"],
     meterTopLabel: "Rilevamento",
     meterTopValue: "Validazione in corso",
@@ -86,9 +85,8 @@ export const itCopy: SiteCopy = {
   },
   demo: {
     eyebrow: "Flusso dati",
-    title: "La misura parte dal dispositivo e finisce sul tuo telefono.",
-    description:
-      "Il progetto attuale misura localmente e mira a trasferire i dati del dispositivo in modo sicuro quando c'è connettività. Sicurezza del dispositivo, report e trend restano da validare in pilota.",
+    title: "Flusso di dati previsto dal dispositivo al telefono",
+    description: "La misura locale e il trasferimento sicuro quando è disponibile una connessione sono obiettivi di progetto. Sicurezza del dispositivo, report e trend a lungo termine richiedono ancora una validazione pilota.",
     previewLabel: "Registro edificio",
     networkLabel: "Rete di quartiere",
     sensorLabel: "Dispositivo",
@@ -97,8 +95,8 @@ export const itCopy: SiteCopy = {
     eventValue: "Registrazione di esempio",
     bullets: [
       "Il progetto attuale mira a un sensore classe ADXL355, campionamento triassiale a 250 Hz e un obiettivo di rumore documentato; le prestazioni finali richiedono BOM congelata e prove di banco.",
-      "Puoi vedere i dati di vibrazione del tuo edificio senza consegnare informazioni personali.",
-      "Il dispositivo non decide al posto dell'ingegnere. Gli dà dati migliori.",
+      "I requisiti di accesso e trattamento dei dati del dispositivo, incluse eventuali informazioni personali necessarie, non sono ancora definitivi e devono essere definiti prima della raccolta dei dati pilota.",
+      "Il progetto mira a fornire registrazioni del movimento per la valutazione di ingegneri qualificati, non per decisioni sulla sicurezza.",
     ],
     cta: "Vedi la tecnologia",
     ctaHref: "/technology",
