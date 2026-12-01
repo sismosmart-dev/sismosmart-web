@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { locales } from "@/lib/site";
+import { contactFormLimits } from "@/lib/contact-form-limits";
 
 export const rateLimitWindowMs = 10 * 60 * 1000;
 export const maxRequestsPerWindow = 8;
@@ -149,10 +150,10 @@ export const waitlistSchema = z.object({
 
 export const contactSchema = z.object({
   ...baseFields,
-  email: z.string().trim().email().max(320),
-  message: z.string().trim().min(10).max(3000),
-  name: z.string().trim().min(2).max(160),
-  subject: z.string().trim().min(2).max(180),
+  email: z.string().trim().email().max(contactFormLimits.email.max),
+  message: z.string().trim().min(contactFormLimits.message.min).max(contactFormLimits.message.max),
+  name: z.string().trim().min(contactFormLimits.name.min).max(contactFormLimits.name.max),
+  subject: z.string().trim().min(contactFormLimits.subject.min).max(contactFormLimits.subject.max),
 });
 
 export type FormTarget = "contact" | "waitlist";

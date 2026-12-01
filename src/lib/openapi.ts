@@ -1,3 +1,4 @@
+import { contactFormLimits } from "@/lib/contact-form-limits";
 import {
   maxFormBodyBytes,
   maxRequestsPerWindow,
@@ -124,10 +125,10 @@ export const openApiDocument = {
       ContactRequest: {
         properties: {
           ...commonFormProperties,
-          email: { format: "email", maxLength: 320, type: "string" },
-          message: { maxLength: 3000, minLength: 10, type: "string" },
-          name: { maxLength: 160, minLength: 2, type: "string" },
-          subject: { maxLength: 180, minLength: 2, type: "string" },
+          email: { format: "email", maxLength: contactFormLimits.email.max, type: "string" },
+          message: { maxLength: contactFormLimits.message.max, minLength: contactFormLimits.message.min, type: "string" },
+          name: { maxLength: contactFormLimits.name.max, minLength: contactFormLimits.name.min, type: "string" },
+          subject: { maxLength: contactFormLimits.subject.max, minLength: contactFormLimits.subject.min, type: "string" },
         },
         required: ["consent", "email", "message", "name", "subject"],
         type: "object",

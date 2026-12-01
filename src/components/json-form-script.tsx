@@ -31,6 +31,48 @@ const script = `
     }
   }
 
+  // Native minlength counts whitespace; the API validates trimmed text.
+  // Scope the extra check to explicitly annotated contact fields.
+  function checkContactLength(field) {
+    const message = field.dataset.contactLengthMessage;
+    if (!message) return;
+    const length = field.value.trim().length;
+    const tooShort = field.value !== "" && field.minLength >= 0 && length < field.minLength;
+    const tooLong = field.maxLength >= 0 && length > field.maxLength;
+    field.setCustomValidity(tooShort || tooLong ? message : "");
+  }
+
+  for (const type of ["input", "change"]) {
+    document.addEventListener(type, (event) => {
+      const field = event.target;
+      if (field instanceof HTMLElement && field.matches("[data-contact-length-message]")) {
+        checkContactLength(field);
+      }
+    });
+  }
+  // Native validation may focus an input beneath the sticky site header.
+  // After the browser chooses the first invalid field, expose that field.
+  document.addEventListener("invalid", (event) => {
+    const field = event.target;
+    if (!(field instanceof HTMLElement) || !field.matches("[data-contact-length-message]")) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== field || field.validity.valid) return;
+      const rect = field.getBoundingClientRect();
+      const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom || 0;
+      if (rect.top < headerBottom || rect.bottom > window.innerHeight) {
+        field.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    });
+  }, true);
+  document.addEventListener("reset", (event) => {
+    const form = event.target;
+    if (form instanceof HTMLFormElement) {
+      for (const field of form.querySelectorAll("[data-contact-length-message]")) {
+        field.setCustomValidity("");
+      }
+    }
+  });
+
   document.addEventListener("submit", async (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.matches("[data-json-form]")) {
@@ -46,6 +88,9 @@ const script = `
       return;
     }
 
+    for (const field of form.querySelectorAll("[data-contact-length-message]")) {
+      checkContactLength(field);
+    }
     if (!form.reportValidity()) return;
 
     inFlight.add(form);
