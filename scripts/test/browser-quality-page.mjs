@@ -184,29 +184,67 @@ export async function runDocumentLanguageScenarios({ baseUrl, blockedExternalHos
       await page.close();
     }
   }
-  const fallbackPage = await preparePage(browser, blockedExternalHosts, { width: 320, height: 700, isMobile: true });
-  const fallbackKey = "document-language-global-not-found";
-  try {
-    await fallbackPage.setJavaScriptEnabled(false);
-    const response = await fallbackPage.goto(baseUrl + "/missing/nonexistent/path", { waitUntil: "load" });
-    const state = await fallbackPage.evaluate(() => ({
-      lang: document.documentElement.lang,
-      heading: document.querySelector("main h1")?.textContent,
-      links: [...document.querySelectorAll("main a[hreflang]")].map(link => link.getAttribute("hreflang")),
-      noindex: document.querySelector('meta[name="robots"]')?.content.includes("noindex"),
-      scriptingDisabled: matchMedia("(scripting: none)").matches,
-    }));
-    if (response.status() !== 404 || state.lang !== "en" || !state.heading ||
-        !state.noindex || !state.scriptingDisabled ||
-        state.links.sort().join(",") !== "en,es,id,it,pt,tr") {
-      throw new Error("Global 404 recovery failed: " + JSON.stringify(state));
+  for (const [routePath, locale] of [
+    ["/missing/nonexistent/path", "en"],
+    ["/zz", "en"],
+    ["/tr/nonexistent", "tr"],
+    ["/en/guides/nonexistent", "en"],
+    ["/es/guides", "es"],
+  ]) {
+    for (const scripting of [false, true]) {
+      const key = "recovery-" + routePath.slice(1).replaceAll("/", "-") + (scripting ? "-scripted" : "-nojs");
+      const page = await preparePage(browser, blockedExternalHosts, { width: 320, height: 700, isMobile: true });
+      try {
+        await page.setJavaScriptEnabled(scripting);
+        const response = await page.goto(baseUrl + routePath, { waitUntil: "load", timeout: 15_000 });
+        const state = await page.evaluate(() => ({
+          lang: document.documentElement.lang,
+          heading: document.querySelector("main h1")?.textContent,
+          links: [...document.querySelectorAll("main a[hreflang]")].map(link => ({
+            locale: link.getAttribute("hreflang"),
+            lang: link.getAttribute("lang"),
+            path: new URL(link.href).pathname,
+          })),
+          noindex: document.querySelector('meta[name="robots"]')?.content.includes("noindex"),
+          scriptingDisabled: matchMedia("(scripting: none)").matches,
+          path: location.pathname,
+          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        }));
+        if (response.status() !== 404 || state.lang !== locale || !state.heading ||
+            !state.noindex || state.scriptingDisabled === scripting || state.path !== routePath ||
+            state.overflow || state.links.map(link => link.locale).sort().join(",") !== "en,es,id,it,pt,tr" ||
+            state.links.some(link => link.lang !== link.locale || link.path !== "/" + link.locale)) {
+          throw new Error("404 recovery failed: " + JSON.stringify(state));
+        }
+        if (routePath === "/tr/nonexistent" && !scripting) {
+          const headers = response.headers();
+          if (!headers["content-security-policy"] || headers["x-frame-options"] !== "DENY" ||
+              headers["x-content-type-options"] !== "nosniff" || !headers["strict-transport-security"] ||
+              !headers["permissions-policy"] || headers["referrer-policy"] !== "strict-origin-when-cross-origin") {
+            throw new Error("Recovery response lost the public security headers");
+          }
+          await page.keyboard.press("Tab");
+          if (!await page.evaluate(() => document.activeElement?.matches('main a[hreflang="tr"]'))) {
+            throw new Error("Recovery link was not reachable first by keyboard");
+          }
+          const [recovered] = await Promise.all([
+            page.waitForNavigation({ waitUntil: "load", timeout: 15_000 }),
+            page.keyboard.press("Enter"),
+          ]);
+          if (recovered?.status() !== 200 || !await page.evaluate(() =>
+            location.pathname === "/tr" && document.documentElement.lang === "tr" &&
+            Boolean(document.querySelector("main#content")))) {
+            throw new Error("Recovery link failed to return to the localized home");
+          }
+        }
+        results.push({ key, locale, path: routePath, status: 404, viewport: "320x700" });
+      } catch (error) {
+        failures.push(key + ": " + error.message);
+        await screenshotFailure(page, key).catch(() => {});
+      } finally {
+        await page.close();
+      }
     }
-    results.push({ key: fallbackKey, locale: "en", path: "/missing/nonexistent/path", status: 404, viewport: "320x700" });
-  } catch (error) {
-    failures.push(fallbackKey + ": " + error.message);
-    await screenshotFailure(fallbackPage, fallbackKey).catch(() => {});
-  } finally {
-    await fallbackPage.close();
   }
   const redirect = await fetch(baseUrl + "/", { redirect: "manual" });
   if (redirect.status !== 308 || redirect.headers.get("location") !== "/en") failures.push("Default locale redirect changed");

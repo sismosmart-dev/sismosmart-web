@@ -153,6 +153,9 @@ export async function runContentNegotiationScenario({ baseUrl }) {
     ["/tr/guides", "text/markdown", "text/markdown"],
     ["/en/product.md", "text/html", "text/markdown"],
     ["/en/nonexistent-cache-contract-page", "text/html", "text/html", "GET", 404],
+    ["/en/nonexistent-cache-contract-page", "text/html", "text/html", "HEAD", 404],
+    ["/en/nonexistent-cache-contract-page", "text/markdown", "text/html", "GET", 404],
+    ["/en/nonexistent-cache-contract-page", "*/*", "text/x-component"],
     ["/images/device/sismosmart-device-front-320.webp", "image/webp", "image/webp"],
     ["/en/product", "*/*", "text/x-component"],
   ];

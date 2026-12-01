@@ -4,12 +4,11 @@ import { resolveAgentPage } from "@/lib/agent-discovery";
 import { routeSegments } from "@/lib/pages";
 import { isGuideLocale } from "@/lib/guides/types";
 import { getGuideBySlug } from "@/lib/guides/catalog";
+import { createNotFoundResponse, resolveInvalidPageLocale } from "@/lib/not-found-response";
 
-function acceptsMarkdown(acceptHeader: string | null) {
-  if (!acceptHeader) return false;
-
+function getRepresentationQualities(acceptHeader: string | null) {
   const qualities = new Map<string, number>();
-  for (const entry of acceptHeader.split(",")) {
+  for (const entry of (acceptHeader ?? "").split(",")) {
     const [mediaType, ...parameters] = entry
       .trim()
       .split(";")
@@ -23,6 +22,10 @@ function acceptsMarkdown(acceptHeader: string | null) {
     qualities.set(mediaType, Math.max(qualities.get(mediaType) ?? 0, q));
   }
 
+  return qualities;
+}
+
+function acceptsMarkdown(qualities: ReadonlyMap<string, number>) {
   // A wildcard never opts a visitor into Markdown; HTML wins equal weights.
   // An exact HTML media range takes precedence over less specific wildcards.
   const markdown = qualities.get("text/markdown") ?? 0;
@@ -80,8 +83,16 @@ export function proxy(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const isDirectMarkdown = pathname.endsWith(".md");
-  const shouldNegotiate = acceptsMarkdown(request.headers.get("accept"));
+  const qualities = getRepresentationQualities(request.headers.get("accept"));
+  const shouldNegotiate = acceptsMarkdown(qualities);
   if (!isDirectMarkdown && !shouldNegotiate) {
+    // Next.js normalizes internal Flight headers before Proxy. Require an
+    // explicit HTML preference rather than treating a wildcard (used by
+    // the App Router RSC client) as a document request.
+    if ((qualities.get("text/html") ?? 0) > 0 && request.headers.get("rsc") !== "1") {
+      const invalidLocale = resolveInvalidPageLocale(pathname);
+      if (invalidLocale) return createNotFoundResponse(invalidLocale, request.method === "HEAD");
+    }
     return NextResponse.next();
   }
 
