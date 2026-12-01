@@ -583,7 +583,7 @@ test("commercial pages use exact contextual guide translation-key sets", () => {
 
 test("product, technology, and how-it-works use six distinct EN/TR guide headings", () => {
   const sources = [
-    readTextSync("src/components/localized-pages/product-page.tsx"),
+    readTextSync("src/lib/page-content/product-labels.ts"),
     readTextSync("src/components/localized-pages/info-page.tsx"),
     readTextSync("src/components/localized-pages/how-it-works-page.tsx"),
   ].join("\n");
