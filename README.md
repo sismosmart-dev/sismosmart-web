@@ -15,6 +15,7 @@ The site supports six locales: **English (`en`), Turkish (`tr`), Spanish (`es`),
 - `src/lib/content` and `src/lib/page-content` hold localized public copy.
 - `src/lib/guides` contains English and Turkish guides.
 - Canonical URLs, `hreflang`, sitemaps, structured data, and Markdown alternatives must remain consistent with the published website.
+- Sitemap modification dates reflect verified significant content updates: guide dates come from the guide catalog; catalog pages omit `lastmod` until a reliable per-page date is available. Build/deployment time is not a content freshness signal.
 - Turkish is the editorial source language for some content; that does not affect the language of this repository's README.
 
 For editorial standards, see the [content style guide](docs/content-style-guide.md) and [technical claims register](docs/governance/technical-claims-register.md).

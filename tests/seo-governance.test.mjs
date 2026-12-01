@@ -117,6 +117,14 @@ test("sitemap contains exactly 98 entries: 84 static plus 14 guide entries", () 
   assert.equal(entries.length, expectedTotal, `Expected ${expectedTotal} sitemap entries (84 static + ${hubCount} hubs + ${guideDetailCount} details)`);
 });
 
+test("catalog sitemap entries omit unverified content modification dates", () => {
+  const catalog = sitemap().filter((entry) => !entry.url.includes("/guides"));
+  assert.equal(catalog.length, 84);
+  for (const entry of catalog) {
+    assert.equal(entry.lastModified, undefined, entry.url);
+  }
+});
+
 test("sitemap guide entries advertise exactly en, tr, x-default alternates", () => {
   const entries = sitemap();
   const guideUrls = entries
