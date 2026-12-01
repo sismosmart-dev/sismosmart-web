@@ -409,6 +409,43 @@ export async function runMobileMenuInterruptedActivation({ baseUrl, blockedExter
     if (await page.evaluate(() => window.__interruptedMenuClicks) !== 6) {
       throw new Error("Not all six activations crossed the interrupted event boundary");
     }
+    // Native Tab normally traverses the modal. At its two boundaries the
+    // explicit wrap must also survive interrupted descendant propagation.
+    await page.evaluate(() => {
+      window.__interruptedMenuKeys = 0;
+      document.documentElement.addEventListener("keydown", event => {
+        const dialog = document.querySelector("dialog[data-mobile-nav-dialog]");
+        if (event.key !== "Tab" || !dialog?.open || !dialog.contains(event.target)) return;
+        window.__interruptedMenuKeys++;
+        event.stopPropagation();
+      }, true);
+    });
+    stage = "interrupted-wrap-open";
+    await page.focus("[data-mobile-nav-trigger]");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector("[data-mobile-nav-dialog]")?.open &&
+      document.activeElement?.matches("[data-mobile-nav-close]"), { timeout: 5_000 });
+    stage = "interrupted-reverse-wrap";
+    await page.keyboard.down("Shift");
+    try { await page.keyboard.press("Tab"); } finally { await page.keyboard.up("Shift"); }
+    await page.waitForFunction(() => {
+      const links = document.querySelectorAll("dialog[data-mobile-nav-dialog] nav a[href]");
+      return links.length > 0 && document.activeElement === links[links.length - 1];
+    }, { timeout: 5_000 });
+    stage = "interrupted-forward-wrap";
+    await page.keyboard.press("Tab");
+    await page.waitForFunction(() => document.activeElement?.matches("[data-mobile-nav-close]"), { timeout: 5_000 });
+    stage = "interrupted-native-tab";
+    await page.keyboard.press("Tab");
+    await page.waitForFunction(() => document.activeElement ===
+      document.querySelector("dialog[data-mobile-nav-dialog] nav a[href]"), { timeout: 5_000 });
+    if (await page.evaluate(() => window.__interruptedMenuKeys) !== 3) {
+      throw new Error("Not all three Tab events crossed the interrupted boundary");
+    }
+    stage = "interrupted-escape";
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("[data-mobile-nav-dialog]")?.open &&
+      document.activeElement?.matches("[data-mobile-nav-trigger]"), { timeout: 5_000 });
     return { key, locale: "id", path: "/id", status: 200, viewport: "390x480" };
   } catch (error) {
     await screenshotFailure(page, key).catch(() => {});
