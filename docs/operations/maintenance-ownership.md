@@ -16,6 +16,7 @@ The repository currently relies on a small administrator group. A **second admin
 | cPanel, Passenger, filesystem, backups | Hosting/Operations owner | Second administrator | Monthly capacity/access review | Production Health, release inventory, backup/restore evidence |
 | Analytics, consent, Search Console, Clarity | Analytics owner | Privacy/Web reviewer | Monthly and after tag/config changes | Analytics Observability and consent audit |
 | Forms and delivery destinations | Product Operations owner | Security/Web reviewer | Monthly synthetic verification and after endpoint rotation | Controlled synthetic delivery, no personal data in logs |
+| CMS editorial publishing and fallback reconciliation | Content/Product owner | Web/Security reviewer | Each publication and quarterly review | Approved locale/key, versioned published state, independent visitor-delivery acceptance |
 | Mail DNS and DMARC | Mail owner | Infrastructure/Security reviewer | Monthly during DMARC observation, quarterly afterward | Mail DNS audit, aggregate report review, test messages |
 | Dependency and application security | Web/Security owner | Pull-request reviewer | Every PR; weekly Renovate/security review | CI, npm audit, CodeQL/secret scanning where available |
 | Incident response | Incident commander role | Technical lead and communications owner | After every incident; tabletop twice yearly | Timeline, impact, containment, recovery, prevention actions |
@@ -47,6 +48,10 @@ Named individuals and their contact routes belong in the private continuity vaul
 
 - cPanel/Passenger environment variables, server-side form endpoints, forwarding authentication, Sentry server configuration, SSH private keys, database/provider credentials, and any customer/pilot configuration.
 - Runtime secrets must be injected from the approved environment or secret manager and must not be embedded in browser bundles or committed files.
+
+## Editorial operations
+
+Use the [Content API authoring and verification guide](content-api.md) for authenticated, version-checked drafts and publications. Keep credential references, publication authorization and recovery access in the approved private inventory; do not publish token values, raw CMS drafts or private revision contents. Published CMS values can override source-controlled copy until explicitly reconciled, so a source PR alone is not proof of what visitors see.
 
 ## Secret rotation
 

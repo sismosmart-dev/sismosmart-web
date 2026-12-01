@@ -21,6 +21,10 @@ The complete test suite includes POSIX shell, file permissions and deployment be
 
 The project `.npmrc` approves only the dependency install scripts required by the reviewed lockfile. When a dependency adds or removes an install script, update the allowlist deliberately and rerun `npm ci` before committing.
 
+### Editorial changes
+
+The protected CMS Content API publishes localized text without a Git commit or deployment. Source-controlled TypeScript remains the fallback and does not override existing published CMS documents. Read the [Content API authoring and verification guide](docs/operations/content-api.md) before editing; use current authoring versions, preserve unrelated fields and existing drafts, and verify publication separately from visitor-facing HTML/Markdown delivery. Do not paste API credentials into PRs or local files.
+
 ### Dependency notes
 
 - `overrides.postcss` keeps one reviewed PostCSS version across Next.js and Tailwind.

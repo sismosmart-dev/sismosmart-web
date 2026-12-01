@@ -2,13 +2,15 @@
 
 ## Unreleased
 
+- Document the protected, version-checked CMS editorial workflow and distinguish published database overrides from source-controlled fallback and visitor-facing acceptance.
+
 - Align multilingual public product, pilot, investor, FAQ, security, about, and press copy with the technical claims register; remove stale 2026 delivery promises and undated commercial assumptions.
 - Add global `/llms.txt` discovery and permissive snippet/image-preview metadata for agent and search discovery.
 - Refresh machine-readable content dates and strengthen regression coverage for stale or unsupported public claims.
 - Rework repository documentation around the public product/content architecture and align deployment-governance wording with the current shared production-environment model.
 - Edit public copy in all six locales for natural wording: plain hero title and specs, one uncertainty statement per section instead of per label, restored claims-register modality in ES/ID/PT/IT, rewritten Turkish guides, and fixed typos and inconsistent terms.
 - Add glossary entries for every term the guides link to (EN and TR), derive the footer copyright year at build time, and align `docs/ops-automation.md` with the production-only Doppler entry points.
-- Store the Google OAuth refresh token in Doppler `prd_ops` through the Doppler CLI instead of writing a local `.env` file.
+- Move the Google OAuth refresh token from a local `.env` file to Doppler through the CLI; legacy configuration names remain subject to consumer verification.
 - Print the full Google OAuth authorization URL from `ops:google-auth` so the operator can open it; it was redacted and unusable.
 - Request only the intended Google scopes from `ops:google-auth`; incremental authorization had merged every scope the OAuth client was ever granted (Gmail, Drive, cloud-platform and others) into the stored refresh token.
 
