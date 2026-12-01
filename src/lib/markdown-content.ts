@@ -14,8 +14,10 @@ import {
   type MarkdownPageKey,
 } from "@/lib/agent-discovery";
 import { getPages } from "@/lib/pages";
+import { productLabels } from "@/lib/page-content/product-labels";
 import {
   getCopy,
+  getLocalizedHref,
   productStageNotices,
   safetyNotices,
   siteConfig,
@@ -185,6 +187,12 @@ function renderProductPage(locale: Locale, page: ProductPageCopy) {
     )
     .join("\n");
   const columns = labels.comparisonColumns;
+  const product = productLabels[locale];
+  const details = [product.measuresTitle, product.installationTitle, product.cloudTitle, product.pilotTitle]
+    .map((title, index) => `### ${title}\n\n${product.detailDescriptions[index]}`)
+    .join("\n\n");
+  const limitations = product.nonClaims.map((claim) => `- ${claim}`).join("\n");
+  const ctaUrl = new URL(getLocalizedHref(locale, page.ctaHref), siteConfig.url).href;
 
   return `## ${labels.productOverview}
 
@@ -194,9 +202,21 @@ ${page.deviceDescription}
 
 ${specs}
 
-## ${labels.useCases}
+## ${product.useCasesTitle}
+
+${product.useCasesDescription}
 
 ${renderCards(page.useCases)}
+
+## ${product.overviewTitle}
+
+${product.overviewDescription}
+
+${details}
+
+## ${product.doesNotClaimTitle}
+
+${limitations}
 
 ## ${page.comparisonTitle}
 
@@ -204,7 +224,13 @@ ${page.comparisonDescription}
 
 | ${columns.map(escapeTableCell).join(" | ")} |
 | --- | --- | --- | --- |
-${comparisons}`;
+${comparisons}
+
+## ${product.ctaTitle}
+
+${product.ctaDescription}
+
+- [${page.ctaLabel}](${ctaUrl})`;
 }
 
 function renderHowItWorksPage(locale: Locale, page: HowItWorksPageCopy) {

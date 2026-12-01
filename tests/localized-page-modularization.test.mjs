@@ -13,7 +13,6 @@ function readText(relativePath) {
 }
 
 const labelHeavyModules = [
-  ["product-page.tsx", "ProductPage", "productLabels"],
   ["how-it-works-page.tsx", "HowItWorksPage", "howItWorksLabels"],
   ["about-page.tsx", "AboutPage", "aboutLabels"],
 ];
@@ -28,6 +27,20 @@ test("label-heavy localized pages own their rendering dependencies", () => {
     assert.match(dispatcher, new RegExp(component));
     assert.doesNotMatch(dispatcher, new RegExp(`const ${labels}`));
   }
+});
+
+test("product page and Markdown share localized product labels", () => {
+  const product = readText("src/components/localized-pages/product-page.tsx");
+  const markdown = readText("src/lib/markdown-content.ts");
+  const shared = readText("src/lib/page-content/product-labels.ts");
+  const dispatcher = readText("src/components/localized-subpage.tsx");
+  assert.match(product, /export function ProductPage/);
+  assert.match(dispatcher, /ProductPage/);
+  for (const source of [product, markdown]) {
+    assert.match(source, /import \{ productLabels \} from "@\/lib\/page-content\/product-labels"/);
+    assert.doesNotMatch(source, /const productLabels/);
+  }
+  assert.match(shared, /export const productLabels/);
 });
 
 const remainingModules = [
