@@ -31,53 +31,47 @@ const frequencyTrendLabels: Record<
 > = {
   tr: {
     eyebrow: "Yapı sağlığı",
-    title: "Doğal frekans, hasarın erken habercisi",
-    caption:
-      "Bir binanın doğal frekansı aylar boyunca küçük mevsimsel dalgalanmalarla sabit kalır. Ciddi bir sarsıntıdan sonra bu değer düşer ve eski seviyesine dönmez. Cihaz bu kaymayı yakalar.",
-    baseline: "Sağlıklı taban",
-    event: "Olay",
+    title: "Doğal frekans: temsili değişim",
+    caption: "Bu şema gerçek ölçümleri değil, örnek verileri gösterir. Doğal frekanstaki değişimler mühendislere ek kanıt sağlayabilir; ancak tek başına hasarı veya bina güvenliğini belirlemez. Cihazın algılama ve yorumlama yetenekleri henüz pilotlarda doğrulanmalı.",
+    baseline: "Referans seviye",
+    event: "Örnek olay",
     guideLinksHeading: "MEMS algılama ve yapı davranışı rehberleri",
   },
   en: {
     eyebrow: "Structural health",
-    title: "Natural frequency is an early sign of damage",
-    caption:
-      "A building's natural frequency holds steady for months, wobbling only with the seasons. After a serious tremor it drops and does not return to where it was. The device catches that shift.",
-    baseline: "Healthy baseline",
-    event: "Event",
+    title: "Natural frequency: illustrative trend",
+    caption: "This schematic uses example data, not actual measurements. Changes in natural frequency may provide engineers with additional evidence, but do not by themselves establish damage or safety. Device detection and interpretation still need pilot validation.",
+    baseline: "Reference baseline",
+    event: "Example event",
     guideLinksHeading: "MEMS sensing and structural response guides",
   },
   es: {
     eyebrow: "Salud estructural",
-    title: "La frecuencia natural es una señal temprana de daño",
-    caption:
-      "La frecuencia natural de un edificio se mantiene estable durante meses, oscilando solo con las estaciones. Tras un temblor serio baja y no vuelve a su valor anterior. El dispositivo detecta ese cambio.",
-    baseline: "Base sana",
-    event: "Evento",
+    title: "Frecuencia natural: tendencia ilustrativa",
+    caption: "Este esquema utiliza datos de ejemplo, no mediciones reales. Los cambios en la frecuencia natural pueden aportar evidencia adicional a los ingenieros, pero por sí solos no determinan daños ni seguridad. La detección y la interpretación del dispositivo aún requieren validación piloto.",
+    baseline: "Nivel de referencia",
+    event: "Evento de ejemplo",
   },
   it: {
     eyebrow: "Salute strutturale",
-    title: "La frequenza naturale è un segnale precoce di danno",
-    caption:
-      "La frequenza naturale di un edificio resta stabile per mesi, oscillando solo con le stagioni. Dopo una scossa seria cala e non torna al valore di prima. Il dispositivo coglie quello spostamento.",
-    baseline: "Base sana",
-    event: "Evento",
+    title: "Frequenza naturale: andamento illustrativo",
+    caption: "Questo schema usa dati di esempio, non misurazioni reali. Le variazioni della frequenza naturale possono fornire elementi aggiuntivi agli ingegneri, ma non determinano da sole danni o sicurezza. Il rilevamento e l'interpretazione da parte del dispositivo richiedono ancora una validazione pilota.",
+    baseline: "Livello di riferimento",
+    event: "Evento di esempio",
   },
   id: {
     eyebrow: "Kesehatan struktur",
-    title: "Frekuensi alami adalah tanda awal kerusakan",
-    caption:
-      "Frekuensi alami sebuah bangunan tetap stabil selama berbulan-bulan, hanya bergoyang mengikuti musim. Setelah guncangan serius, nilainya turun dan tidak kembali seperti semula. Perangkat menangkap pergeseran itu.",
-    baseline: "Garis dasar sehat",
-    event: "Kejadian",
+    title: "Frekuensi alami: tren ilustratif",
+    caption: "Skema ini menggunakan data contoh, bukan pengukuran nyata. Perubahan frekuensi alami dapat memberi bukti tambahan kepada insinyur, tetapi tidak dengan sendirinya menentukan kerusakan atau keamanan bangunan. Deteksi dan interpretasi perangkat masih perlu divalidasi melalui pilot.",
+    baseline: "Garis acuan",
+    event: "Contoh kejadian",
   },
   pt: {
     eyebrow: "Saúde estrutural",
-    title: "A frequência natural é um sinal precoce de dano",
-    caption:
-      "A frequência natural de um prédio se mantém estável por meses, oscilando só com as estações. Depois de um tremor sério ela cai e não volta ao valor anterior. O dispositivo capta essa mudança.",
-    baseline: "Base saudável",
-    event: "Evento",
+    title: "Frequência natural: tendência ilustrativa",
+    caption: "Este esquema usa dados de exemplo, não medições reais. Alterações na frequência natural podem fornecer evidências adicionais aos engenheiros, mas não determinam, por si só, danos nem segurança. A detecção e a interpretação pelo dispositivo ainda precisam de validação piloto.",
+    baseline: "Nível de referência",
+    event: "Evento de exemplo",
   },
 };
 

@@ -648,3 +648,29 @@ test("how-it-works section headings preserve pilot uncertainty in all six locale
   }
   assert.deepEqual(Object.keys(expected).sort(), [...locales].sort());
 });
+
+test("technology frequency chart is illustrative and not a damage or safety diagnosis in all locales", () => {
+  const source = readTextSync("src/components/localized-pages/info-page.tsx");
+  const expected = {
+    en: ["Natural frequency: illustrative trend", "This schematic uses example data, not actual measurements. Changes in natural frequency may provide engineers with additional evidence, but do not by themselves establish damage or safety. Device detection and interpretation still need pilot validation.", "Reference baseline", "Example event"],
+    tr: ["Doğal frekans: temsili değişim", "Bu şema gerçek ölçümleri değil, örnek verileri gösterir. Doğal frekanstaki değişimler mühendislere ek kanıt sağlayabilir; ancak tek başına hasarı veya bina güvenliğini belirlemez. Cihazın algılama ve yorumlama yetenekleri henüz pilotlarda doğrulanmalı.", "Referans seviye", "Örnek olay"],
+    es: ["Frecuencia natural: tendencia ilustrativa", "Este esquema utiliza datos de ejemplo, no mediciones reales. Los cambios en la frecuencia natural pueden aportar evidencia adicional a los ingenieros, pero por sí solos no determinan daños ni seguridad. La detección y la interpretación del dispositivo aún requieren validación piloto.", "Nivel de referencia", "Evento de ejemplo"],
+    id: ["Frekuensi alami: tren ilustratif", "Skema ini menggunakan data contoh, bukan pengukuran nyata. Perubahan frekuensi alami dapat memberi bukti tambahan kepada insinyur, tetapi tidak dengan sendirinya menentukan kerusakan atau keamanan bangunan. Deteksi dan interpretasi perangkat masih perlu divalidasi melalui pilot.", "Garis acuan", "Contoh kejadian"],
+    pt: ["Frequência natural: tendência ilustrativa", "Este esquema usa dados de exemplo, não medições reais. Alterações na frequência natural podem fornecer evidências adicionais aos engenheiros, mas não determinam, por si só, danos nem segurança. A detecção e a interpretação pelo dispositivo ainda precisam de validação piloto.", "Nível de referência", "Evento de exemplo"],
+    it: ["Frequenza naturale: andamento illustrativo", "Questo schema usa dati di esempio, non misurazioni reali. Le variazioni della frequenza naturale possono fornire elementi aggiuntivi agli ingegneri, ma non determinano da sole danni o sicurezza. Il rilevamento e l'interpretazione da parte del dispositivo richiedono ancora una validazione pilota.", "Livello di riferimento", "Evento di esempio"],
+  };
+  const keys = ["title", "caption", "baseline", "event"];
+  for (const [locale, values] of Object.entries(expected)) {
+    const block = source.split("  " + locale + ": {")[1]?.split("\n  },")[0];
+    assert.ok(block, locale);
+    keys.forEach((key, index) => {
+      const actual = block.match(new RegExp(key + ':\\s*"([^"]+)"'))?.[1];
+      assert.equal(actual, values[index], locale + " " + key + " must retain chart evidence qualification");
+    });
+  }
+  assert.deepEqual(Object.keys(expected).sort(), [...locales].sort());
+  assert.match(source, /title=\{trend\.title\}/);
+  const chart = readTextSync("src/components/frequency-trend.tsx");
+  assert.match(chart, /aria-label=\{title\}/);
+  assert.match(chart, /role="img"/);
+});
