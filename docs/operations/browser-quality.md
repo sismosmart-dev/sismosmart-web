@@ -79,3 +79,35 @@ Linux hosts need the standard Chrome Headless Shell runtime libraries. The GitHu
 3. Reproduce only the failing scenario locally; do not weaken the WCAG severity, duplicate-ID, document-language, or overflow assertions to make CI green.
 4. For form failures, verify actual edited field values, first invalid control, focus/geometry, cookie-banner state, API response code, local mock evidence, and forwarding policy in [form runtime](form-runtime.md). Pilot validation diagnostics include the failed stage, active element, field validity/length and geometry, and unexpected network-write evidence. A lost focus or wrong input must fail before submission; do not retry until the observed cause is understood.
 5. Fix the product or runner defect with a regression test, then rerun the complete browser gate and normal test suite.
+
+
+## Public CDN delivery check
+
+After a successful guarded production deployment, run:
+
+```bash
+npm run ops:public-delivery
+```
+
+This separate, on-demand HTTP check targets only the fixed public HTTPS site;
+it requires no credentials, browser install, production configuration or
+local application server. It sends only GET/HEAD requests, refuses arbitrary
+redirects (one same-origin RSC cache-key redirect is allowed), and reports
+bounded case identifiers and failure classes without dumping headers or bodies.
+It shares the origin negotiation matrix but applies an explicit CDN profile:
+
+- HTML/RSC retain no-store and Vary protection; dynamic responses must not
+  report shared-cache reuse. Markdown retains Accept variation and revalidation.
+- Static images require positive freshness and recognized Cloudflare cache
+  evidence, not a literal `public` directive. A MISS is not a measured HIT.
+- Localized recovery documents preserve 404, language, six home links,
+  security/cache headers and HEAD behavior. The controlled HTML check permits
+  only the known optional external Cloudflare Web Analytics beacon; origin
+  markup remains script-free.
+
+See Cloudflare's [origin cache control](https://developers.cloudflare.com/cache/concepts/cache-control/)
+and [RUM beacon documentation](https://developers.cloudflare.com/speed/observatory/rum-beacon/).
+This is an HTTP contract check, not a browser keyboard/AT test, privacy/consent
+audit, or proof of every CDN location's cache behavior. It does not replace the
+strict local browser gate, the transactional deployment verifier, or the
+existing scheduled Public Health check. No CDN settings or schedule are changed.
