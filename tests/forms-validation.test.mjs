@@ -89,6 +89,17 @@ test("contactSchema rejects a message that is too short", () => {
   assert.equal(result.success, false);
 });
 
+test("contactSchema enforces trimmed text boundaries", () => {
+  for (const [field, min, max] of [["name", 2, 160], ["subject", 2, 180], ["message", 10, 3000]]) {
+    for (const length of [min, max]) {
+      assert.equal(contactSchema.safeParse({ ...validContact, [field]: "x".repeat(length) }).success, true);
+    }
+    for (const value of ["x".repeat(min - 1), "x".repeat(max + 1), "  " + "x".repeat(min - 1) + "  "]) {
+      assert.equal(contactSchema.safeParse({ ...validContact, [field]: value }).success, false);
+    }
+  }
+});
+
 test("contactSchema rejects consent values other than true/'true'/'on'", () => {
   const result = contactSchema.safeParse({ ...validContact, consent: "nope" });
   assert.equal(result.success, false);

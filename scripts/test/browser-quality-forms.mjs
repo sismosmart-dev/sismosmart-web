@@ -335,3 +335,94 @@ export async function runFormReliabilityScenarios({ baseUrl, blockedExternalHost
   }
   return results;
 }
+
+export async function runContactValidationScenarios({ baseUrl, blockedExternalHosts, browser }) {
+  const results = [];
+  for (const locale of ["en", "tr", "es", "id", "pt", "it"]) {
+    const key = "contact-validation-" + locale;
+    const selector = 'form[data-analytics-form="contact"]';
+    const page = await preparePage(browser, blockedExternalHosts, { width: 320, height: 700, isMobile: true });
+    try {
+      await page.goto(baseUrl + "/" + locale + "/contact", { waitUntil: "networkidle2" });
+      await chooseNecessaryConsentIfVisible(page);
+      await page.evaluate(async () => { await document.fonts.ready; });
+      await page.waitForFunction(s => !document.querySelector(s + ' [type="submit"]').disabled, { timeout: 5000 }, selector);
+      const metadata = await page.$eval(selector, form => Object.fromEntries(["name", "email", "subject", "message"].map(name => {
+        const input = form.elements[name];
+        const hint = document.getElementById(input.getAttribute("aria-describedby"));
+        return [name, [input.minLength, input.maxLength, Boolean(hint?.textContent.trim())]];
+      })));
+      if (JSON.stringify(metadata) !== JSON.stringify({ name: [2,160,true], email: [-1,320,true], subject: [2,180,true], message: [10,3000,true] })) {
+        throw new Error("Contact length constraints or associated hints missing");
+      }
+      await page.evaluate(() => {
+        window.__contactRequests = 0;
+        window.fetch = async () => {
+          window.__contactRequests++;
+          return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json" } });
+        };
+      });
+      const fields = { name: "A", email: "synthetic@example.invalid", subject: "Test", message: "Synthetic message" };
+      for (const [name, value] of Object.entries(fields)) {
+        const input = selector + ' [name="' + name + '"]';
+        await page.waitForSelector(input, { visible: true });
+        await page.type(input, value);
+      }
+      await page.focus(selector + ' [name="consent"]');
+      await page.keyboard.press("Space");
+      const submit = selector + ' [type="submit"]';
+      async function expectInvalid(name) {
+        await page.focus(submit);
+        await page.keyboard.press("Enter");
+        await page.waitForFunction((s, n) => {
+          const input = document.querySelector(s).elements[n];
+          const rect = input.getBoundingClientRect();
+          const header = document.querySelector("header").getBoundingClientRect();
+          return document.activeElement === input && !input.validity.valid && Boolean(input.validationMessage) &&
+            rect.top >= header.bottom && rect.bottom <= innerHeight;
+        }, { timeout: 5000 }, selector, name);
+        if (await page.evaluate(() => window.__contactRequests) !== 0) throw new Error("Invalid contact request sent");
+      }
+      async function replace(name, value) {
+        const input = selector + ' [name="' + name + '"]';
+        await page.focus(input);
+        await page.keyboard.down("Control");
+        try { await page.keyboard.press("A"); } finally { await page.keyboard.up("Control"); }
+        await page.type(input, value);
+      }
+      // Text insertion uses the browser's actual editing path, including maxlength.
+      for (const [name, max] of [["name", 160], ["subject", 180], ["message", 3000]]) {
+        const input = selector + ' [name="' + name + '"]';
+        await page.focus(input);
+        await page.keyboard.down("Control");
+        try { await page.keyboard.press("A"); } finally { await page.keyboard.up("Control"); }
+        await page.keyboard.sendCharacter("x".repeat(max + 1));
+        if (await page.$eval(input, element => element.value.length) !== max) {
+          throw new Error("Maximum length not enforced for " + name);
+        }
+      }
+      await replace("name", "A");
+      await replace("subject", "Test");
+      await replace("message", "Synthetic message");
+      await expectInvalid("name");
+      await replace("name", "Ada");
+      await replace("subject", "   ");
+      await expectInvalid("subject");
+      await replace("subject", "Pilot");
+      await replace("message", "  short  ");
+      await expectInvalid("message");
+      await replace("message", "A valid synthetic message.");
+      await page.focus(submit);
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(s => document.querySelector(s + " [data-form-status]").dataset.state === "success", { timeout: 5000 }, selector);
+      if (await page.evaluate(() => window.__contactRequests) !== 1) throw new Error("Corrected contact request not sent exactly once");
+      results.push({ key, locale, path: "/" + locale + "/contact", status: 200, viewport: "320x700" });
+    } catch (error) {
+      await screenshotFailure(page, key).catch(() => {});
+      throw new Error(key + ": " + error.message);
+    } finally {
+      await page.close();
+    }
+  }
+  return results;
+}
