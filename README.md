@@ -1,5 +1,7 @@
 # SismoSmart Web
 
+[![CI](https://github.com/sismosmart-dev/sismosmart-web/actions/workflows/quality-ci.yml/badge.svg?branch=main)](https://github.com/sismosmart-dev/sismosmart-web/actions/workflows/quality-ci.yml) [![Security](https://github.com/sismosmart-dev/sismosmart-web/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/sismosmart-dev/sismosmart-web/actions/workflows/security.yml)
+
 The multilingual public website for **SismoSmart**, a pre-launch seismic monitoring project for homes and small buildings. Built with Next.js, TypeScript and Tailwind CSS, this repository also contains public contact and waitlist APIs, machine-readable resources, and GitHub-based production operations.
 
 **Live website:** [sismosmart.com](https://sismosmart.com) · **Default locale:** [English](https://sismosmart.com/en)
@@ -33,9 +35,12 @@ Agent-facing materials must not make stronger product claims than the correspond
 
 ## Getting started
 
-Use Linux (including Ubuntu in WSL 2 on Windows) and the Node.js version pinned in [`.nvmrc`](.nvmrc). In WSL, keep the checkout and its independently installed dependencies on the Linux filesystem; do not share `node_modules` with native Windows.
+Use Linux (including Ubuntu in WSL 2 on Windows), Git, nvm and the Node.js version pinned in [`.nvmrc`](.nvmrc). In WSL, keep the checkout and its independently installed dependencies on the Linux filesystem; do not share `node_modules` with native Windows.
 
 ```bash
+git clone https://github.com/sismosmart-dev/sismosmart-web.git
+cd sismosmart-web
+nvm install
 nvm use
 npm ci
 npm run dev
@@ -53,8 +58,9 @@ npm run typecheck
 npm test
 npm run build
 npm audit --audit-level=moderate
-npm run test:browser
 ```
+
+For the separate browser and accessibility gate, follow the [local browser quality setup](docs/operations/browser-quality.md#local-use). It installs the pinned browser and builds with synthetic analytics settings before running `npm run test:browser`; a normal development build is not sufficient for the consent test. No production credentials are required.
 
 Run `npm run verify:ci` for lint, typecheck, tests and build. The historical `npm run doppler:ci` command is a compatibility alias for the same credential-free checks. See [CONTRIBUTING.md](CONTRIBUTING.md) for environment requirements and pull request checks.
 

@@ -20,7 +20,10 @@ remain in the suite:
 - locale switching while preserving the current route;
 - cookie consent necessary-only selection and reset;
 - keyboard-only skip navigation and mobile menu focus, wrapping and Escape dismissal in all six locales;
-- contact and pilot form submission through the real local API routes.
+- mobile menu reading-position preservation, interrupted activation, and a native disclosure when JavaScript is disabled, including a deliberately blocked stylesheet;
+- product-to-pilot navigation and application-anchor keyboard focus;
+- localized contact and pilot field limits, associated hints, invalid-field focus, and corrected synthetic request handling;
+- contact and pilot form submission through the real local API routes, plus simulated failure and retry scenarios.
 
 Form submissions use synthetic `example.com` identities and a loopback mock receiver. The mock keeps only booleans and selected non-sensitive metadata needed to prove route, locale, source, path, and UTM propagation. It never writes raw request bodies, cookies, IP addresses, endpoint values, or tokens to the report.
 
@@ -53,6 +56,8 @@ The safe log line begins with `BROWSER_QUALITY_SAFE` and contains only scenario 
 
 ## Local use
 
+From the repository root on Linux or WSL 2, use the Node.js version pinned in [`.nvmrc`](../../.nvmrc). Install it with `nvm install` and activate it with `nvm use` if needed. The following build-time analytics identifiers are synthetic fixtures; do not substitute production credentials. Run the entire sequence because the consent scenario requires the analytics-enabled build.
+
 ```bash
 npm ci
 npm run browser:install
@@ -71,5 +76,5 @@ Linux hosts need the standard Chrome Headless Shell runtime libraries. The GitHu
 1. Read the `BROWSER_QUALITY_SAFE` line and identify the failing scenario and axe rule ID or form diagnostic.
 2. Inspect the matching screenshot under `.artifacts/browser-quality/` when present.
 3. Reproduce only the failing scenario locally; do not weaken the WCAG severity, duplicate-ID, document-language, or overflow assertions to make CI green.
-4. For form failures, verify native validity, cookie-banner state, API response code, local mock evidence, and forwarding policy in `form-runtime.md`.
+4. For form failures, verify actual edited field values, first invalid control, focus/geometry, cookie-banner state, API response code, local mock evidence, and forwarding policy in [form runtime](form-runtime.md). Pilot validation diagnostics include the failed stage, active element, field validity/length and geometry, and unexpected network-write evidence. A lost focus or wrong input must fail before submission; do not retry until the observed cause is understood.
 5. Fix the product or runner defect with a regression test, then rerun the complete browser gate and normal test suite.
