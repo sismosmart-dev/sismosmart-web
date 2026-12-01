@@ -5,9 +5,13 @@ import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
+  getGlobalStructuredData,
   getHomeStructuredData,
   getPageStructuredData,
 } from "../src/lib/structured-data.ts";
+
+import { documentMetadata } from "../src/lib/document-metadata.ts";
+import { locales, siteConfig } from "../src/lib/site.ts";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -165,4 +169,32 @@ test("English press metadata gives agents enough page context", () => {
 
   assert.ok(match, "English press metadata must be present");
   assert.ok(match[1].length >= 50, `press description is only ${match[1].length} characters`);
+});
+
+
+test("shared product description and expanded agent context retain pilot evidence limits", async () => {
+  const description = "SismoSmart is a pre-launch project developing a wall-mounted seismic monitoring device intended to record building motion for qualified post-event review.";
+  assert.equal(siteConfig.description, description);
+  assert.equal(documentMetadata.description, description);
+  for (const locale of locales) {
+    const organization = getGlobalStructuredData(locale).find(entry => entry["@type"] === "Organization");
+    assert.equal(organization?.description, description, locale);
+  }
+  const { GET } = await loadRoute("src/app/llms-full.txt/route.ts");
+  const body = await GET().text();
+  for (const phrase of [
+    description,
+    "Three-axis motion measurement, event recording and phone notification are design targets pending pilot validation.",
+    "Detection thresholds, false positives and missed events require labelled pilot evidence.",
+    "Local event buffering during internet interruptions is a design target; recording continuity depends on power, connectivity and validated device behavior.",
+    "Future reports may summarize validated measured quantities, such as peak ground acceleration and peak ground velocity, for qualified review.",
+    "SismoSmart is not an emergency service and does not determine whether a building is safe. Follow official alerts and qualified engineers.",
+  ]) assert.ok(body.includes(phrase), phrase);
+  assert.equal(body.split(description).length - 1, 2);
+  for (const unsupported of [
+    "can notify a paired phone",
+    "observes vibration continuously and distinguishes",
+    "so a recording can survive",
+    "Confirmed recordings can be summarized",
+  ]) assert.ok(!body.includes(unsupported), unsupported);
 });

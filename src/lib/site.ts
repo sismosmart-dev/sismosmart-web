@@ -43,7 +43,7 @@ export const siteConfig = {
   name: "SismoSmart",
   url: "https://sismosmart.com",
   description:
-    "A wall-mounted seismic monitoring device that records building motion and helps engineers review what happened after an earthquake.",
+    "SismoSmart is a pre-launch project developing a wall-mounted seismic monitoring device intended to record building motion for qualified post-event review.",
   email: "info@sismosmart.com",
   ogImage: withBasePath("/images/og/sismosmart-og.png"),
   pressEmail: "press@sismosmart.com",

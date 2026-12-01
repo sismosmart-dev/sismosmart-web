@@ -40,16 +40,16 @@ export function GET(): Response {
 
 ${siteConfig.name} is a pre-launch seismic monitoring product. It is not yet generally available, and no public retail price or general-availability date has been published. Pilot participation is the current public path for organizations and building owners.
 
-## What the device does
+## Planned device behavior
 
-The wall-mounted device measures three-axis building motion during shaking, stores an event recording, and can notify a paired phone when configured thresholds are crossed. The recording is intended to help a qualified engineer review what happened after an earthquake. The device does not certify that a building is safe and is not a substitute for a structural inspection.
+Three-axis motion measurement, event recording and phone notification are design targets pending pilot validation. The intended motion records are for qualified engineering review after shaking, not a substitute for a structural inspection.
 
-## How measurement and reporting work
+## Planned measurement and reporting
 
-- The device observes vibration continuously and distinguishes sustained shaking from short local disturbances.
-- Event data is buffered locally so a recording can survive a temporary internet interruption.
-- Confirmed recordings can be summarized with common earthquake-engineering measurements such as peak ground acceleration and peak ground velocity.
-- Longer-term structural-health indicators are informational signals for professional review, not automatic safety decisions.
+- Pilot calibration is intended to distinguish common building noise from shaking. Detection thresholds, false positives and missed events require labelled pilot evidence.
+- Local event buffering during internet interruptions is a design target; recording continuity depends on power, connectivity and validated device behavior.
+- Future reports may summarize validated measured quantities, such as peak ground acceleration and peak ground velocity, for qualified review. Report completeness and notification timing remain validation items.
+- Changes in measured vibration characteristics may provide additional evidence to engineers; they are not a diagnosis or automatic safety decisions.
 
 ## Intended audiences
 
@@ -69,7 +69,7 @@ The public website uses consent-controlled analytics. Form submissions are valid
 ## Important limits
 
 - Earthquake warning time can be very short or nonexistent for nearby events.
-- A device cannot declare a building safe or unsafe.
+- SismoSmart is not an emergency service and does not determine whether a building is safe. Follow official alerts and qualified engineers.
 - Public product specifications may change before general availability.
 - Pricing, ratings, certifications, and shipping dates should not be inferred when they are not explicitly published.
 
