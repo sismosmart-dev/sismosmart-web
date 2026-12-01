@@ -113,5 +113,7 @@ test("canonical analytics config defines production resources and consent events
   assert.equal(analyticsConfig.consent.defaultState, "denied");
   assert.deepEqual(analyticsConfig.consent.supportedChoices, ["accepted", "necessary"]);
   assert.equal(analyticsConfig.events.formSuccess, "sismosmart_form_success");
+  assert.equal(analyticsConfig.events.journeyCta, "sismosmart_journey_cta");
+  assert.equal(analyticsConfig.events.pilotStart, "sismosmart_pilot_start");
   assert.deepEqual(analyticsConfig.locales, ["en", "tr", "es", "id", "pt", "it"]);
 });

@@ -27,6 +27,8 @@
   },
   "events": {
     "formSuccess": "sismosmart_form_success",
+    "journeyCta": "sismosmart_journey_cta",
+    "pilotStart": "sismosmart_pilot_start",
     "audit": "sismosmart_analytics_audit"
   },
   "locales": ["en", "tr", "es", "id", "pt", "it"]

@@ -41,7 +41,50 @@ Successful JSON form submissions emit one consent-aware event:
 - `locale`: active document locale
 - `page_path`: current path
 
-No event is emitted when analytics consent is absent or denied. The server-side form delivery result remains the source of truth; analytics is only emitted after a successful HTTP response.
+No form-success event is emitted when analytics consent is absent or denied. The server-side form delivery result remains the source of truth; form success is only emitted after a successful HTTP response.
+
+### Pilot journey events
+
+Two consented, best-effort events supplement (not replace) successful form
+delivery. They use the existing analytics transport and add no storage,
+cookies, vendors, or form payload collection:
+
+| Event | Parameters |
+| --- | --- |
+| `sismosmart_journey_cta` | `stage`, `locale` |
+| `sismosmart_pilot_start` | `stage=pilot_form`, `locale` |
+
+CTA stages are `guide_to_product`, `guide_hub_to_product`,
+`guide_hub_to_pilot`, `product_hero_to_pilot`, `product_end_to_pilot`,
+and `pilot_to_application`. Only explicitly marked main-content links
+count a trusted primary activation (including keyboard Enter). They do
+not delay navigation. A click is not proof that the destination loaded.
+The pilot start counts the first trusted input/change of an explicitly
+marked application field per document, not focus, a visit,
+a programmatic event, or a successful submission. An edit while consent
+is absent or denied does not consume the one-start allowance. Reset
+suppresses subsequent events until accepted again; an already queued
+start is not repeated within that document. A new document may count a
+new start. No field values, labels, destination URLs, query strings, or
+identifiers are added to these event parameters. Existing vendor
+automatically collected context is unchanged.
+
+Use these event counts to explore the consented instrumented journey;
+they are not unique-person conversion rates, an exhaustive click
+inventory, or a count of real applications. Navigation can interrupt
+best-effort delivery, and JavaScript-disabled visits are not measured.
+GA4 custom dimensions/report configuration and ingestion verification
+are separate administrative tasks; this source change does not create
+them. Cloudflare's independently injected analytics beacon is outside
+this application's event/consent contract.
+
+The pinned local browser quality gate checks all six product/pilot
+journeys and English/Turkish guide details and hubs, including absent,
+necessary-only and reset consent, exact event parameters, untrusted
+events, deduplication, actual navigation, no-JavaScript navigation, and
+failed/successful page-local synthetic form responses. External
+analytics requests are blocked; no real telemetry or forms are sent.
+
 
 ## Automated checks
 

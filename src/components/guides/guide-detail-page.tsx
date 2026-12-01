@@ -155,6 +155,7 @@ export function GuideDetailPage({ locale, guide }: GuideDetailPageProps) {
         <div className="space-y-3">
           <a
             className="inline-flex rounded-full border border-[var(--primary-600)] bg-[var(--primary-600)] px-6 py-3 text-sm font-semibold text-white hover:bg-[var(--primary-700)]"
+            data-journey-stage={guide.cta.href === "/product" ? "guide_to_product" : undefined}
             href={getLocalizedHref(locale, guide.cta.href)}
           >
             {guide.cta.label}
