@@ -303,6 +303,7 @@ export async function runKeyboardScenarios({ baseUrl, blockedExternalHosts, brow
     const key = "keyboard-" + locale;
     const routePath = "/" + locale;
     const page = await preparePage(browser, blockedExternalHosts, { width: 320, height: 700, isMobile: true });
+    let stage = "skip-link";
     try {
       const response = await page.goto(baseUrl + routePath, { waitUntil: "domcontentloaded", timeout: 30_000 });
       if (response?.status() !== 200) throw new Error(key + ": page unavailable");
@@ -317,6 +318,7 @@ export async function runKeyboardScenarios({ baseUrl, blockedExternalHosts, brow
         throw new Error(key + ": skip link did not move keyboard navigation into main content");
       }
 
+      stage = "menu-navigation";
       // Start a fresh document (not a same-document fragment navigation).
       await page.goto("about:blank");
       const menuResponse = await page.goto(baseUrl + routePath, { waitUntil: "domcontentloaded", timeout: 30_000 });
@@ -328,9 +330,11 @@ export async function runKeyboardScenarios({ baseUrl, blockedExternalHosts, brow
         if (reachedMenu) break;
       }
       if (!reachedMenu) throw new Error(key + ": mobile menu not reachable by keyboard");
+      stage = "menu-open";
       await page.keyboard.press("Enter");
       await page.waitForFunction(() => document.querySelector("dialog[data-mobile-nav-dialog]")?.open &&
         document.activeElement?.matches("[data-mobile-nav-close]"), { timeout: 5_000 });
+      stage = "reverse-focus-wrap";
       await page.keyboard.down("Shift");
       try {
         await page.keyboard.press("Tab");
@@ -341,20 +345,77 @@ export async function runKeyboardScenarios({ baseUrl, blockedExternalHosts, brow
         const links = document.querySelectorAll("dialog[data-mobile-nav-dialog] nav a[href]");
         return links.length > 0 && document.activeElement === links[links.length - 1];
       }, { timeout: 5_000 });
+      stage = "forward-focus-wrap";
       await page.keyboard.press("Tab");
       await page.waitForFunction(() => document.activeElement?.matches("[data-mobile-nav-close]"), { timeout: 5_000 });
+      stage = "escape-focus-restore";
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("dialog[data-mobile-nav-dialog]")?.open &&
         document.activeElement?.matches("[data-mobile-nav-trigger]"), { timeout: 5_000 });
       results.push({ key, locale, path: routePath, status: 200, viewport: "320x700" });
     } catch (error) {
       await screenshotFailure(page, key).catch(() => {});
-      throw new Error(key + ": " + error.message);
+      throw new Error(key + " (" + stage + "): " + error.message);
     } finally {
       await page.close();
     }
   }
   return results;
+}
+
+// The observed initial-load failure reached document capture, but not bubble.
+// Reproduce that event boundary deterministically without relying on React's
+// hydration timing or changing browser/CI settings.
+export async function runMobileMenuInterruptedActivation({ baseUrl, blockedExternalHosts, browser }) {
+  const key = "mobile-menu-interrupted-activation";
+  const page = await preparePage(browser, blockedExternalHosts, { width: 390, height: 480, isMobile: true, hasTouch: true });
+  let stage = "setup";
+  try {
+    const response = await page.goto(baseUrl + "/id", { waitUntil: "domcontentloaded" });
+    if (response?.status() !== 200) throw new Error("Page unavailable");
+    const necessary = await page.$('[data-cookie-choice="necessary"]');
+    if (necessary && await necessary.isVisible()) await necessary.click();
+    await page.evaluate(() => {
+      // Model a descendant event boundary that stops propagation, but does not
+      // cancel the browser's native default action.
+      window.__interruptedMenuClicks = 0;
+      document.documentElement.addEventListener("click", event => {
+        if (!event.target.closest("[data-mobile-nav-trigger], [data-mobile-nav-close]")) return;
+        window.__interruptedMenuClicks++;
+        event.stopPropagation();
+      }, true);
+    });
+    for (const input of ["keyboard", "mouse", "touch"]) {
+      stage = input + "-open";
+      const trigger = "[data-mobile-nav-trigger]";
+      if (input === "keyboard") {
+        await page.focus(trigger);
+        await page.keyboard.press("Enter");
+      } else if (input === "mouse") {
+        await page.click(trigger);
+      } else {
+        await page.tap(trigger);
+      }
+      await page.waitForFunction(() => document.querySelector("[data-mobile-nav-dialog]")?.open &&
+        document.activeElement?.matches("[data-mobile-nav-close]") &&
+        document.querySelector("[data-mobile-nav-trigger]").getAttribute("aria-expanded") === "true", { timeout: 5_000 });
+      stage = input + "-close";
+      await page.focus("[data-mobile-nav-close]");
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => !document.querySelector("[data-mobile-nav-dialog]")?.open &&
+        document.activeElement?.matches("[data-mobile-nav-trigger]") &&
+        document.activeElement.getAttribute("aria-expanded") === "false", { timeout: 5_000 });
+    }
+    if (await page.evaluate(() => window.__interruptedMenuClicks) !== 6) {
+      throw new Error("Not all six activations crossed the interrupted event boundary");
+    }
+    return { key, locale: "id", path: "/id", status: 200, viewport: "390x480" };
+  } catch (error) {
+    await screenshotFailure(page, key).catch(() => {});
+    throw new Error(key + " (" + stage + "): " + error.message);
+  } finally {
+    await page.close();
+  }
 }
 
 export async function runMobileMenuScrollScenario({ baseUrl, blockedExternalHosts, browser }) {
