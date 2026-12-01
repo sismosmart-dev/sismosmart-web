@@ -90,7 +90,7 @@ test("optional CMS read failure is not permanently cached", async () => {
 });
 
 test("the locale layout reads approved chrome and never changes destinations/notices", () => {
-  const layout = readFileSync("src/app/[locale]/layout.tsx", "utf8");
+  const layout = readFileSync("src/app/[locale]/(site)/layout.tsx", "utf8");
   const admin = readFileSync("src/lib/content-api/admin.ts", "utf8");
   const reader = readFileSync("src/lib/content-api/chrome.ts", "utf8");
   assert.match(layout, /await getCmsSiteChrome\(locale\)/);

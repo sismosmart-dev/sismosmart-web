@@ -47,7 +47,7 @@ async function exists(relativePath) {
 }
 
 test("root permanently redirects to the intentional default locale", async () => {
-  const source = await read("src/app/page.tsx");
+  const source = await read("src/app/(default)/page.tsx");
   const nextConfig = await read("next.config.ts");
   assert.match(source, /permanentRedirect/);
   assert.match(source, /defaultLocale/);
@@ -591,7 +591,7 @@ test("GuideLinks accepts all site locales but renders only supported guide local
 });
 
 test("locale-switch script maps the current guide path before generic locale substitution", () => {
-  const layout = readTextSync("src/app/[locale]/layout.tsx");
+  const layout = readTextSync("src/app/[locale]/(site)/layout.tsx");
   const mobile = readTextSync("src/components/mobile-navigation.tsx");
   assert.match(layout, /getGuideLocaleSwitchPathMap/);
   assert.match(layout, /guideSwitchMap\[relativePath\]/);

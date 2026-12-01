@@ -49,7 +49,7 @@ test("intro API strictly rejects unknown keys, extra fields and HTML in nested m
 });
 
 test("route metadata, JSON-LD and page rendering all receive same resolved copy", () => {
-  const route = readFileSync("src/app/[locale]/[page]/page.tsx", "utf8");
+  const route = readFileSync("src/app/[locale]/(site)/[page]/page.tsx", "utf8");
   const renderer = readFileSync("src/components/localized-subpage.tsx", "utf8");
   const structured = readFileSync("src/lib/structured-data.ts", "utf8");
   assert.match(route, /dynamic = "force-dynamic"/);

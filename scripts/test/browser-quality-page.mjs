@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  browserQualityRoutes,
   evaluateLayout,
   filterBlockingAxeViolations,
   findDuplicateIds,
@@ -147,4 +148,68 @@ export async function runPageScenario({
   } finally {
     await page.close();
   }
+}
+
+
+// Read the actual HTTP document and the DOM with scripting disabled. A
+// scripted correction must never conceal a wrong server-rendered language.
+export async function runDocumentLanguageScenarios({ baseUrl, blockedExternalHosts, browser }) {
+  const results = [];
+  const failures = [];
+  for (const route of browserQualityRoutes) {
+    const key = "document-language-" + route.key;
+    const page = await preparePage(browser, blockedExternalHosts, { width: 320, height: 700, isMobile: true });
+    try {
+      await page.setJavaScriptEnabled(false);
+      const response = await page.goto(baseUrl + route.path, { waitUntil: "load", timeout: 30_000 });
+      const source = await response.text();
+      const html = source.match(/<html\b[^>]*>/i)?.[0] || "";
+      const rawLang = html.match(/\blang=["']([^"']+)["']/i)?.[1];
+      const state = await page.evaluate(() => ({
+        lang: document.documentElement.lang,
+        scriptingDisabled: matchMedia("(scripting: none)").matches,
+        main: Boolean(document.querySelector("main#content")),
+      }));
+      if (response.status() !== 200 || rawLang !== route.locale || state.lang !== route.locale ||
+          !state.scriptingDisabled || !state.main) {
+        throw new Error("status=" + response.status() + " rawLang=" + (rawLang || "missing") +
+          " domLang=" + state.lang + " expected=" + route.locale +
+          " scriptingDisabled=" + state.scriptingDisabled + " main=" + state.main);
+      }
+      results.push({ key, locale: route.locale, path: route.path, status: 200, viewport: "320x700" });
+    } catch (error) {
+      failures.push(key + ": " + error.message);
+      await screenshotFailure(page, key).catch(() => {});
+    } finally {
+      await page.close();
+    }
+  }
+  const fallbackPage = await preparePage(browser, blockedExternalHosts, { width: 320, height: 700, isMobile: true });
+  const fallbackKey = "document-language-global-not-found";
+  try {
+    await fallbackPage.setJavaScriptEnabled(false);
+    const response = await fallbackPage.goto(baseUrl + "/missing/nonexistent/path", { waitUntil: "load" });
+    const state = await fallbackPage.evaluate(() => ({
+      lang: document.documentElement.lang,
+      heading: document.querySelector("main h1")?.textContent,
+      links: [...document.querySelectorAll("main a[hreflang]")].map(link => link.getAttribute("hreflang")),
+      noindex: document.querySelector('meta[name="robots"]')?.content.includes("noindex"),
+      scriptingDisabled: matchMedia("(scripting: none)").matches,
+    }));
+    if (response.status() !== 404 || state.lang !== "en" || !state.heading ||
+        !state.noindex || !state.scriptingDisabled ||
+        state.links.sort().join(",") !== "en,es,id,it,pt,tr") {
+      throw new Error("Global 404 recovery failed: " + JSON.stringify(state));
+    }
+    results.push({ key: fallbackKey, locale: "en", path: "/missing/nonexistent/path", status: 404, viewport: "320x700" });
+  } catch (error) {
+    failures.push(fallbackKey + ": " + error.message);
+    await screenshotFailure(fallbackPage, fallbackKey).catch(() => {});
+  } finally {
+    await fallbackPage.close();
+  }
+  const redirect = await fetch(baseUrl + "/", { redirect: "manual" });
+  if (redirect.status !== 308 || redirect.headers.get("location") !== "/en") failures.push("Default locale redirect changed");
+  if (failures.length) throw new Error(failures.length + " document-language failures; " + failures.slice(0, 3).join("; "));
+  return results;
 }

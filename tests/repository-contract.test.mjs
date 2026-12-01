@@ -90,7 +90,7 @@ test("Next.js remains configured for cPanel Passenger standalone deployment", ()
 });
 
 test("localized pages remain eligible for static prerendering", () => {
-  const rootLayout = readText("src/app/layout.tsx");
+  const rootLayout = readText("src/app/_document/shell.tsx");
   const cookieConsent = readText("src/components/cookie-consent.tsx");
   const contactForm = readText("src/components/contact-form.tsx");
   const launchInterestForm = readText(
@@ -100,6 +100,8 @@ test("localized pages remain eligible for static prerendering", () => {
 
   assert.doesNotMatch(rootLayout, /next\/headers/);
   assert.doesNotMatch(rootLayout, /\bheaders\(/);
+  const localeLayout = readText("src/app/[locale]/layout.tsx");
+  assert.doesNotMatch(localeLayout, /next\/headers|\bheaders\(/);
   assert.doesNotMatch(cookieConsent, /["']use client["']/);
   assert.doesNotMatch(contactForm, /["']use client["']/);
   assert.doesNotMatch(launchInterestForm, /["']use client["']/);
@@ -611,13 +613,16 @@ test("production health runbook documents thresholds, privacy, and fault isolati
   assert.match(deployment, /production-health\.md/);
 });
 
-test("localized layout synchronizes the document language for browser accessibility", () => {
-  const rootLayout = readText("src/app/layout.tsx");
+test("localized root renders the document language for browser accessibility without scripts", () => {
+  const rootLayout = readText("src/app/_document/shell.tsx");
   const localeLayout = readText("src/app/[locale]/layout.tsx");
 
   assert.match(rootLayout, /<html[\s\S]*suppressHydrationWarning/);
-  assert.match(localeLayout, /document\.documentElement\.lang/);
-  assert.match(localeLayout, /document-language-\$\{locale\}/);
+  assert.match(rootLayout, /lang=\{locale\}/);
+  assert.match(localeLayout, /<DocumentShell locale=\{isLocale\(locale\) \? locale : defaultLocale\}>/);
+  const chromeLayout = readText("src/app/[locale]/(site)/layout.tsx");
+  assert.doesNotMatch(chromeLayout, /document\.documentElement\.lang|document-language-/);
+  assert.doesNotMatch(localeLayout, /document\.documentElement\.lang|document-language-/);
 });
 
 test("production health monitoring is scheduled, least-privilege, and storage-safe", () => {

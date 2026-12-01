@@ -37,7 +37,8 @@ The application and mock receiver bind to ephemeral loopback ports. Browser requ
 
 For every representative page, the gate verifies:
 
-- the document language matches the locale;
+- the document language matches the locale, including the raw server-rendered HTML and a separate script-disabled check for all 26 representative routes;
+- the default redirect and the English global 404 recovery document remain usable without JavaScript;
 - no axe-core `serious` or `critical` violation exists for WCAG 2.0, 2.1 and supported 2.2 A/AA tags (including target size);
 - no duplicate DOM ID exists;
 - `main#content` and the first `h1` are visible and non-zero sized;

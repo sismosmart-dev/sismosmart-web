@@ -57,7 +57,7 @@ test("guide HTML/SEO/schema and Markdown derive from one published override", ()
   assert.equal(meta.title, content.title);
   assert.equal(meta.description, content.description);
   assert.equal(schema[0].headline, content.h1);
-  const html = readFileSync("src/app/[locale]/guides/[slug]/page.tsx", "utf8");
+  const html = readFileSync("src/app/[locale]/(site)/guides/[slug]/page.tsx", "utf8");
   const route = readFileSync("src/app/markdown/guides/[locale]/[slug]/route.ts", "utf8");
   assert.match(html, /await getCmsGuide\(resolved.locale, resolved.slug\)/);
   assert.match(route, /getCmsGuide\(resolved.locale, resolved.slug\)/);

@@ -37,6 +37,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   basePath,
+  // The localized dynamic root cannot compose a single global 404 layout.
+  experimental: { globalNotFound: true },
   async redirects() {
     return [
       {

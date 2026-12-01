@@ -67,7 +67,7 @@ test("Pulse-S branding uses shared geometry and no instance-specific SVG definit
   const source = readText("src/components/brand-mark.tsx");
   const geometry = readText("src/lib/brand-geometry.ts");
   const svg = readText("public/logo-symbol.svg");
-  const layout = readText("src/app/[locale]/layout.tsx");
+  const layout = readText("src/app/[locale]/(site)/layout.tsx");
   assert.match(source, /brandGeometry/);
   assert.match(source, /aria-hidden="true"/);
   assert.doesNotMatch(source, /<defs|useId|<image/);
@@ -137,7 +137,7 @@ test("structured data exposes canonical identity and freshness fields", () => {
 
 
 test("public pages advertise llms discovery and permissive snippet previews", async () => {
-  const layoutSource = readText("src/app/layout.tsx");
+  const layoutSource = readText("src/app/_document/shell.tsx");
   assert.match(layoutSource, /rel=["']describedby["']/);
   assert.match(layoutSource, /llms\.txt/);
 
