@@ -56,9 +56,11 @@ const NAVIGATION_SCRIPT = `
     trigger.setAttribute("aria-expanded", "false");
     if (!desktop.matches) trigger.focus({ preventScroll: true });
   }, true);
+  // Handle only the modal boundary before descendant listeners can stop
+  // propagation. Intermediate Tab and Escape retain their native behavior.
   document.addEventListener("keydown", function (event) {
     var dialog = getDialog();
-    if (!dialog || !dialog.open || event.key !== "Tab") return;
+    if (!dialog || !dialog.open || event.key !== "Tab" || !dialog.contains(event.target)) return;
     var close = dialog.querySelector("[data-mobile-nav-close]");
     var links = dialog.querySelectorAll("a[href]");
     var last = links[links.length - 1];
@@ -70,7 +72,7 @@ const NAVIGATION_SCRIPT = `
       event.preventDefault();
       close.focus();
     }
-  });
+  }, true);
   desktop.addEventListener("change", function () {
     var dialog = getDialog();
     if (desktop.matches && dialog && dialog.open) dialog.close();
