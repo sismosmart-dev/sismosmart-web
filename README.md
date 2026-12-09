@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/sismosmart-dev/sismosmart-web/actions/workflows/quality-ci.yml/badge.svg?branch=main)](https://github.com/sismosmart-dev/sismosmart-web/actions/workflows/quality-ci.yml) [![Security](https://github.com/sismosmart-dev/sismosmart-web/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/sismosmart-dev/sismosmart-web/actions/workflows/security.yml)
 
-The multilingual public website for **SismoSmart**, a pre-launch seismic monitoring project for homes and small buildings. Built with Next.js, TypeScript and Tailwind CSS, this repository also contains public contact and waitlist APIs, machine-readable resources, and GitHub-based production operations.
+The multilingual public website for **SismoSmart**, a pre-launch seismic monitoring project for homes and small buildings. Built with Next.js, TypeScript and Tailwind CSS, this repository also contains public contact and waitlist APIs, an opt-in residential research module, machine-readable resources, and GitHub-based production operations.
 
 **Live website:** [sismosmart.com](https://sismosmart.com) · **Default locale:** [English](https://sismosmart.com/en)
 
@@ -30,16 +30,18 @@ The website exposes machine-readable resources alongside its HTML pages:
 | [`/llms.txt`](https://sismosmart.com/llms.txt) and [`/llms-full.txt`](https://sismosmart.com/llms-full.txt) | Public, agent-readable site discovery |
 | [`/sitemap.xml`](https://sismosmart.com/sitemap.xml) and [`/sitemap.md`](https://sismosmart.com/sitemap.md) | Search and Markdown-based navigation |
 | Locale-specific `.md` pages | Markdown alternatives to public page content |
-| [`/openapi.json`](https://sismosmart.com/openapi.json) | Contract for the public contact and waitlist APIs |
+| [`/openapi.json`](https://sismosmart.com/openapi.json) | Contract for the public contact, waitlist and opt-in research APIs |
 | [`/AGENTS.md`](https://sismosmart.com/AGENTS.md) | Guidance for agents consuming the public website |
 
 Agent-facing materials must not make stronger product claims than the corresponding human-facing content.
 
 ### Editing website content
 
-The public `/openapi.json` covers **contact and waitlist forms**, not protected editorial operations. Authorized editors use the existing MySQL/MariaDB-backed Content API to read, draft, publish and, when necessary, roll back localized copy. Published CMS documents take precedence over the TypeScript fallback; updating source alone does not replace an existing publication. No new GitHub deployment is needed for a validated CMS text publication.
+The public `/openapi.json` covers **contact, waitlist and opt-in residential research forms**, not protected editorial or research administration operations. Authorized editors use the existing MySQL/MariaDB-backed Content API to read, draft, publish and, when necessary, roll back localized copy. Published CMS documents take precedence over the TypeScript fallback; updating source alone does not replace an existing publication. No new GitHub deployment is needed for a validated CMS text publication.
 
 Follow the [Content API authoring and verification guide](docs/operations/content-api.md) for the version-checked workflow, secret-handling rules and separate visitor-facing HTML/Markdown verification. Keep unsupported product claims out of both sources.
+
+The [residential research runbook](docs/operations/research-survey.md) documents the disabled-by-default six-locale Türkiye study, separate response storage, protected results export and activation prerequisites.
 
 ## Getting started
 

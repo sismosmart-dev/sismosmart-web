@@ -69,10 +69,10 @@ test("OpenAPI route documents only the existing public form endpoints", async ()
   const document = await response.json();
   assert.equal(document.openapi, "3.1.0");
   assert.equal(document.info.title, "SismoSmart public form API");
-  assert.deepEqual(Object.keys(document.paths).sort(), ["/api/contact", "/api/waitlist"]);
+  assert.deepEqual(Object.keys(document.paths).sort(), ["/api/contact", "/api/research", "/api/waitlist"]);
   assert.equal(document.paths["/api/status"], undefined);
 
-  for (const pathItem of Object.values(document.paths)) {
+  for (const pathItem of [document.paths["/api/contact"], document.paths["/api/waitlist"]]) {
     assert.ok(pathItem.get);
     assert.ok(pathItem.post);
     assert.deepEqual(Object.keys(pathItem.get.responses).sort(), ["200", "503"]);
@@ -82,7 +82,11 @@ test("OpenAPI route documents only the existing public form endpoints", async ()
     );
   }
 
+  assert.equal(document.paths["/api/research"].get, undefined);
+  assert.deepEqual(Object.keys(document.paths["/api/research"].post.responses).sort(), ["200","400","403","408","409","413","415","429","503"]);
   const schemas = document.components.schemas;
+  assert.equal(schemas.ResearchRequest.properties.country.const,"TR");
+  assert.equal(schemas.ResearchRequest.properties.answers.properties.q4.type,"array");
   assert.equal(schemas.ContactRequest.additionalProperties, undefined);
   assert.equal(schemas.WaitlistRequest.additionalProperties, undefined);
   assert.deepEqual(schemas.ContactRequest.required.sort(), [

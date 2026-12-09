@@ -8,6 +8,7 @@ import {
 } from "./config.mjs";
 import { posixJoin, runRemoteCommand, withSftp } from "./helpers.mjs";
 import { validateCmsRuntimeConfiguration } from "./cms-runtime-contract.mjs";
+import { researchRuntimeKeys, validateResearchRuntimeConfiguration } from "../../src/lib/research/runtime.mjs";
 
 export const RUNTIME_ENV_MODE = "0600";
 
@@ -29,6 +30,7 @@ export const runtimeEnvKeys = Object.freeze([
   // so an environment without the secret keeps deploying and stays dark.
   "SENTRY_DSN",
   "WAITLIST_FORM_ENDPOINT",
+  ...researchRuntimeKeys,
 ]);
 
 function shellEscape(value) {
@@ -43,6 +45,7 @@ function serializeEnvValue(value) {
 
 export function buildRuntimeEnv(environment = process.env) {
   validateCmsRuntimeConfiguration(environment);
+  validateResearchRuntimeConfiguration(environment);
   const values = Object.fromEntries(
     runtimeEnvKeys
       .filter((key) => environment[key])
