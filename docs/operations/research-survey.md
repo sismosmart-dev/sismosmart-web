@@ -31,9 +31,10 @@ page layout is not a claim of complete anonymity.
    applicable recovery path before any schema changes. Apply
    [002_research_responses.sql](../../migrations/002_research_responses.sql)
    separately to the approved research database. No migration is executed
-   during application startup or deploy. Prefer a separate schema on the
-   existing MySQL/MariaDB service; do not use a CMS account, admin/root
-   account, or grant broad CMS access. The writer needs INSERT on the
+   during application startup or deploy. Use a separate schema on the
+   existing MySQL/MariaDB service. The runtime rejects the configured CMS
+   schema, CMS credentials, shared reader/writer passwords and admin/root
+   account names; actual account grants must still be verified. The writer needs INSERT on the
    research table and SELECT of submission_id/payload_hash for replay
    comparison. The reader requires only SELECT on the research table.
    Deletion, retention and recovery belong to separately authorized

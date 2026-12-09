@@ -73,6 +73,22 @@ test("activation requires valid complete notices, separate restricted identities
     assert.equal(getActiveResearch({...env,...patch}),null);
     assert.throws(()=>validateResearchRuntimeConfiguration({...env,...patch}),/RESEARCH_CONFIG_INCOMPLETE/);
   }
+  for (const malformed of [
+    {...notice,version:undefined},{...notice,version:null},{...notice,version:123},{...notice,version:["valid"]},
+    {...notice,closeAt:"2099-02-30T00:00:00Z"},
+  ]) {
+    const patched = {...env,RESEARCH_NOTICE_B64:Buffer.from(JSON.stringify(malformed)).toString("base64url")};
+    assert.equal(getActiveResearch(patched),null);
+    assert.throws(()=>validateResearchRuntimeConfiguration(patched),/RESEARCH_CONFIG_INCOMPLETE/);
+  }
+  for (const patch of [
+    {RESEARCH_DB_READ_PASSWORD:env.RESEARCH_DB_WRITE_PASSWORD},
+    {CMS_DB_NAME:env.RESEARCH_DB_NAME},
+    {CMS_DB_PASSWORD:env.RESEARCH_DB_WRITE_PASSWORD},
+  ]) {
+    assert.equal(getActiveResearch({...env,...patch}),null);
+    assert.throws(()=>validateResearchRuntimeConfiguration({...env,...patch}),/RESEARCH_CONFIG_INCOMPLETE/);
+  }
   const missingLocale={...notice,text:{en:copy.en}};
   assert.equal(getActiveResearch({...env,RESEARCH_NOTICE_B64:Buffer.from(JSON.stringify(missingLocale)).toString("base64url")}),null);
   assert.equal(getResearchDatabase("write",env).host,"localhost");

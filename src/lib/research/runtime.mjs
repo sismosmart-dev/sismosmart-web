@@ -12,8 +12,9 @@ export function getResearchNotice(env = process.env) {
     const encoded = env.RESEARCH_NOTICE_B64;
     if (!encoded || encoded.length > 100_000 || !/^[A-Za-z0-9_-]+$/.test(encoded)) return null;
     const data = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
-    if (!data || !/^[A-Za-z0-9._-]{1,64}$/.test(data.version) ||
+    if (!data || typeof data.version !== "string" || !/^[A-Za-z0-9._-]{1,64}$/.test(data.version) ||
       typeof data.closeAt !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(data.closeAt) || !Number.isFinite(Date.parse(data.closeAt)) ||
+      new Date(data.closeAt).toISOString() !== (data.closeAt.includes(".") ? data.closeAt : data.closeAt.replace(/Z$/, ".000Z")) ||
       !locales.every((locale) => typeof data.text?.[locale] === "string" &&
         data.text[locale].trim().length >= 100 && data.text[locale].length <= 8000)) return null;
     return { version: data.version, closeAt: data.closeAt, text: Object.fromEntries(locales.map(locale => [locale, data.text[locale]])) };
@@ -26,7 +27,9 @@ export function getResearchDatabase(role, env = process.env) {
   if (!name || !user || !password || !/^[A-Za-z0-9_]+$/.test(name) ||
     !/^[A-Za-z0-9_]+$/.test(user) || /^(root|admin|mysql)$/i.test(user) ||
     env.RESEARCH_DB_WRITE_USER === env.RESEARCH_DB_READ_USER ||
-    user === env.CMS_DB_USER) return null;
+    env.RESEARCH_DB_WRITE_PASSWORD === env.RESEARCH_DB_READ_PASSWORD ||
+    name === env.CMS_DB_NAME || user === env.CMS_DB_USER ||
+    password === env.CMS_DB_PASSWORD) return null;
   return { host: "localhost", port: 3306, database: name, user, password, timezone: "Z" };
 }
 export function validateResearchRuntimeConfiguration(env = process.env) {
