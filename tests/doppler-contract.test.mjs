@@ -240,6 +240,14 @@ test("runtime environment writer uses a strict allowlist and mode 0600", () => {
     "NEXT_PUBLIC_GTM_ID",
     "SENTRY_DSN",
     "WAITLIST_FORM_ENDPOINT",
+    "RESEARCH_ENABLED",
+    "RESEARCH_NOTICE_B64",
+    "RESEARCH_DB_NAME",
+    "RESEARCH_DB_WRITE_USER",
+    "RESEARCH_DB_WRITE_PASSWORD",
+    "RESEARCH_DB_READ_USER",
+    "RESEARCH_DB_READ_PASSWORD",
+    "RESEARCH_ADMIN_TOKEN",
   ]);
 
   const result = buildRuntimeEnv({
@@ -298,6 +306,6 @@ test("CMS read-only and write modes require complete safe local SQL configuratio
 test("both runtime deployment paths enforce the CMS preflight before writing credentials", () => {
   const prepare = readFileSync("scripts/deploy/prepare-standalone.mjs", "utf8");
   const runtime = readFileSync("scripts/deploy/runtime-env.mjs", "utf8");
-  assert.match(prepare, /WRITE_RUNTIME_ENV_FILE === "true"\) validateCmsRuntimeConfiguration\(process.env\)/);
+  assert.match(prepare, /WRITE_RUNTIME_ENV_FILE === "true"\) \{\s+validateCmsRuntimeConfiguration\(process.env\);\s+validateResearchRuntimeConfiguration\(process.env\);/);
   assert.match(runtime, /buildRuntimeEnv\(environment = process.env\) \{\s+validateCmsRuntimeConfiguration\(environment\)/);
 });

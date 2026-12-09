@@ -45,6 +45,16 @@ export const ENVIRONMENT_CONTRACT = Object.freeze({
   CMS_DB_PASSWORD: define("main", ["main"], "secret"),
   CMS_ADMIN_TOKEN: define("main", ["main"], "secret"),
 
+  // Disabled by default; isolated research storage and approved notice.
+  RESEARCH_ENABLED: define("main", ["main"], "policy"),
+  RESEARCH_NOTICE_B64: define("main", ["main"], "conditional"),
+  RESEARCH_DB_NAME: define("main", ["main"], "conditional"),
+  RESEARCH_DB_WRITE_USER: define("main", ["main"], "secret"),
+  RESEARCH_DB_WRITE_PASSWORD: define("main", ["main"], "secret"),
+  RESEARCH_DB_READ_USER: define("main", ["main"], "secret"),
+  RESEARCH_DB_READ_PASSWORD: define("main", ["main"], "secret"),
+  RESEARCH_ADMIN_TOKEN: define("main", ["main"], "secret"),
+
   CONTACT_FORM_ENDPOINT: define("main", ["main"], "conditional", true),
   FORM_FORWARD_AUTH_TOKEN: define("main", ["main"], "secret"),
   WAITLIST_FORM_ENDPOINT: define("main", ["main"], "conditional", true),
