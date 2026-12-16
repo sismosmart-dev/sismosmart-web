@@ -38,6 +38,7 @@ import {
   runMobileMenuFallbackScenario,
   runPilotApplicationJourney,
   runNavigationScenario,
+  runLanguageSuggestionScenario,
 } from "./browser-quality-interactions.mjs";
 import { runJourneyAnalyticsScenarios } from "./browser-quality-journey.mjs";
 import { publishBrowserQualityReport } from "./browser-quality-report.mjs";
@@ -113,6 +114,7 @@ export async function runBrowserQuality() {
             browser,
           }),
       ],
+      ["language-suggestion", () => runLanguageSuggestionScenario({ baseUrl: app.baseUrl, blockedExternalHosts, browser })],
       [
         "consent",
         () =>

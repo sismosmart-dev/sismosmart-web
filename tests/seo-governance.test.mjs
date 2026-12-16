@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import sitemap from "../src/app/sitemap.ts";
 import nextConfig from "../next.config.ts";
+import { browserPreferredLocale, suggestedLocale } from "../src/lib/browser-language.ts";
 import { getPageStructuredData } from "../src/lib/structured-data.ts";
 import robots from "../src/app/robots.ts";
 import { webManifest } from "../src/app/manifest-data.ts";
@@ -49,6 +50,45 @@ async function exists(relativePath) {
     return false;
   }
 }
+
+test("language suggestion respects browser order and prior explicit choice", () => {
+  const samples = [
+    [["tr-TR", "en-US"], "tr"],
+    [["es-MX", "es-ES"], "es"],
+    [["pt-BR"], "pt"],
+    [["id-ID"], "id"],
+    [["it-IT"], "it"],
+    [["en-GB", "tr-TR"], "en"],
+    [["de-DE", "tr-TR"], "tr"],
+    [["de-DE"], null],
+    [[], null],
+  ];
+  for (const [languages, expected] of samples) {
+    assert.equal(browserPreferredLocale(languages), expected);
+  }
+  assert.equal(suggestedLocale("en", "tr", ["es-ES"]), "tr");
+  assert.equal(suggestedLocale("en", "en", ["tr-TR"]), null);
+  assert.equal(suggestedLocale("en", "bad", ["tr-TR"]), "tr");
+  assert.equal(suggestedLocale("en", null, ["tr-TR"]), "tr");
+  assert.equal(suggestedLocale("en", null, ["en-US"]), null);
+  assert.equal(suggestedLocale("tr", "es", ["es-ES"]), null);
+});
+
+test("language suggestion cannot force redirects or hide localized pages", async () => {
+  const component = await read("src/components/language-suggestion.tsx");
+  const layout = await read("src/app/[locale]/(site)/layout.tsx");
+  const proxy = await read("src/proxy.ts");
+  const config = await nextConfig.redirects();
+  assert.match(component, /data-language-suggestion/);
+  assert.match(component, /currentLocale !== "en"/);
+  assert.match(component, /window\.location\.pathname/);
+  assert.match(component, /window\.localStorage/);
+  assert.match(layout, /<LanguageSuggestion currentLocale=\{locale\}/);
+  assert.match(layout, /data-locale-switch=\{entry\}/);
+  assert.doesNotMatch(component, /window\.location\.replace|window\.location\.assign|router\.replace/);
+  assert.doesNotMatch(proxy, /Accept-Language|geoip|geolocation/i);
+  assert.ok(config.some((item) => item.source === "/" && item.destination === "/en"));
+});
 
 test("root permanently redirects to the intentional default locale", async () => {
   const source = await read("src/app/(default)/page.tsx");
