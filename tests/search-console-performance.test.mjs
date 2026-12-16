@@ -378,7 +378,7 @@ test("generative AI requests use the new API scope, supported types and no depre
       startDate: "2026-05-18",
       endDate: "2026-05-18",
       type,
-      dimensions: ["date", "device"],
+      dimensions: type === "discover" ? ["date", "country"] : ["date", "device"],
     }).type, type);
   }
 });
@@ -386,6 +386,8 @@ test("generative AI requests use the new API scope, supported types and no depre
 test("generative AI requests reject unsupported queries, types and dates before credential access", () => {
   const base = { startDate: "2026-11-17", endDate: "2026-12-14" };
   assert.throws(() => buildGenerativeAiRequestBody({ ...base, type: "news" }), /type must/);
+  assert.throws(() => buildGenerativeAiRequestBody({ ...base, type: "discover", dimensions: ["device"] }), /cannot be grouped by device/);
+  assert.deepEqual(buildGenerativeAiRequestBody({ ...base, type: "discover", dimensions: ["country"] }).dimensions, ["country"]);
   assert.throws(() => buildGenerativeAiRequestBody({ ...base, dimensions: ["query"] }), /query is unavailable/);
   assert.throws(() => buildGenerativeAiRequestBody({ ...base, dimensions: ["page", "page"] }), /Unsupported/);
   assert.throws(() => buildGenerativeAiRequestBody({ ...base, startDate: "2026-05-17" }), /2026-05-18/);

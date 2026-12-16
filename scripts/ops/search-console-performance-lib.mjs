@@ -236,6 +236,9 @@ export function buildGenerativeAiRequestBody({
   if (!GENERATIVE_AI_SEARCH_TYPES.has(type)) {
     throw new Error("Generative AI type must be web, webMultimodal or discover");
   }
+  if (type === "discover" && dimensions.includes("device")) {
+    throw new Error("Discover performance cannot be grouped by device");
+  }
   if (!Array.isArray(dimensions) ||
       dimensions.some((dimension) => !GENERATIVE_AI_DIMENSIONS.has(dimension)) ||
       new Set(dimensions).size !== dimensions.length) {

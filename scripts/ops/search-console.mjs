@@ -328,10 +328,12 @@ async function queryGenerativeAiDataset(webmasters, site, period, type) {
       scope: "generativeAi",
       type,
     }),
-    querySearchAnalytics(webmasters, site, period.startDate, period.endDate, ["device"], {
-      scope: "generativeAi",
-      type,
-    }),
+    type === "discover"
+      ? Promise.resolve([])
+      : querySearchAnalytics(webmasters, site, period.startDate, period.endDate, ["device"], {
+          scope: "generativeAi",
+          type,
+        }),
   ]);
   return { totals, pages, countries, devices };
 }
