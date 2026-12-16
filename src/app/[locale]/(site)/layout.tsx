@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { BrandMark } from "@/components/brand-mark";
 import { CookieConsent } from "@/components/cookie-consent";
 import { MobileNavigation } from "@/components/mobile-navigation";
+import { LanguageSuggestion } from "@/components/language-suggestion";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { StructuredData } from "@/components/structured-data";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -176,6 +177,7 @@ export default async function LocaleLayout({
           </div>
         </header>
 
+        <LanguageSuggestion currentLocale={locale} />
         {children}
         <ScrollReveal />
         <CookieConsent locale={locale} />
