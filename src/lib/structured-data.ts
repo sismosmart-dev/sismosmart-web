@@ -127,40 +127,28 @@ export function getPageStructuredData(locale: Locale, pageKey: StaticPageKey, pa
 
   switch (pageKey) {
     case "product":
+      // SismoSmart is pre-launch without real public offers or reviews.
+      // A Product rich-result claim would be ineligible without fabricating
+      // purchase/review data. Describe the page and subject truthfully instead.
       return [
         breadcrumb(locale, pageKey, pages.product.title),
         {
           "@context": "https://schema.org",
-          "@type": "Product",
-          // A branded product name kept consistent across locales, rather than
-          // the page heading (which is "The device" in some languages). Brand
-          // and product names are not translated, so a single entity name is
-          // both correct and better for search/LLM entity consolidation.
-          name: `${siteConfig.name} seismic monitor`,
-          image: [
-            `${siteConfig.url}/images/device/sismosmart-device-hero.webp`,
-            `${siteConfig.url}/images/device/sismosmart-device-front.webp`,
-          ],
+          "@type": "WebPage",
+          name: pages.product.title,
           description: pages.product.description,
           url: absolutePath(locale, routeSegments.product),
-          category: "Seismic monitoring device",
-          brand: {
-            "@type": "Brand",
-            name: siteConfig.name,
+          inLanguage: locale,
+          about: {
+            "@type": "Thing",
+            name: `${siteConfig.name} pre-launch seismic monitoring device`,
+            description: pages.product.description,
+            url: absolutePath(locale, routeSegments.product),
+            image: [
+              `${siteConfig.url}/images/device/sismosmart-device-hero.webp`,
+              `${siteConfig.url}/images/device/sismosmart-device-front.webp`,
+            ],
           },
-          manufacturer: {
-            "@type": "Organization",
-            name: siteConfig.name,
-            url: siteConfig.url,
-          },
-          // The device specs shown on the page, restated as machine-readable
-          // properties. No price or rating: the product is pre-launch, and
-          // fabricating either would be misleading structured data.
-          additionalProperty: pages.product.specs.map((spec) => ({
-            "@type": "PropertyValue",
-            name: spec.label,
-            value: spec.value,
-          })),
         },
       ];
     case "howItWorks":

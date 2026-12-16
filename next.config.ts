@@ -47,6 +47,13 @@ const nextConfig: NextConfig = {
         permanent: true,
         basePath: false,
       },
+      // Historic unlocalized link still receives Googlebot requests. Point it
+      // directly at the canonical English route rather than returning 404.
+      {
+        source: "/how-it-works",
+        destination: "/en/how-it-works",
+        permanent: true,
+      },
     ];
   },
   output: "standalone",
