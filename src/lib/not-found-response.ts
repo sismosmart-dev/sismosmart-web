@@ -21,6 +21,7 @@ export function resolveInvalidPageLocale(pathname: string): Locale | null {
   if ([page, slug].some(segment => segment && /[.\/\\]/.test(segment))) return null;
   if (!isLocale(candidate)) return defaultLocale;
   if (!page) return null;
+  if (page === "research" && !slug) return null;
   if (page === "guides") {
     return (slug ? resolveDetailParams(candidate, slug) : resolveHubLocale(candidate)) ? null : candidate;
   }
