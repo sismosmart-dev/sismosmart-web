@@ -36,6 +36,13 @@ export const buildingSeismicMonitoringDeviceTr: GuideContent = {
       ],
     },
     {
+      heading: "Deprem ölçümü için ivmeölçer seçerken nelere bakılır?",
+      paragraphs: [
+        "Bir binanın hareketini kaydedecek ivmeölçer, ölçüm amacıyla birlikte değerlendirilmelidir: yüksek ivmede kırpılmadan ölçebildiği aralık, küçük titreşimlerdeki sensör gürültüsü, kullanılabilir frekans bant genişliği, saat doğruluğu, kalibrasyon ve sağlam montaj önemlidir. Yalnızca yüksek örnekleme hızı veya üç eksenli olması, mühendislik kalitesinde veri üretildiğini göstermez.",
+        "Tek bir kata sabitlenen sensör, deprem büyüklüğünü veya binanın tamamının durumunu değil, kurulduğu noktadaki ivmeyi kaydeder. Katlar arası tepkiyi karşılaştırmak için uygun sensör yerleşimi, ölçüm planı ve yetkin mühendis değerlendirmesi gerekir. İvme ölçümü tek başına yapısal güvenliği belgelemez.",
+      ],
+    },
+    {
       heading: "Sabit izlemenin alarmdan farkı",
       paragraphs: [
         "Alarm ya da bildirim sistemi, bir olay algılandığında veya beklendiğinde insanları uyarmak için tasarlanır. Sabit izleme cihazı ise belirli bir konumda olanı kaydeder ve verinin sonradan incelenmesini sağlar. Amaçları farklıdır: biri hemen alınacak önlemler için bilgi verir, diğeri olay sonrasında durumu anlamaya hizmet eder.",
@@ -84,11 +91,11 @@ export const buildingSeismicMonitoringDeviceTr: GuideContent = {
   relatedGuides: [
     "measuring-building-motion-after-earthquake",
     "seismic-sensor-placement",
-    "earthquake-app-vs-fixed-sensor",
+    "mems-accelerometers-seismic-monitoring",
   ],
   relatedGlossaryTerms: ["ivmeölçer", "güçlü hareket", "MEMS"],
   publishedAt: "2026-07-26",
-  updatedAt: "2026-07-26",
+  updatedAt: "2026-12-16",
   safetyNotice:
     "Bina izleme cihazı hareket verisi kaydeder. Binanın güvenli olduğunu belgelemez ve deprem sonrasında yetkili bir mühendisin incelemesinin yerini tutmaz.",
   cta: {

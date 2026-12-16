@@ -16,6 +16,7 @@ const productGuideKeys: readonly GuideTranslationKey[] = [
   "building-seismic-monitoring-device",
   "earthquake-app-vs-fixed-sensor",
   "seismic-sensor-placement",
+  "mems-accelerometers-seismic-monitoring",
 ] as const;
 
 export function ProductPage({ locale, pages }: { locale: Locale; pages?: RoutePagesCopy }) {
