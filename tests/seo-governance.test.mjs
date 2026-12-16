@@ -6,6 +6,8 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import sitemap from "../src/app/sitemap.ts";
+import nextConfig from "../next.config.ts";
+import { getPageStructuredData } from "../src/lib/structured-data.ts";
 import robots from "../src/app/robots.ts";
 import { webManifest } from "../src/app/manifest-data.ts";
 import { renderAgentPageMarkdown } from "../src/lib/markdown-content.ts";
@@ -55,6 +57,28 @@ test("root permanently redirects to the intentional default locale", async () =>
   assert.match(source, /defaultLocale/);
   assert.match(nextConfig, /destination:\s*basePath \? basePath\.concat\("\/en"\) : "\/en"[^}]*?permanent:\s*true/);
   assert.doesNotMatch(source, /Continue to SismoSmart/);
+});
+
+test("legacy unlocalized how-it-works points to the canonical English page", async () => {
+  const redirects = await nextConfig.redirects();
+  const legacy = redirects.find((redirect) => redirect.source === "/how-it-works");
+  assert.deepEqual(legacy, {
+    source: "/how-it-works",
+    destination: "/en/how-it-works",
+    permanent: true,
+  });
+});
+
+test("pre-launch product pages do not claim unavailable Product rich results", () => {
+  for (const locale of locales) {
+    const entries = getPageStructuredData(locale, "product");
+    assert.equal(entries.some((item) => item["@type"] === "Product"), false);
+    const page = entries.find((item) => item["@type"] === "WebPage");
+    assert.equal(page?.url, `${siteConfig.url}/${locale}/product`);
+    assert.equal(page?.inLanguage, locale);
+    assert.equal(page?.about?.["@type"], "Thing");
+    assert.match(page?.about?.name ?? "", /pre-launch/i);
+  }
 });
 
 test("canonical metadata and hreflang stay aligned for every locale and route", () => {
