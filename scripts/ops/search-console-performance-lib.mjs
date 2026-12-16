@@ -211,3 +211,105 @@ export function summarizePerformance({
     comparison,
   };
 }
+
+// Google Search Analytics generative AI support was introduced on 2026-12-09.
+// See https://developers.google.com/webmaster-tools/v1/searchanalytics/query.
+// This is a *reporting* scope, not an OAuth permission or a ChatGPT/Claude metric.
+const GENERATIVE_AI_START_DATE = "2026-05-18";
+const GENERATIVE_AI_SEARCH_TYPES = new Set(["web", "webMultimodal", "discover"]);
+const GENERATIVE_AI_DIMENSIONS = new Set(["page", "country", "device", "date"]);
+
+export function buildGenerativeAiRequestBody({
+  startDate,
+  endDate,
+  type = "web",
+  dimensions = [],
+}) {
+  const start = parseSearchConsoleDate(startDate, "startDate");
+  const end = parseSearchConsoleDate(endDate, "endDate");
+  if (start > end) {
+    throw new Error("startDate must be <= endDate");
+  }
+  if (start < GENERATIVE_AI_START_DATE) {
+    throw new Error("Generative AI data is only available from 2026-05-18");
+  }
+  if (!GENERATIVE_AI_SEARCH_TYPES.has(type)) {
+    throw new Error("Generative AI type must be web, webMultimodal or discover");
+  }
+  if (type === "discover" && dimensions.includes("device")) {
+    throw new Error("Discover performance cannot be grouped by device");
+  }
+  if (!Array.isArray(dimensions) ||
+      dimensions.some((dimension) => !GENERATIVE_AI_DIMENSIONS.has(dimension)) ||
+      new Set(dimensions).size !== dimensions.length) {
+    throw new Error("Unsupported Generative AI dimensions (query is unavailable)");
+  }
+  return {
+    startDate: start,
+    endDate: end,
+    type,
+    scope: "generativeAi",
+    dimensions,
+    rowLimit: 25000,
+  };
+}
+
+function normalizeGenerativeAiRows(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map((row) => {
+    const record = asRecord(row);
+    return {
+      key: extractKey(record),
+      clicks: toFiniteNumber(record.clicks),
+      impressions: toFiniteNumber(record.impressions),
+      ctrPercent: roundToTwoDecimals(toFiniteNumber(record.ctr) * 100),
+    };
+  });
+}
+
+function aiTotals(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  const record = asRecord(rows[0]);
+  return {
+    clicks: toFiniteNumber(record.clicks),
+    impressions: toFiniteNumber(record.impressions),
+    ctrPercent: roundToTwoDecimals(toFiniteNumber(record.ctr) * 100),
+  };
+}
+
+export function summarizeGenerativeAiPerformance({
+  current = {},
+  previous = null,
+  startDate,
+  endDate,
+  type = "web",
+}) {
+  const period = { startDate, endDate };
+  // Validate reporting semantics even when summarizing synthetic test data.
+  buildGenerativeAiRequestBody({ ...period, type });
+  const totals = aiTotals(current.totals);
+  const previousTotals = previous ? aiTotals(previous.totals) : null;
+  return {
+    period,
+    type,
+    scope: "generativeAi",
+    hasReportedRows: totals !== null,
+    totals,
+    topPages: sortTopList(normalizeGenerativeAiRows(current.pages)),
+    countries: sortTopList(normalizeGenerativeAiRows(current.countries)),
+    devices: sortTopList(normalizeGenerativeAiRows(current.devices)),
+    comparison: previous ? {
+      previousPeriod: getPreviousPerformancePeriod(startDate, endDate),
+      previousHasReportedRows: previousTotals !== null,
+      clicksDelta: totals && previousTotals
+        ? totals.clicks - previousTotals.clicks
+        : null,
+      impressionsDelta: totals && previousTotals
+        ? totals.impressions - previousTotals.impressions
+        : null,
+      ctrPointDelta: totals && previousTotals
+        ? roundToTwoDecimals(totals.ctrPercent - previousTotals.ctrPercent)
+        : null,
+    } : null,
+  };
+}

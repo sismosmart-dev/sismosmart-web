@@ -15,7 +15,9 @@ import { getGoogleAuthClient, GOOGLE_SCOPES } from "./google-auth.mjs";
 import {
   getPreviousPerformancePeriod,
   resolvePerformancePeriod,
+  summarizeGenerativeAiPerformance,
   summarizePerformance,
+  buildGenerativeAiRequestBody,
 } from "./search-console-performance-lib.mjs";
 
 const usage = getCommandUsage("ops:search-console", [
@@ -26,6 +28,7 @@ const usage = getCommandUsage("ops:search-console", [
   "submit-sitemap [site] [sitemapUrl]",
   "bootstrap-domain [domain] [--verify]",
   "performance [startDate] [endDate] [--compare]",
+  "performance-ai [startDate] [endDate] [--compare] [--type=web|webMultimodal|discover]",
 ]);
 
 function getClients(auth) {
@@ -236,13 +239,23 @@ async function querySearchAnalytics(
   startDate,
   endDate,
   dimensions,
+  requestOptions = {},
 ) {
   const requestBody = {
     startDate,
     endDate,
-    searchType: "web",
+    type: "web",
     rowLimit: 25000,
   };
+
+  if (requestOptions.scope === "generativeAi") {
+    Object.assign(requestBody, buildGenerativeAiRequestBody({
+      startDate,
+      endDate,
+      dimensions,
+      type: requestOptions.type,
+    }));
+  }
 
   if (dimensions.length > 0) {
     requestBody.dimensions = dimensions;
@@ -301,6 +314,67 @@ async function runPerformance(startDateArg, endDateArg, compare) {
   );
 }
 
+async function queryGenerativeAiDataset(webmasters, site, period, type) {
+  const [totals, pages, countries, devices] = await Promise.all([
+    querySearchAnalytics(webmasters, site, period.startDate, period.endDate, [], {
+      scope: "generativeAi",
+      type,
+    }),
+    querySearchAnalytics(webmasters, site, period.startDate, period.endDate, ["page"], {
+      scope: "generativeAi",
+      type,
+    }),
+    querySearchAnalytics(webmasters, site, period.startDate, period.endDate, ["country"], {
+      scope: "generativeAi",
+      type,
+    }),
+    type === "discover"
+      ? Promise.resolve([])
+      : querySearchAnalytics(webmasters, site, period.startDate, period.endDate, ["device"], {
+          scope: "generativeAi",
+          type,
+        }),
+  ]);
+  return { totals, pages, countries, devices };
+}
+
+async function runGenerativeAiPerformance(startDateArg, endDateArg, compare, typeArg) {
+  const period = resolvePerformancePeriod({
+    startDate: startDateArg,
+    endDate: endDateArg,
+  });
+  const type = typeArg || "web";
+  // Fail before touching credentials or sending queries for unsupported modes/dates.
+  buildGenerativeAiRequestBody({
+    ...period,
+    dimensions: [],
+    type,
+  });
+
+  const { client } = await getGoogleAuthClient([
+    "https://www.googleapis.com/auth/webmasters.readonly",
+  ]);
+  const { webmasters } = getClients(client);
+  const site = getSearchConsoleConfig().site;
+  const current = await queryGenerativeAiDataset(webmasters, site, period, type);
+  const shouldCompare = compare === true || compare === "true";
+  const previous = shouldCompare
+    ? await queryGenerativeAiDataset(
+        webmasters,
+        site,
+        getPreviousPerformancePeriod(period.startDate, period.endDate),
+        type,
+      )
+    : null;
+
+  printJson(summarizeGenerativeAiPerformance({
+    current,
+    previous,
+    type,
+    ...period,
+  }));
+}
+
 async function main() {
   const { positional, options } = parseCliArgs();
   const [command = "status", firstArg, secondArg] = positional;
@@ -326,6 +400,14 @@ async function main() {
       break;
     case "performance":
       await runPerformance(firstArg, secondArg, options.compare);
+      break;
+    case "performance-ai":
+      await runGenerativeAiPerformance(
+        firstArg,
+        secondArg,
+        options.compare,
+        options.type,
+      );
       break;
     case "help":
     case "--help":
