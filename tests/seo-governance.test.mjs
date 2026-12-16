@@ -274,6 +274,26 @@ test("sitemap detail guide alternates fail when EN slug is used for TR entry", (
   }
 });
 
+test("product and building-monitoring guides lead to the indexed technical MEMS guides", async () => {
+  const productComponent = await read("src/components/localized-pages/product-page.tsx");
+  assert.match(productComponent, /"mems-accelerometers-seismic-monitoring"/);
+  assert.match(productComponent, /<GuideLinks/);
+  for (const locale of guideLocales) {
+    const general = getGuideByTranslationKey(locale, "building-seismic-monitoring-device");
+    const technical = getGuideByTranslationKey(locale, "mems-accelerometers-seismic-monitoring");
+    assert.ok(general.relatedGuides.includes(technical.translationKey), locale + " related technical guide");
+    assert.equal(general.updatedAt, "2026-12-16");
+    assert.ok(general.sections.some((section) =>
+      section.heading.includes(locale === "en" ? "accelerometer" : "ivmeölçer")
+    ), locale + " factual sensor-selection section");
+    const technicalCanonical = `${siteConfig.url}${getGuideCanonicalPath(technical)}`;
+    assert.ok(sitemap().some((entry) => entry.url === technicalCanonical), technicalCanonical);
+  }
+  for (const locale of ["es", "id", "pt", "it"]) {
+    assert.ok(!sitemap().some((entry) => entry.url.includes(`/${locale}/guides/`)));
+  }
+});
+
 test("sitemap does not contain unsupported locale guide URLs", () => {
   const entries = sitemap();
   const unsupportedLocales = ["es", "id", "pt", "it"];
@@ -623,6 +643,7 @@ test("commercial pages use exact contextual guide translation-key sets", () => {
       "building-seismic-monitoring-device",
       "earthquake-app-vs-fixed-sensor",
       "seismic-sensor-placement",
+      "mems-accelerometers-seismic-monitoring",
     ],
   );
   assert.deepEqual(
