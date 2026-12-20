@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pin CI and release builds to Node.js 22.24.0, the 2026-12-07 Node.js 22 LTS security release (previously 22.23.5). The independently provisioned hosting runtime is unchanged.
+
 - Upgrade Next.js and `eslint-config-next` to 16.5.3 for the December 2026 Next.js security release (fixed in 16.5.2 and later), and raise the reviewed Next.js security floor to 16.5.2.
 
 - Document the protected, version-checked CMS editorial workflow and distinguish published database overrides from source-controlled fallback and visitor-facing acceptance.
