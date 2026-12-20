@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Upgrade Next.js and `eslint-config-next` to 16.5.3 for the December 2026 Next.js security release (fixed in 16.5.2 and later), and raise the reviewed Next.js security floor to 16.5.2.
+
 - Document the protected, version-checked CMS editorial workflow and distinguish published database overrides from source-controlled fallback and visitor-facing acceptance.
 
 - Align multilingual public product, pilot, investor, FAQ, security, about, and press copy with the technical claims register; remove stale 2026 delivery promises and undated commercial assumptions.
