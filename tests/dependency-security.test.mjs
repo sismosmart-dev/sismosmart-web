@@ -26,7 +26,7 @@ function atLeast(version, minimum) {
 }
 
 test("direct dependencies meet the reviewed high-severity security floor", () => {
-  assert.equal(atLeast(packageJson.dependencies.next, "16.4.5"), true);
+  assert.equal(atLeast(packageJson.dependencies.next, "16.5.2"), true);
   assert.equal(atLeast(packageJson.dependencies.sharp, "0.35.4"), true);
   assert.equal(atLeast(packageJson.dependencies.react, "19.2.8"), true);
   assert.equal(atLeast(packageJson.dependencies["react-dom"], "19.2.8"), true);
