@@ -55,7 +55,7 @@ test("Node runtime and package module mode remain aligned", () => {
 
   assert.match(pinnedNodeVersion, /^22\.\d+\.\d+$/);
   const [, minor, patch] = pinnedNodeVersion.split(".").map(Number);
-  assert.ok(minor > 23 || (minor === 23 && patch >= 5), "Node 22 security baseline");
+  assert.ok(minor > 24 || (minor === 24 && patch >= 0), "Node 22 security baseline");
   assert.equal(packageJson.type, "module");
   assert.equal(packageJson.engines.node, ">=22.13.0 <27");
 
