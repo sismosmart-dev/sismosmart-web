@@ -385,7 +385,7 @@ test("analytics observability uses canonical public config and fail-closed conse
   assert.match(quality, /NEXT_PUBLIC_ANALYTICS_ENABLED: "true"/);
   assert.ok(production.includes("vars.NEXT_PUBLIC_GA_ID"));
   assert.ok(!production.includes("secrets.NEXT_PUBLIC_GA_ID"));
-  assert.match(workflow, /dopplerhq\/secrets-fetch-action@451892f16195f9ac360e1a5bcbf0b5fd0e957534/);
+  assert.match(workflow, /dopplerhq\/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764/);
   assert.match(workflow, /secrets\.DOPPLER_TOKEN_PRD/);
   assert.match(workflow, /inject-env-vars: true/);
   assert.match(workflow, /node scripts\/ops\/check-fetched-doppler\.mjs main/);
@@ -1202,7 +1202,7 @@ test("Doppler connectivity preflight is single-token, manually dispatched, exact
   assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /EXPECTED_SHA.*ACTUAL_SHA/);
   assert.match(workflow, /secrets\.DOPPLER_TOKEN_PRD/);
-  assert.match(workflow, /dopplerhq\/secrets-fetch-action@451892f16195f9ac360e1a5bcbf0b5fd0e957534/);
+  assert.match(workflow, /dopplerhq\/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764/);
   assert.match(workflow, /check-fetched-doppler\.mjs main/);
   assert.doesNotMatch(workflow, /deploy:|ops:production-health|ssh|cpanel|curl|wget|npm ci|writeFile/);
   assert.match(workflow, /persist-credentials: false/);
