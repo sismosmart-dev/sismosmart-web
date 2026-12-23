@@ -84,6 +84,43 @@ test("Pulse-S branding uses shared geometry and no instance-specific SVG definit
   assert.ok(Buffer.byteLength(svg) < 2048);
 });
 
+test("the mark keeps blue hooks and a green wave on light and dark surfaces", () => {
+  // Stroke colours in drawing order: top hook, bottom hook, wave.
+  const strokes = (source) => [...source.matchAll(/<path d="[^"]*" stroke="(#[0-9a-f]{6})"/g)].map((match) => match[1]);
+  const onLight = ["#1d3f8f", "#1d3f8f", "#22a04a"];
+  const onDark = ["#5b8ff0", "#5b8ff0", "#22a04a"];
+  assert.deepEqual(strokes(readText("public/logo-symbol.svg")), onLight);
+  assert.deepEqual(strokes(readText("public/logo-horizontal.svg")), onLight);
+  assert.deepEqual(strokes(readText("public/logo-horizontal-inverse.svg")), onDark);
+  const card = readText("public/images/og/sismosmart-og.svg");
+  assert.deepEqual(strokes(card.match(/<!-- brand:start -->([\s\S]*?)<!-- brand:end -->/)?.[1] ?? ""), onDark);
+
+  // The themed inline mark reads the hook colour from CSS in all three theme blocks.
+  assert.match(readText("src/components/brand-mark.tsx"), /var\(--brand-hook\)/);
+  const tokens = [...readText("src/app/globals.css").matchAll(/--brand-hook: (#[0-9a-f]{6});/g)];
+  assert.deepEqual(tokens.map((match) => match[1]), [onLight[0], onDark[0], onDark[0]]);
+});
+
+test("downloadable horizontal logos do not depend on installed fonts", () => {
+  for (const file of ["public/logo-horizontal.svg", "public/logo-horizontal-inverse.svg"]) {
+    const svg = readText(file);
+    assert.doesNotMatch(svg, /<text|font-family/, file);
+    assert.match(svg, /<title>SismoSmart<\/title>/, file);
+  }
+});
+
+test("the Apple touch icon is opaque into its corners", async () => {
+  const { default: sharp } = await import("sharp");
+  const { data, info } = await sharp(path.join(rootDir, "public/images/icons/apple-touch-icon.png"))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const alpha = (x, y) => data[(y * info.width + x) * 4 + 3];
+  for (const [x, y] of [[0, 0], [179, 0], [0, 179], [179, 179]]) {
+    assert.equal(alpha(x, y), 255, `corner ${x},${y}`);
+  }
+});
+
 test("brand compatibility assets have exact dimensions and small transfer sizes", async () => {
   const { default: sharp } = await import("sharp");
   for (const [name, size, maxBytes] of [

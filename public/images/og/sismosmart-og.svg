@@ -10,7 +10,7 @@
     <path d="M760 322H801L829 262L864 403L897 322H932L968 322" stroke="#79DC83" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g>
-    <!-- brand:start --><g transform="translate(88 86) scale(1.1875)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 24C22 14 29 9 39 9H55" stroke="#eaf5ec" stroke-width="7.5"/><path d="M49 24H50C58 24 59 34 56 43C53 51 47 55 39 55H17" stroke="#7ebd85" stroke-width="7.5"/><path d="M8 33H22L26 39L33 20L38 44L44 29L48 33H52" stroke="#7ebd85" stroke-width="3.8"/></g></g><!-- brand:end -->
+    <!-- brand:start --><g transform="translate(88 86) scale(1.1875)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M16 22C16 14.82 21.82 9 29 9H49" stroke="#5b8ff0" stroke-width="7"/><path d="M48 42C48 49.18 42.18 55 35 55H15" stroke="#5b8ff0" stroke-width="7"/><path d="M7 32H19L23 38L29 20L35 44L41 26L45 32H57" stroke="#22a04a" stroke-width="3.8"/></g></g><!-- brand:end -->
     <text x="184" y="126" fill="#F6F9F4" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="700">SismoSmart</text>
     <text x="184" y="160" fill="#B7C6BB" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="5">EARTHQUAKE INTELLIGENCE</text>
   </g>
