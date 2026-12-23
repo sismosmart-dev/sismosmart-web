@@ -81,6 +81,7 @@ export async function runBrowserQuality() {
           baseUrl: app.baseUrl,
           blockedExternalHosts,
           browser,
+          colorScheme: scenario.colorScheme,
           key: scenario.key,
           locale: scenario.locale,
           routePath: scenario.path,
