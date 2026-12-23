@@ -5,7 +5,7 @@ import {
   normalizeCpanelHost,
   normalizeReleaseRetentionCount,
 } from "../scripts/deploy/config.mjs";
-import { getApplications } from "../scripts/deploy/helpers.mjs";
+import { describeNodeMajors, getApplications } from "../scripts/deploy/helpers.mjs";
 
 const baseConfig = {
   cpanelHost: "https://cpanel.example.com:2083",
@@ -113,4 +113,16 @@ test("application discovery uses SSH directly when cPanel is not configured", as
 
   assert.equal(fetchCalled, false);
   assert.deepEqual(applications, [{ source: "cloudlinux" }]);
+});
+
+test("host Node report names only the upgrade majors and their selector state", () => {
+  const payload = {
+    available_versions: {
+      22: { status: "enabled", base_dir: "/opt/example", users: { someone: {} } },
+      24: { status: "disabled" },
+    },
+  };
+  assert.equal(describeNodeMajors(payload), "24=disabled 26=absent");
+  assert.equal(describeNodeMajors({ available_versions: { 26: {} } }), "24=absent 26=listed");
+  assert.equal(describeNodeMajors({ available_versions: { 24: { status: "enabled\nleak" } } }), "24=listed 26=absent");
 });

@@ -14,7 +14,9 @@ import {
   toRemoteAbsolutePath,
 } from "./config.mjs";
 import {
+  describeNodeMajors,
   getApplications,
+  getNodeSelectorPayload,
   posixJoin,
   runLocalCommand,
   runRemoteCommand,
@@ -574,6 +576,9 @@ async function main() {
       logStep("Recording the previous symlink, Passenger registration, and webroot");
       context.previousRelease = await getCurrentRelease(config, remoteAppRoot);
       context.existingApp = await getCurrentApplication(config);
+      console.log(
+        `DEPLOY_HOST_NODE ${await getNodeSelectorPayload(config).then(describeNodeMajors, () => "unknown")}`,
+      );
 
       if (
         context.existingApp?.appRoot &&
