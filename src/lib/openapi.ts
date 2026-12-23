@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { researchRequestSchema } from "@/lib/research/questions";
 import { waitlistFormLimits } from "@/lib/waitlist-form-limits";
 import { contactFormLimits } from "@/lib/contact-form-limits";
 import {
@@ -123,6 +125,16 @@ function submissionOperation(
 export const openApiDocument = {
   components: {
     schemas: {
+      ResearchRequest: {
+        ...z.toJSONSchema(researchRequestSchema, { io: "input" }),
+        description: "Türkiye adult residential research only. Voluntary first participation, active notice version and distinct multiselect values required. None, unknown and decline must be selected alone. q5Text/q11Text must be nonempty only when the corresponding answer is text. Reuse the same submission ID and payload for a retry. Do not submit synthetic, automated or duplicate responses.",
+      },
+      ResearchError: {
+        type: "object",
+        additionalProperties: false,
+        required: ["ok", "code"],
+        properties: { ok: { const: false }, code: { type: "string", enum: ["RESEARCH_CLOSED","ORIGIN_FORBIDDEN","JSON_REQUIRED","RATE_LIMITED","INVALID_JSON","PAYLOAD_TOO_LARGE","REQUEST_BODY_TIMEOUT","VALIDATION_FAILED","NOTICE_CHANGED","RESEARCH_UNAVAILABLE","SUBMISSION_CONFLICT"] } },
+      },
       ContactRequest: {
         properties: {
           ...commonFormProperties,
@@ -232,6 +244,26 @@ export const openApiDocument = {
     "/api/contact": {
       get: statusOperation("contact"),
       post: submissionOperation("contact", "#/components/schemas/ContactRequest"),
+    },
+    "/api/research": {
+      post: {
+        operationId: "submitResidentialResearch",
+        summary: "Submit residential research responses while the study is open",
+        description: "The research page supplies the current notice version. Requests are limited to 16 KiB and a four-second body deadline. Success means durable insertion or an identical retry; closed or unconfigured research rejects submissions. This is not a contact, marketing or pilot form.",
+        tags: ["Forms"],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/ResearchRequest" } } } },
+        responses: {
+          "200": jsonResponse("Stored or identical replay.", "#/components/schemas/SuccessResponse"),
+          "400": jsonResponse("Invalid body or answers.", "#/components/schemas/ResearchError"),
+          "403": jsonResponse("Foreign origin.", "#/components/schemas/ResearchError"),
+          "408": jsonResponse("Body read deadline.", "#/components/schemas/ResearchError"),
+          "409": jsonResponse("Changed notice or conflicting submission.", "#/components/schemas/ResearchError"),
+          "413": jsonResponse("Oversized body.", "#/components/schemas/ResearchError"),
+          "415": jsonResponse("JSON required.", "#/components/schemas/ResearchError"),
+          "429": jsonResponse("Per-process abuse guard.", "#/components/schemas/ResearchError"),
+          "503": jsonResponse("Study closed or storage unavailable.", "#/components/schemas/ResearchError"),
+        },
+      },
     },
     "/api/waitlist": {
       get: statusOperation("waitlist"),

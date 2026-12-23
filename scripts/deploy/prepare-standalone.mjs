@@ -4,6 +4,7 @@ import path from "node:path";
 import { getConfig, logStep } from "./config.mjs";
 import { copyDirectory, resetDirectory } from "./helpers.mjs";
 import { validateCmsRuntimeConfiguration } from "./cms-runtime-contract.mjs";
+import { researchRuntimeKeys, validateResearchRuntimeConfiguration } from "../../src/lib/research/runtime.mjs";
 
 async function pathExists(targetPath) {
   try {
@@ -88,6 +89,7 @@ async function writeRuntimeEnvFile(rootPath) {
     "NEXT_PUBLIC_GTM_ID",
     "SENTRY_DSN",
     "WAITLIST_FORM_ENDPOINT",
+    ...researchRuntimeKeys,
   ];
 
   const lines = runtimeEnvKeys
@@ -107,7 +109,10 @@ async function writeRuntimeEnvFile(rootPath) {
 
 async function main() {
   const config = getConfig();
-  if (process.env.WRITE_RUNTIME_ENV_FILE === "true") validateCmsRuntimeConfiguration(process.env);
+  if (process.env.WRITE_RUNTIME_ENV_FILE === "true") {
+    validateCmsRuntimeConfiguration(process.env);
+    validateResearchRuntimeConfiguration(process.env);
+  }
   const deployRoot = path.resolve(config.localDeployRoot);
   const staticRoot = path.join(deployRoot, ".next", "static");
   const publicRoot = path.join(deployRoot, "public");
