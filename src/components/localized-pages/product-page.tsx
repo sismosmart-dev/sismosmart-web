@@ -103,7 +103,7 @@ export function ProductPage({ locale, pages }: { locale: Locale; pages?: RoutePa
               labels.pilotTitle,
             ].map((title, index) => (
               <article key={title} className="rounded-xl border border-border bg-surface-2 p-5">
-                <span className="text-sm font-semibold text-brand">0{index + 1}</span>
+                <span className="text-sm font-semibold text-fg">0{index + 1}</span>
                 <h3 className="mt-2 font-heading text-xl text-fg">{title}</h3>
                 <p className="mt-3 text-sm leading-6 text-fg-muted">
                   {labels.detailDescriptions[index]}
