@@ -122,7 +122,10 @@ test("host Node report names only the upgrade majors and their selector state", 
       24: { status: "disabled" },
     },
   };
-  assert.equal(describeNodeMajors(payload), "24=disabled 26=absent");
-  assert.equal(describeNodeMajors({ available_versions: { 26: {} } }), "24=absent 26=listed");
-  assert.equal(describeNodeMajors({ available_versions: { 24: { status: "enabled\nleak" } } }), "24=listed 26=absent");
+  assert.equal(describeNodeMajors(payload), "24=disabled 26=absent listed=2");
+  assert.equal(describeNodeMajors({ available_versions: { 26: {} } }), "24=absent 26=listed listed=1");
+  assert.equal(describeNodeMajors({ available_versions: { 24: { status: "enabled\nleak" } } }), "24=listed 26=absent listed=1");
+  // The selector may key versions by full release number.
+  assert.equal(describeNodeMajors({ available_versions: { "24.9.0": { status: "enabled" }, "240": {} } }), "24=enabled 26=absent listed=2");
+  assert.equal(describeNodeMajors({}), "unknown");
 });

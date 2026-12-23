@@ -196,13 +196,15 @@ function normalizeApplication(raw, config, source) {
 
 // Deploy logs are public: report only the upgrade candidates, never the raw selector output.
 export function describeNodeMajors(payload, majors = ["24", "26"]) {
-  return majors
-    .map((major) => {
-      const version = payload.available_versions?.[major];
-      if (!version) return `${major}=absent`;
-      return `${major}=${/^[a-z_]{1,20}$/.test(version.status ?? "") ? version.status : "listed"}`;
-    })
-    .join(" ");
+  const versions = Object.entries(payload.available_versions ?? {});
+  if (versions.length === 0) return "unknown";
+  const report = majors.map((major) => {
+    const match = versions.find(([key]) => key.split(".")[0] === major);
+    if (!match) return `${major}=absent`;
+    const status = match[1]?.status ?? "";
+    return `${major}=${/^[a-z_]{1,20}$/.test(status) ? status : "listed"}`;
+  });
+  return `${report.join(" ")} listed=${versions.length}`;
 }
 
 export async function getNodeSelectorPayload(config) {
