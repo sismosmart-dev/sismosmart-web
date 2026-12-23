@@ -21,7 +21,7 @@
     "dotenv": "^18.0.10",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
-    "googleapis": "^172.0.0",
+    "googleapis": "^191.0.0",
     "node-domexception": "file:vendor/node-domexception",
     "puppeteer-core": "25.19.0",
     "ssh2": "^1.17.0",
