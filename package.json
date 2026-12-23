@@ -23,7 +23,7 @@
     "eslint-config-next": "16.5.3",
     "googleapis": "^191.0.0",
     "node-domexception": "file:vendor/node-domexception",
-    "puppeteer-core": "25.19.0",
+    "puppeteer-core": "^26.3.0",
     "ssh2": "^1.17.0",
     "ssh2-sftp-client": "^12.1.1",
     "tailwindcss": "^4.3.3",
