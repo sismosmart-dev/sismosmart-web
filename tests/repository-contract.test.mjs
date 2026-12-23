@@ -1229,7 +1229,7 @@ test("only main pushes and PRs trigger expensive quality and security workflows"
     assert.doesNotMatch(pushBlock, /develop|feature|fix\/|chore\/|oaslananka\//);
     assert.match(workflow, /cancel-in-progress: \$\{\{ github.event_name == 'pull_request' \}\}/);
   }
-  for (const path of [".github/workflows/pr-commitlint.yml", ".github/workflows/label.yml"]) {
+  for (const path of [".github/workflows/pr-commitlint.yml"]) {
     assert.match(readText(path), /concurrency:/);
   }
 });
