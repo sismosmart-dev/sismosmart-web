@@ -157,8 +157,8 @@ test("machine-readable freshness dates reflect the current public content review
   const agentDiscovery = readText("src/lib/agent-discovery.ts");
   const structuredData = readText("src/lib/structured-data.ts");
 
-  assert.match(agentDiscovery, /agentContentLastUpdated = "2026-10-01"/);
-  assert.match(structuredData, /structuredDataModifiedDate = "2026-10-01"/);
+  assert.match(agentDiscovery, /agentContentLastUpdated = "2026-12-23"/);
+  assert.match(structuredData, /structuredDataModifiedDate = "2026-12-23"/);
 });
 
 test("English press metadata gives agents enough page context", () => {

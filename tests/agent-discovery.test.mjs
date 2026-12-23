@@ -437,3 +437,16 @@ test("Markdown index includes guide Markdown URLs for both hubs and all twelve d
   }
   assertPublicOutput(body);
 });
+
+test("security.txt points reporters at the published policy and carries an expiry", async () => {
+  const { GET } = await import("../src/app/.well-known/security.txt/route.ts");
+  const response = GET();
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+  const lines = (await response.text()).trim().split("\n");
+  assert.ok(lines.includes("Contact: https://github.com/sismosmart-dev/sismosmart-web/security/policy"));
+  assert.ok(lines.includes("Canonical: https://sismosmart.com/.well-known/security.txt"));
+  const expires = lines.filter((line) => line.startsWith("Expires: "));
+  assert.equal(expires.length, 1);
+  assert.match(expires[0], /^Expires: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+});

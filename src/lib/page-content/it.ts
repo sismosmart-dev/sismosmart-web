@@ -187,22 +187,27 @@ export const itPages: BaseRoutePagesCopy = {
       {
         title: "Dati che raccogliamo",
         description:
-          "Sul sito attivo: email di iscrizione, messaggi del modulo e preferenze cookie. I dati previsti per un pilota possono includere movimento, misure ambientali, stato e posizione approssimativa; le categorie esatte vengono documentate prima della raccolta.",
+          "Nei moduli di contatto, pilota e aggiornamenti: ciò che scrivi (come nome, email, organizzazione, ruolo, paese, dati dell'edificio e messaggio), la pagina e la lingua di invio, i parametri di campagna se presenti nel link e l'ora di ricezione. Per limitare gli abusi, il tuo indirizzo IP resta brevemente nella memoria del server. Le preferenze di tema, lingua e privacy sono salvate nel tuo browser. I dati previsti per un pilota possono includere movimento, misure ambientali, stato e posizione approssimativa; le categorie esatte vengono documentate prima della raccolta.",
       },
       {
         title: "Per cosa li usiamo",
         description:
-          "I dati attuali del sito sono usati per rispondere ai messaggi, gestire candidature pilota e inviare comunicazioni consentite. Le finalità dei futuri dati del dispositivo vengono definite nell'accordo prima della raccolta.",
+          "Usiamo i dati attuali del sito per rispondere ai messaggi, gestire candidature pilota, inviare comunicazioni consentite, erogare e proteggere il sito, correggere errori e, se accetti, misurare l'uso delle pagine. Le finalità dei futuri dati del dispositivo vengono definite nell'accordo prima della raccolta.",
+      },
+      {
+        title: "Analisi e cookie",
+        description:
+          "Se scegli Accetta, carichiamo Google Tag Manager, Google Analytics e Microsoft Clarity. Usano cookie e registrano visualizzazioni, clic, scorrimento e altre interazioni; Clarity può mostrare una visita come replay della sessione o mappa di calore. Se scegli Solo necessari, non li carichiamo. Indipendentemente da questa scelta, Cloudflare Web Analytics misura visite e prestazioni delle pagine senza cookie. Puoi cambiare scelta da Preferenze privacy, in fondo alla pagina.",
       },
       {
         title: "Con chi li condividiamo",
         description:
-          "Gli invii dei moduli possono passare dal provider configurato. Processori, luoghi di trattamento, trasferimenti e conservazione dei futuri dati del dispositivo vengono definiti prima del pilota. Non vendiamo dati personali a terzi.",
+          "Gli invii dei moduli sono inoltrati al fornitore di moduli configurato. Un fornitore di hosting esegue il sito e Cloudflare lo distribuisce e protegge. Google e Microsoft forniscono gli strumenti di analisi sopra indicati. Sentry riceve segnalazioni di errori e prestazioni del server, configurate per escludere cookie, intestazioni, corpo delle richieste e parametri di query. Questi fornitori possono trattare dati fuori dalla Turchia e dall'Unione Europea. Non vendiamo dati personali a terzi per pubblicità o altri fini. Processori, luoghi di trattamento, trasferimenti e conservazione dei futuri dati del dispositivo vengono definiti prima del pilota.",
       },
       {
         title: "I tuoi diritti",
         description:
-          "Puoi accedere, correggere, cancellare o esportare i tuoi dati. Per KVKK e GDPR scrivi a info@sismosmart.com.",
+          "Puoi chiedere di accedere, correggere, cancellare o esportare i tuoi dati, opporti al loro uso e revocare il consenso. Per KVKK e GDPR scrivi a info@sismosmart.com. Puoi anche presentare reclamo all'autorità di protezione dei dati.",
       },
     ],
   },

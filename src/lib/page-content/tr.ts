@@ -263,22 +263,27 @@ export const trPages: BaseRoutePagesCopy = {
       {
         title: "Topladığımız veriler",
         description:
-          "Canlı web sitesinde: bültene kaydolduğunuz e-posta adresi, iletişim formunda verdiğiniz bilgiler ve çerez tercihleriniz. Planlanan pilot cihaz verisi hareket ve çevresel ölçümleri, cihaz durumu ve yaklaşık konumu içerebilir; kesin veri kategorileri toplamadan önce belgelenir.",
+          "İletişim, pilot ve duyuru formlarında: yazdığınız bilgiler (ad, e-posta, kurum, görev, ülke, bina bilgileri ve mesaj gibi), formu gönderdiğiniz sayfa ve dil, bağlantıda varsa kampanya parametreleri ve gönderim zamanı. Kötüye kullanımı sınırlamak için IP adresiniz sunucu belleğinde kısa süre tutulur. Tema, dil ve gizlilik tercihleriniz tarayıcınızda saklanır. Planlanan pilot cihaz verisi hareket ve çevresel ölçümleri, cihaz durumu ve yaklaşık konumu içerebilir; kesin veri kategorileri toplamadan önce belgelenir.",
       },
       {
         title: "Ne için kullanıyoruz",
         description:
-          "Mevcut web sitesi verisini mesajlara yanıt vermek, pilot başvurularını değerlendirmek ve onay verdiğiniz duyuruları göndermek için kullanıyoruz. Gelecekteki cihaz verisinin amaçları pilot veri toplamadan önce anlaşmada tanımlanır.",
+          "Mevcut web sitesi verisini mesajlara yanıt vermek, pilot başvurularını değerlendirmek, onay verdiğiniz duyuruları göndermek, siteyi sunmak ve korumak, hataları gidermek ve kabul ederseniz sayfaların nasıl kullanıldığını ölçmek için kullanıyoruz. Gelecekteki cihaz verisinin amaçları pilot veri toplamadan önce anlaşmada tanımlanır.",
+      },
+      {
+        title: "Analitik ve çerezler",
+        description:
+          "Kabul et seçeneğini seçerseniz Google Tag Manager, Google Analytics ve Microsoft Clarity yüklenir. Bu araçlar çerez kullanır; sayfa görüntüleme, tıklama, kaydırma ve diğer etkileşimleri kaydeder. Clarity bir ziyareti oturum tekrarı veya ısı haritası olarak gösterebilir. Sadece zorunlu seçeneğinde bunları yüklemeyiz. Bu tercihten bağımsız olarak Cloudflare Web Analytics, ziyaretleri ve sayfa performansını çerez kullanmadan ölçer. Tercihinizi sayfanın altındaki Gizlilik tercihleri bağlantısından değiştirebilirsiniz.",
       },
       {
         title: "Kimlerle paylaşıyoruz",
         description:
-          "Form gönderimleri yapılandırılmış form sağlayıcısından geçebilir. Gelecekteki cihaz işleyicileri, işleme yerleri, aktarımlar ve saklama süresi pilot verisi toplanmadan önce belirlenir. Kişisel veriyi reklam veya satış amacıyla üçüncü taraflara aktarmıyoruz.",
+          "Form gönderimleri yapılandırdığımız form sağlayıcısına iletilir. Siteyi bir barındırma sağlayıcısı çalıştırır; Cloudflare siteyi ulaştırır ve korur. Yukarıdaki analitik araçları Google ve Microsoft sağlar. Sentry; çerezler, istek başlıkları, istek gövdeleri ve adres sorgu parametreleri dışarıda bırakılacak şekilde ayarlanmış sunucu hata ve performans raporlarını alır. Bu sağlayıcılar verileri Türkiye ve Avrupa Birliği dışında işleyebilir. Kişisel veriyi reklam veya başka bir amaçla üçüncü taraflara satmıyoruz. Gelecekteki cihaz işleyicileri, işleme yerleri, aktarımlar ve saklama süresi pilot verisi toplanmadan önce belirlenir.",
       },
       {
         title: "Haklarınız",
         description:
-          "Verilerinize erişme, düzeltme, silme ve taşıma haklarınız var. KVKK ve GDPR kapsamındaki talepleriniz için info@sismosmart.com adresine yazabilirsiniz.",
+          "Verilerinize erişme, düzeltme, silme ve taşıma talebinde bulunabilir, kullanımına itiraz edebilir ve onayınızı geri çekebilirsiniz. KVKK ve GDPR kapsamındaki talepleriniz için info@sismosmart.com adresine yazabilirsiniz. Veri koruma otoritesine şikâyette bulunma hakkınız da vardır.",
       },
     ],
   },
