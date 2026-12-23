@@ -194,15 +194,29 @@ function normalizeApplication(raw, config, source) {
   };
 }
 
-export async function getNodeSelectorApplications(config) {
+// Deploy logs are public: report only the upgrade candidates, never the raw selector output.
+export function describeNodeMajors(payload, majors = ["24", "26"]) {
+  return majors
+    .map((major) => {
+      const version = payload.available_versions?.[major];
+      if (!version) return `${major}=absent`;
+      return `${major}=${/^[a-z_]{1,20}$/.test(version.status ?? "") ? version.status : "listed"}`;
+    })
+    .join(" ");
+}
+
+export async function getNodeSelectorPayload(config) {
   const { stdout } = await runRemoteCommand(
     config,
     `cloudlinux-selector get --json --interpreter nodejs --user ${shellEscape(
       config.sshUser,
     )}`,
   );
+  return JSON.parse(stdout.trim());
+}
 
-  const payload = JSON.parse(stdout.trim());
+export async function getNodeSelectorApplications(config) {
+  const payload = await getNodeSelectorPayload(config);
   const applications = [];
 
   for (const [version, versionData] of Object.entries(
