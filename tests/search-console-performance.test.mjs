@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  buildGenerativeAiRequestBody,
   getPreviousPerformancePeriod,
   isBrandQuery,
   normalizeSearchConsoleRows,
   parseSearchConsoleDate,
   resolvePerformancePeriod,
   summarizePerformance,
+  summarizeGenerativeAiPerformance,
 } from "../scripts/ops/search-console-performance-lib.mjs";
 
 const emptyDataset = () => ({
@@ -355,4 +357,99 @@ test("summarizePerformance returns only the documented safe summary shape", () =
     JSON.stringify(result),
     /must-not-survive|authorization|credentials|private-property/,
   );
+});
+
+test("generative AI requests use the new API scope, supported types and no deprecated searchType", () => {
+  const config = buildGenerativeAiRequestBody({
+    startDate: "2026-11-17",
+    endDate: "2026-12-14",
+    dimensions: ["page"],
+  });
+  assert.deepEqual(config, {
+    startDate: "2026-11-17",
+    endDate: "2026-12-14",
+    type: "web",
+    scope: "generativeAi",
+    dimensions: ["page"],
+    rowLimit: 25000,
+  });
+  for (const type of ["web", "webMultimodal", "discover"]) {
+    assert.equal(buildGenerativeAiRequestBody({
+      startDate: "2026-05-18",
+      endDate: "2026-05-18",
+      type,
+      dimensions: type === "discover" ? ["date", "country"] : ["date", "device"],
+    }).type, type);
+  }
+});
+
+test("generative AI requests reject unsupported queries, types and dates before credential access", () => {
+  const base = { startDate: "2026-11-17", endDate: "2026-12-14" };
+  assert.throws(() => buildGenerativeAiRequestBody({ ...base, type: "news" }), /type must/);
+  assert.throws(() => buildGenerativeAiRequestBody({ ...base, type: "discover", dimensions: ["device"] }), /cannot be grouped by device/);
+  assert.deepEqual(buildGenerativeAiRequestBody({ ...base, type: "discover", dimensions: ["country"] }).dimensions, ["country"]);
+  assert.throws(() => buildGenerativeAiRequestBody({ ...base, dimensions: ["query"] }), /query is unavailable/);
+  assert.throws(() => buildGenerativeAiRequestBody({ ...base, dimensions: ["page", "page"] }), /Unsupported/);
+  assert.throws(() => buildGenerativeAiRequestBody({ ...base, startDate: "2026-05-17" }), /2026-05-18/);
+  assert.throws(() => buildGenerativeAiRequestBody({ ...base, startDate: "2026-12-30" }), /startDate must/);
+});
+
+test("generative AI summary never invents position, queries or confidential fields", () => {
+  const malicious = {
+    keys: ["https://sismosmart.com/en/product"],
+    clicks: 3,
+    impressions: 100,
+    ctr: 0.03,
+    position: 2,
+    authClient: { credentials: "must-not-survive" },
+    headers: { authorization: "must-not-survive" },
+  };
+  const data = summarizeGenerativeAiPerformance({
+    current: { totals: [malicious], pages: [malicious], countries: [], devices: [] },
+    previous: { totals: [{ clicks: 1, impressions: 50, ctr: 0.02 }] },
+    startDate: "2026-11-17",
+    endDate: "2026-12-14",
+    type: "webMultimodal",
+  });
+  assert.deepEqual(data.totals, { clicks: 3, impressions: 100, ctrPercent: 3 });
+  assert.deepEqual(data.topPages, [
+    { key: "https://sismosmart.com/en/product", clicks: 3, impressions: 100, ctrPercent: 3 },
+  ]);
+  assert.deepEqual(data.comparison, {
+    previousPeriod: { startDate: "2026-10-20", endDate: "2026-11-16" },
+    previousHasReportedRows: true,
+    clicksDelta: 2,
+    impressionsDelta: 50,
+    ctrPointDelta: 1,
+  });
+  assert.doesNotMatch(JSON.stringify(data), /position|query|must-not-survive|credentials|authorization/i);
+});
+
+test("no generative AI rows are explicitly unavailable, never reported as a fabricated zero", () => {
+  const report = summarizeGenerativeAiPerformance({
+    current: { totals: [], pages: [], countries: [], devices: [] },
+    previous: { totals: [{ clicks: 10, impressions: 500, ctr: 0.02 }] },
+    startDate: "2026-11-17",
+    endDate: "2026-12-14",
+  });
+  assert.equal(report.hasReportedRows, false);
+  assert.equal(report.totals, null);
+  assert.deepEqual(report.topPages, []);
+  assert.equal(report.comparison.previousHasReportedRows, true);
+  assert.equal(report.comparison.clicksDelta, null);
+  assert.equal(report.comparison.impressionsDelta, null);
+  assert.equal(report.comparison.ctrPointDelta, null);
+});
+
+test("generative AI report comparison keeps absent previous observations unknown", () => {
+  const report = summarizeGenerativeAiPerformance({
+    current: { totals: [{ clicks: 0, impressions: 5, ctr: 0 }], pages: [] },
+    previous: { totals: [], pages: [] },
+    startDate: "2026-11-17",
+    endDate: "2026-12-14",
+  });
+  assert.equal(report.hasReportedRows, true);
+  assert.equal(report.totals.impressions, 5);
+  assert.equal(report.comparison.previousHasReportedRows, false);
+  assert.equal(report.comparison.impressionsDelta, null);
 });

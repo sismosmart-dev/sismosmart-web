@@ -55,7 +55,7 @@ test("Node runtime and package module mode remain aligned", () => {
 
   assert.match(pinnedNodeVersion, /^22\.\d+\.\d+$/);
   const [, minor, patch] = pinnedNodeVersion.split(".").map(Number);
-  assert.ok(minor > 23 || (minor === 23 && patch >= 5), "Node 22 security baseline");
+  assert.ok(minor > 24 || (minor === 24 && patch >= 0), "Node 22 security baseline");
   assert.equal(packageJson.type, "module");
   assert.equal(packageJson.engines.node, ">=22.13.0 <27");
 
@@ -385,7 +385,7 @@ test("analytics observability uses canonical public config and fail-closed conse
   assert.match(quality, /NEXT_PUBLIC_ANALYTICS_ENABLED: "true"/);
   assert.ok(production.includes("vars.NEXT_PUBLIC_GA_ID"));
   assert.ok(!production.includes("secrets.NEXT_PUBLIC_GA_ID"));
-  assert.match(workflow, /dopplerhq\/secrets-fetch-action@451892f16195f9ac360e1a5bcbf0b5fd0e957534/);
+  assert.match(workflow, /dopplerhq\/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764/);
   assert.match(workflow, /secrets\.DOPPLER_TOKEN_PRD/);
   assert.match(workflow, /inject-env-vars: true/);
   assert.match(workflow, /node scripts\/ops\/check-fetched-doppler\.mjs main/);
@@ -1029,7 +1029,10 @@ test("Search Analytics request keeps siteUrl top-level and only safe fields in r
   const block = source.slice(start, end);
 
   assert.match(block, /const requestBody = \{/);
-  assert.match(block, /searchType:\s*"web"/);
+  assert.match(block, /type:\s*"web"/);
+  assert.doesNotMatch(block, /searchType:/);
+  assert.match(block, /requestOptions\.scope === "generativeAi"/);
+  assert.match(block, /buildGenerativeAiRequestBody\(/);
   assert.match(block, /rowLimit:\s*25000/);
   assert.match(
     block,
@@ -1061,7 +1064,8 @@ test("Search Console performance requests totals, query, page, and country datas
 test("Search Console performance path resolves safe dates, optional comparison, and prints only summary", () => {
   const source = readText("scripts/ops/search-console.mjs");
   const start = source.indexOf("async function runPerformance(");
-  const end = source.indexOf("\nasync function main()", start);
+  const end = source.indexOf("\nasync function queryGenerativeAiDataset(", start);
+  assert.ok(start >= 0 && end > start, "legacy performance block must be found");
   const block = source.slice(start, end);
 
   assert.match(block, /resolvePerformancePeriod\(\{/);
@@ -1073,6 +1077,21 @@ test("Search Console performance path resolves safe dates, optional comparison, 
     /sites\.add|sitemaps\.submit|webResource|urlInspection|indexing|writeFile|appendFile/i,
   );
   assert.doesNotMatch(block, /authMode|rawResponse|headers|credentials|token/i);
+});
+
+test("Search Console generative AI request is read-only and excludes unavailable query/position", () => {
+  const source = readText("scripts/ops/search-console.mjs");
+  const start = source.indexOf("async function queryGenerativeAiDataset(");
+  const end = source.indexOf("\nasync function main()", start);
+  assert.ok(start >= 0 && end > start);
+  const block = source.slice(start, end);
+  assert.match(block, /scope: "generativeAi"/);
+  assert.match(block, /\["page"\]/);
+  assert.match(block, /\["country"\]/);
+  assert.match(block, /\["device"\]/);
+  assert.doesNotMatch(block, /\["query"\]|searchType:|sites\.add|sitemaps\.submit|webResource|urlInspection|writeFile|appendFile/);
+  assert.match(block, /webmasters\.readonly/);
+  assert.match(block, /summarizeGenerativeAiPerformance/);
 });
 
 test("Search Console performance documentation preserves the Doppler and privacy boundary", () => {
@@ -1183,7 +1202,7 @@ test("Doppler connectivity preflight is single-token, manually dispatched, exact
   assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /EXPECTED_SHA.*ACTUAL_SHA/);
   assert.match(workflow, /secrets\.DOPPLER_TOKEN_PRD/);
-  assert.match(workflow, /dopplerhq\/secrets-fetch-action@451892f16195f9ac360e1a5bcbf0b5fd0e957534/);
+  assert.match(workflow, /dopplerhq\/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764/);
   assert.match(workflow, /check-fetched-doppler\.mjs main/);
   assert.doesNotMatch(workflow, /deploy:|ops:production-health|ssh|cpanel|curl|wget|npm ci|writeFile/);
   assert.match(workflow, /persist-credentials: false/);
@@ -1210,7 +1229,7 @@ test("only main pushes and PRs trigger expensive quality and security workflows"
     assert.doesNotMatch(pushBlock, /develop|feature|fix\/|chore\/|oaslananka\//);
     assert.match(workflow, /cancel-in-progress: \$\{\{ github.event_name == 'pull_request' \}\}/);
   }
-  for (const path of [".github/workflows/pr-commitlint.yml", ".github/workflows/label.yml"]) {
+  for (const path of [".github/workflows/pr-commitlint.yml"]) {
     assert.match(readText(path), /concurrency:/);
   }
 });

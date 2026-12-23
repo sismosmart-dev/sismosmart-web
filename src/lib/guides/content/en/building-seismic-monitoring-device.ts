@@ -36,6 +36,13 @@ export const buildingSeismicMonitoringDeviceEn: GuideContent = {
       ],
     },
     {
+      heading: "Choosing an accelerometer for earthquake monitoring",
+      paragraphs: [
+        "An accelerometer used to record building motion must be evaluated against the motion of interest: acceleration range before clipping, sensor noise during weak vibration, usable bandwidth, clock accuracy, calibration and mounting. A high sample rate or three-axis label alone does not establish engineering-quality data.",
+        "A sensor fixed to one floor records acceleration at that location, not the earthquake magnitude or the condition of the entire building. Comparing response between floors requires a measurement plan, appropriate sensor placement and qualified interpretation. An accelerometer reading cannot certify structural safety.",
+      ],
+    },
+    {
       heading: "How fixed monitoring differs from an alarm",
       paragraphs: [
         "An alarm or notification system is designed to alert people when shaking is detected or predicted. A fixed monitoring device focuses on recording what actually happened at a known location so the data can be reviewed afterward. The two serve different purposes: one informs immediate action, while the other supports post-event understanding.",
@@ -84,11 +91,11 @@ export const buildingSeismicMonitoringDeviceEn: GuideContent = {
   relatedGuides: [
     "measuring-building-motion-after-earthquake",
     "seismic-sensor-placement",
-    "earthquake-app-vs-fixed-sensor",
+    "mems-accelerometers-seismic-monitoring",
   ],
   relatedGlossaryTerms: ["accelerometer", "strong motion", "MEMS"],
   publishedAt: "2026-07-26",
-  updatedAt: "2026-07-26",
+  updatedAt: "2026-12-16",
   safetyNotice:
     "A building monitoring device records motion data. It does not certify that a building is safe, and it does not replace review by a qualified engineer after an earthquake.",
   cta: {

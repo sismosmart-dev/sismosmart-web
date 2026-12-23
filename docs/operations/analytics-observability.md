@@ -177,3 +177,20 @@ If analytics or consent behavior regresses:
 3. Roll back the production release through the transactional deploy workflow if the defect is application-side.
 4. Restore the previous `config/analytics.json` or reviewed `main` key ownership through the appropriate rollback path; do not copy individual credentials back into GitHub.
 5. Re-run `Analytics Observability` before re-enabling analytics.
+
+
+### Generative AI performance (Search Console API, December 2026)
+
+Google introduced the read-only Search Analytics reporting scope `generativeAi` on 2026-12-09. This is a **request-body scope** and does not require changing OAuth permissions or enabling a new billable service. To inspect Google Search generative AI features (AI Overviews and AI Mode), run the existing authorized Doppler-bounded CLI manually:
+
+```bash
+npm run ops:search-console -- performance-ai [startDate] [endDate] [--compare] [--type=web|webMultimodal|discover]
+```
+
+- Defaults to the same finalized 28-day period as `performance`; `--compare` reports the preceding equal-length period. Supported types: `web` (default), `webMultimodal`, `discover`. History starts 2026-05-18.
+- Queries are **read-only** (`webmasters.readonly`), with `scope: generativeAi` and `type` (not deprecated `searchType`). Data is aggregated by property, page, country and, for Web/Web multimodal only, device. Google disallows device grouping in Discover. Query strings and average position **are not provided** by Google's generative AI endpoint.
+- A successful API response with no rows is shown as `hasReportedRows: false`, `totals: null`, and null deltas rather than inventing a measured zero. Lack of rows is not a claim that any other assistant did not mention the site. On authentication/API failure, the command fails; it must not convert failures into empty data.
+- These metrics are about **Google Search's generative AI features only**. They do **not** measure external ChatGPT, Claude, Gemini app recommendations or rankings, and do not guarantee search inclusion. `llms.txt` is not a special Google ranking signal.
+- Do not add recurring triggers to the existing privileged `Analytics Observability` workflow or move Doppler bootstrap secrets to a scheduled job. The existing user-side, read-only weekly SEO monitoring may use this command when an authorized, compatible runtime is available; no automatic production or credential changes are authorized by this CLI.
+
+Official source: https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms and https://developers.google.com/webmaster-tools/v1/searchanalytics/query.

@@ -70,6 +70,99 @@ export async function runNavigationScenario({
   }
 }
 
+/**
+ * Test the optional browser-language hint in the real built app. The root and
+ * direct localized URLs must remain stable: no geo-IP or browser-language
+ * redirect is allowed to hide pages from crawlers or from user choice.
+ */
+export async function runLanguageSuggestionScenario({
+  baseUrl,
+  blockedExternalHosts,
+  browser,
+  preparePageImpl = preparePage,
+  screenshotFailureImpl = screenshotFailure,
+}) {
+  const page = await preparePageImpl(browser, blockedExternalHosts, {
+    height: 900,
+    width: 1440,
+  });
+  try {
+    await page.evaluateOnNewDocument(() => {
+      Object.defineProperty(navigator, "languages", {
+        configurable: true,
+        get: () => ["tr-TR", "en-US"],
+      });
+      Object.defineProperty(navigator, "language", {
+        configurable: true,
+        get: () => "tr-TR",
+      });
+    });
+    await page.goto(`${baseUrl}/en`, { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => {
+      localStorage.removeItem("sismosmart-language-preference");
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector('[data-language-suggestion="tr"]', {
+      visible: true,
+      timeout: 15_000,
+    });
+    if (new URL(page.url()).pathname !== "/en") {
+      throw new Error("Browser-language hint redirected the English page.");
+    }
+
+    await page.click('[data-language-suggestion="tr"] button');
+    await page.waitForFunction(
+      () => !document.querySelector("[data-language-suggestion]"),
+      { timeout: 5_000 },
+    );
+    const chosenEnglish = await page.evaluate(
+      () => localStorage.getItem("sismosmart-language-preference"),
+    );
+    if (chosenEnglish !== "en") {
+      throw new Error("Explicit English choice was not remembered.");
+    }
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector("main#content");
+    await page.evaluate(() => localStorage.removeItem("sismosmart-language-preference"));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector('[data-language-suggestion="tr"]', {
+      visible: true,
+      timeout: 15_000,
+    });
+
+    await Promise.all([
+      page.waitForFunction(() => window.location.pathname === "/tr", {
+        timeout: 15_000,
+      }),
+      page.click('[data-language-suggestion="tr"] a'),
+    ]);
+    const preference = await page.evaluate(
+      () => localStorage.getItem("sismosmart-language-preference"),
+    );
+    if (preference !== "tr") {
+      throw new Error("Language choice was not persisted.");
+    }
+
+    // A direct English deep link must stay English even for a Turkish browser.
+    await page.goto(`${baseUrl}/en/product`, { waitUntil: "domcontentloaded" });
+    if (new URL(page.url()).pathname !== "/en/product") {
+      throw new Error("Direct locale link redirected away from English.");
+    }
+    return {
+      key: "language-suggestion",
+      locale: "en",
+      path: "/en",
+      status: 200,
+    };
+  } catch (error) {
+    await screenshotFailureImpl(page, "language-suggestion").catch(() => {});
+    throw error;
+  } finally {
+    await page.close();
+  }
+}
+
 export async function runConsentScenario({
   baseUrl,
   blockedExternalHosts,
