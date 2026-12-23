@@ -53,11 +53,11 @@ test("Node runtime and package module mode remain aligned", () => {
   const qualityWorkflow = readText(".github/workflows/quality-ci.yml");
   const deployConfig = readText("scripts/deploy/config.mjs");
 
-  assert.match(pinnedNodeVersion, /^22\.\d+\.\d+$/);
+  assert.match(pinnedNodeVersion, /^26\.\d+\.\d+$/);
   const [, minor, patch] = pinnedNodeVersion.split(".").map(Number);
-  assert.ok(minor > 24 || (minor === 24 && patch >= 0), "Node 22 security baseline");
+  assert.ok(minor > 15 || (minor === 15 && patch >= 1), "Node 26 security baseline");
   assert.equal(packageJson.type, "module");
-  assert.equal(packageJson.engines.node, ">=22.13.0 <27");
+  assert.equal(packageJson.engines.node, ">=22.15.0 <27");
 
   // CI and release builders consume the single exact .nvmrc pin. The
   // independently provisioned hosting runtime is not changed by this pin.
