@@ -3,7 +3,7 @@ import { test } from "node:test";
 import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server.js";
-import { researchRequestSchema, researchVersion, researchChannel, responseOptions } from "../src/lib/research/questions.ts";
+import { researchRequestSchema, researchVersion, researchChannel, responseOptions, firstInvalidQuestion, problemSchema } from "../src/lib/research/questions.ts";
 import { researchCopy, getQuestionOptions } from "../src/lib/research/copy.ts";
 import { getActiveResearch, getResearchDatabase, researchRuntimeKeys, validateResearchRuntimeConfiguration } from "../src/lib/research/runtime.mjs";
 import { storeResearchResponse, readResearchPage, readResearchCounts } from "../src/lib/research/repository.ts";
@@ -203,3 +203,19 @@ test("research page is outside marketing layout, non-indexable and migration onl
   assert.match(migration,/UNIQUE KEY research_submission_id \(submission_id\)/);
   assert.doesNotMatch(migration,/\b(ALTER|DROP|TRUNCATE|DELETE|GRANT)\b/i);
 });
+
+test("a rejected step points at the first unanswered question in form order",()=>{
+  const step=problemSchema.safeParse({q2:"owner",q3:"once",q4:[],q5:"text",q5Text:"",q6:"3",q7:[]});
+  assert.equal(firstInvalidQuestion(step.error.issues),"q4");
+  const request=researchRequestSchema.safeParse({...sample(),answers:{...sample().answers,q11:"text",q11Text:""}});
+  assert.equal(firstInvalidQuestion(request.error.issues),"q11");
+  assert.equal(firstInvalidQuestion(researchRequestSchema.safeParse({...sample(),noticeVersion:""}).error.issues),null);
+});
+
+test("the research page forbids edge transformation so no third-party script is injected",async()=>{
+  const {default:config}=await import("../next.config.ts");
+  const rule=(await config.headers()).find(entry=>entry.source==="/:locale/research");
+  const cache=rule.headers.find(header=>header.key==="Cache-Control").value;
+  assert.deepEqual(cache.split(", "),["private","no-store","no-transform"]);
+});
+

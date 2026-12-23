@@ -22,7 +22,7 @@ export default async function ResearchPage({params,searchParams}:Props) {
     <div className="flex items-center gap-3"><BrandMark/><span className="font-heading text-xl font-bold">SismoSmart</span></div>
     <nav aria-label={copy.language} className="flex flex-wrap gap-2">
       {locales.map(entry=><a key={entry} lang={entry} hrefLang={entry} aria-current={entry===locale?"page":undefined}
-        className="rounded-md border border-border px-3 py-2 text-sm" href={withBasePath("/"+entry+"/research?channel="+channel)}>{localeLabels[entry]}</a>)}
+        className="inline-flex min-h-11 items-center rounded-md border border-border px-3 py-2 text-sm" href={withBasePath("/"+entry+"/research?channel="+channel)}>{localeLabels[entry]}</a>)}
     </nav>
     <h1 className="font-heading text-3xl font-bold">{copy.title}</h1>
     {active ? <><p className="leading-7 text-fg-muted">{copy.intro}</p>

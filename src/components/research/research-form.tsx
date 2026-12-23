@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { TextArea } from "@/components/ui/field";
 import { withBasePath } from "@/lib/base-path";
 import { researchCopy, getQuestionOptions } from "@/lib/research/copy";
-import { problemSchema, researchRequestSchema, researchVersion, type ResearchQuestionId } from "@/lib/research/questions";
+import { firstInvalidQuestion, problemSchema, researchRequestSchema, researchVersion, type ResearchQuestionId } from "@/lib/research/questions";
 import type { Locale } from "@/lib/site";
 
 type Props = { locale: Locale; channel: string; noticeVersion: string; notice: string };
@@ -23,6 +23,7 @@ export function ResearchForm({locale, channel, noticeVersion, notice}: Props) {
   const [step,setStep] = useState(0);
   const [answers,setAnswers] = useState<Answers>({});
   const [error,setError] = useState("");
+  const [errorAt,setErrorAt] = useState<ResearchQuestionId | null>(null);
   const [busy,setBusy] = useState(false);
   const [attempted,setAttempted] = useState(false);
   const [blocked,setBlocked] = useState(false);
@@ -32,14 +33,17 @@ export function ResearchForm({locale, channel, noticeVersion, notice}: Props) {
   const errorRef = useRef<HTMLParagraphElement>(null);
   function move(next: number) {
     setError("");
+    setErrorAt(null);
     setStep(next);
     requestAnimationFrame(() => heading.current?.focus());
   }
-  function fail(message: string) {
+  function fail(message: string, at: ResearchQuestionId | null = null) {
     setError(message);
+    setErrorAt(at);
     requestAnimationFrame(() => errorRef.current?.focus());
   }
   function choose(question: ResearchQuestionId,value: string,checked: boolean) {
+    if (question === errorAt) {setError("");setErrorAt(null);}
     setAnswers(previous => {
       if (!multiQuestions.has(question)) {
         const next = {...previous,[question]:value};
@@ -59,10 +63,14 @@ export function ResearchForm({locale, channel, noticeVersion, notice}: Props) {
         onChange={event=>setAnswers(previous=>({...previous,[key]:event.target.value}))}/>
     </label>;
   }
+  function errorMessage() {
+    return <p ref={errorRef} tabIndex={-1} role="alert" className="rounded-md border border-danger/40 p-3 text-danger">{error}</p>;
+  }
   function question(q: ResearchQuestionId) {
     const multiple = multiQuestions.has(q);
     return <fieldset className="space-y-2 rounded-lg border border-border p-4" key={q} disabled={busy || attempted}>
       <legend className="px-2 font-semibold text-fg">{q.slice(1)}. {copy.questions[q]}</legend>
+      {errorAt===q && errorMessage()}
       {multiple && <p className="text-sm text-fg-muted">{copy.exclusive}</p>}
       {getQuestionOptions(locale,q).map(option=>{
         const selected = answers[q];
@@ -89,7 +97,7 @@ export function ResearchForm({locale, channel, noticeVersion, notice}: Props) {
     if (step===1) {
       const result = problemSchema.safeParse(Object.fromEntries(Object.entries(answers).filter(([key])=>
         [...firstQuestions,"q5Text"].includes(key as typeof firstQuestions[number] | "q5Text"))));
-      if (!result.success) {fail(copy.invalid);return;}
+      if (!result.success) {fail(copy.invalid,firstInvalidQuestion(result.error.issues));return;}
       move(2);return;
     }
     if (!crypto.randomUUID) {fail(copy.error);return;}
@@ -97,7 +105,7 @@ export function ResearchForm({locale, channel, noticeVersion, notice}: Props) {
     const parsed = researchRequestSchema.safeParse({version:researchVersion,noticeVersion,submissionId,locale,
       country:"TR",adult:true,voluntary:true,firstParticipation:true,channel,
       website:data.get("website") ?? "",answers});
-    if (!parsed.success) {fail(copy.invalid);return;}
+    if (!parsed.success) {fail(copy.invalid,firstInvalidQuestion(parsed.error.issues));return;}
     pending.current=true;setBusy(true);setAttempted(true);setError("");
     try {
       const response = await fetch(withBasePath("/api/research"),{method:"POST",headers:{"Content-Type":"application/json"},
@@ -129,7 +137,7 @@ export function ResearchForm({locale, channel, noticeVersion, notice}: Props) {
         <p className="text-sm text-fg-muted">{copy.privateText}</p>
         <label hidden aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off"/></label>
       </>}
-      {error && <p ref={errorRef} tabIndex={-1} role="alert" className="rounded-md border border-danger/40 p-3 text-danger">{error}</p>}
+      {error && !errorAt && errorMessage()}
       <div className="flex flex-wrap gap-3">
         {step>0 && !attempted && <button type="button" className="min-h-11 rounded-md border border-border px-4" onClick={()=>move(step-1)}>{copy.back}</button>}
         <Button type="submit" disabled={!hydrated || busy || blocked}>{busy?copy.sending:step===0?copy.start:step===1?copy.next:copy.submit}</Button>

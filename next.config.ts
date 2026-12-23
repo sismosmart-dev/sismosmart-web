@@ -63,7 +63,8 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/:locale/research", headers: [{ key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      // no-transform keeps the CDN from injecting its analytics script into the study.
+      { source: "/:locale/research", headers: [{ key: "Cache-Control", value: "private, no-store, no-transform" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       {
         source: "/(.*)",
         headers: [

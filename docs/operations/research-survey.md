@@ -16,7 +16,9 @@ No names, contact details, exact addresses, health information or building
 locations are requested. Free text can nevertheless contain personal data;
 review and minimize it before sharing any report. Infrastructure access logs
 and edge scripts must be evaluated separately before launch; an isolated
-page layout is not a claim of complete anonymity.
+page layout is not a claim of complete anonymity. The research routes send
+`Cache-Control: no-transform` so that the CDN does not inject its analytics
+script; confirm on the deployed page that none is present.
 
 ## Release/collection gate
 

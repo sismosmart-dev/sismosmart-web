@@ -69,3 +69,9 @@ export type ResearchQuestionId = keyof typeof responseOptions;
 export function researchChannel(value: string | undefined) {
   return researchChannels.find((entry) => entry === value) ?? "direct";
 }
+
+// Issue paths read ["q4"] for one step and ["answers", "q11Text"] for a full request.
+export function firstInvalidQuestion(issues: readonly { path: PropertyKey[] }[]): ResearchQuestionId | null {
+  const invalid = new Set(issues.flatMap((issue) => issue.path.map((part) => String(part).replace(/Text$/, ""))));
+  return (Object.keys(responseOptions) as ResearchQuestionId[]).find((question) => invalid.has(question)) ?? null;
+}
