@@ -86,16 +86,16 @@ or reduced unattended coverage is explicitly accepted.
 Only `main` is the target production Doppler config. The seven existing
 legacy configs (`ci`, `prd_app`, `prd_deploy`, `prd_ops`,
 `genel-secret`, `prd`, `prd_sismosmart`) are migration sources,
-**not safe to delete until** all their credentials, Service Tokens,
-consumers and value conflicts have been verified and migrated. The secure
+**not safe to delete until** all their credentials, consumers and value
+conflicts have been verified and migrated. The secure
 consolidation status, outstanding secrets and retirements are documented
 in `operations/doppler-github-actions.md`. Do not replace known-working
 forms/analytics credentials with a different value just because its key
 name matches.
 
-The approved GitHub environment token already targets `main`. Revoke old
-config tokens only after independent consumer verification and authorized
-retirement, without replacing the working `main` token unnecessarily.
+The approved GitHub environment token already targets `main` and is the only
+service token left in the project; the legacy config tokens were revoked on
+2026-12-24. Do not replace the working `main` token unnecessarily.
 Do not activate production CMS publishing without independent data-recovery
 and release acceptance.
 

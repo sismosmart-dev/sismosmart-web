@@ -58,17 +58,24 @@ review dependencies before any deletion. Do not interpret key-name or
 nonempty-value checks as production backup or secret-consumer proof.
 
 Eight Doppler configs were documented on 2026-10-28. The authorized
-metadata view on 2026-11-30 exposed five locked roots (`main`, `ci`,
-`prd_app`, `prd_deploy`, `prd_ops`). Limited visibility is not proof
-that the other three configs were deleted or unused. The older `prd_ops` **read-only** token
+metadata view on 2026-11-30 exposed only five locked roots; the view on
+2026-12-24 listed all eight again (`main`, `ci`, `prd_app`, `prd_deploy`,
+`prd_ops`, `genel-secret`, `prd` and the `prd_sismosmart` branch config).
+
+**Legacy service tokens revoked (2026-12-24, owner approved).** The three
+remaining legacy read-only tokens on `prd_ops`, `prd_deploy` and
+`prd_sismosmart` were revoked. The read-only `main` token is the only service
+token left in the project, and the Doppler Connectivity Preflight
+[51486075452](https://github.com/sismosmart-dev/sismosmart-web/actions/runs/51486075452)
+passed afterwards on `28a3a7f`. The `prd_ops` token
 `github-analytics-observability` was historically used by the **original**
-repository `SismoSmart/sismosmart-web`, whose overlapping scheduled Analytics
-workflow was previously verified disabled. Token presence does not prove a current consumer or
-safe revocation. `prd_deploy` and `prd_sismosmart` historically retained legacy read-only
-tokens too. Their current status must be verified. Do not revoke them or delete their configs until all
-consumers have been separately migrated and verified. Seven of eight configs
-are locked environment roots; their lifecycle is not an ordinary branch
-config deletion.
+repository `SismoSmart/sismosmart-web`. That repository's Analytics workflow
+was disabled rather than migrated, and the token it used no longer exists.
+
+Token revocation does not show that a legacy config is unused. Do not delete
+configs until their remaining readers and conflicting values have been
+verified. Seven of eight configs are locked environment roots; their lifecycle
+is not an ordinary branch config deletion.
 
 The official Fetch Secrets action masks its output but gives each job access
 to every secret in `main`. Keep privileged jobs manually dispatched and do not
@@ -84,12 +91,12 @@ use this token in normal CI or automatically scheduled jobs.
    preflight after meaningful token changes, but no reviewer click is needed.
 3. **Still required:** review names-only contract warnings and retire empty,
    obsolete aliases only after consumer checks and authorized safe deletion.
-4. **Still required:** migrate the original repository's `prd_ops`-bound
-   analytics workflow (separate repository change authority), verify its
-   replacement, and confirm other service-token consumers have moved.
-5. **Still required:** revoke old tokens only after confirmed cutover, then
-   retire unused branch configs and their root environments as permitted by
-   Doppler. Keep the project-backed audit trail.
+4. **Completed (2026-12-24):** revoke the legacy service tokens. The original
+   repository's `prd_ops`-bound analytics workflow was disabled instead of
+   migrated.
+5. **Still required:** verify remaining config readers, then retire unused
+   branch configs and their root environments as permitted by Doppler. Keep the
+   project-backed audit trail.
 
 The live CMS authoring path was accepted in #29 on 2026-11-01. Ongoing
 backup, private off-host retention, independent recovery and grant verification
