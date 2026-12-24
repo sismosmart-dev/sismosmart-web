@@ -4,6 +4,8 @@
 
 - Move CI and release builds to Node.js 26.15.1 (LTS). The test alias loader uses `module.registerHooks()`, and the supported floor is now 22.15.0. The independently provisioned hosting runtime is unchanged and must be switched separately.
 
+- Fix dark-theme contrast on the product page step numbers and on filled accent buttons (cookie consent, guide call to action, not-found), and audit the key pages in the dark colour scheme.
+
 - Publish `/.well-known/security.txt` pointing at the security policy, and refresh the machine-readable content dates.
 
 - Pin CI and release builds to Node.js 22.24.0, the 2026-12-07 Node.js 22 LTS security release (previously 22.23.5). The independently provisioned hosting runtime is unchanged.

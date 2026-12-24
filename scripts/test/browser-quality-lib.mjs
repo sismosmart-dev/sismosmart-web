@@ -50,6 +50,9 @@ export const browserQualityPageScenarios = [
     { ...route, key: `${route.key}-mobile`, viewport: mobileViewport },
     { ...route, key: `${route.key}-narrow`, viewport: narrowViewport },
   ]),
+  ...browserQualityRoutes.map((route) => ({
+    ...route, key: `${route.key}-dark`, viewport: desktopViewport, colorScheme: "dark",
+  })),
 ];
 
 function finiteNumber(value) {

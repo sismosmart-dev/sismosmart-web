@@ -340,7 +340,7 @@ export function CookieConsent({ locale }: { locale: Locale }) {
             {copy.necessary}
           </button>
           <button
-            className="rounded-full bg-[var(--primary-600)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--primary-700)]"
+            className="rounded-full bg-[var(--primary-600)] px-4 py-2 text-sm font-semibold text-fg-on-primary hover:bg-[var(--primary-700)]"
             data-cookie-choice="accepted"
             type="button"
           >
