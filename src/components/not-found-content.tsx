@@ -23,7 +23,7 @@ export default function NotFound() {
             key={locale}
             className={`rounded-full border px-4 py-2 text-sm font-semibold ${
               locale === defaultLocale
-                ? "border-[var(--primary-600)] bg-[var(--primary-600)] text-white"
+                ? "border-[var(--primary-600)] bg-[var(--primary-600)] text-fg-on-primary"
                 : "border-border bg-surface text-fg-muted hover:border-[var(--primary-600)] hover:text-[var(--primary-600)]"
             }`}
             href={`/${locale}`}

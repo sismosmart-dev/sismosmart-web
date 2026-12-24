@@ -259,3 +259,36 @@ test("blocking route scenario preserves diagnostics, screenshot attempt, and cle
   );
   assert.deepEqual(calls, [["shot", "en-home-desktop"], "close"]);
 });
+
+test("a dark scenario runs in its own context and fails if the theme stays light", async () => {
+  // The theme toggle stores the resolved theme, so a shared profile would pin later pages to it.
+  const calls = [];
+  const context = { close: async () => calls.push("context-closed") };
+  const run = (renderedTheme) => runPageScenario({
+    axeSource: "",
+    baseUrl: "http://127.0.0.1:3000",
+    blockedExternalHosts: new Set(),
+    browser: { createBrowserContext: async () => context },
+    colorScheme: "dark",
+    collectPageQualityImpl: async () => ({
+      blockingAxe: [], duplicateIds: [], lang: "en", layout: { blocking: false }, totalAxeViolations: 0,
+    }),
+    key: "en-home-dark",
+    locale: "en",
+    preparePageImpl: async (target, blocked, viewport, colorScheme) => {
+      calls.push(["prepare", target === context, colorScheme]);
+      return {
+        close: async () => calls.push("page-closed"),
+        evaluate: async (fn) => (String(fn).includes("data-theme") ? renderedTheme : undefined),
+        goto: async () => ({ status: () => 200 }),
+      };
+    },
+    routePath: "/en",
+    screenshotFailureImpl: async () => {},
+    viewport: { height: 900, width: 1440 },
+  });
+
+  await run(null);
+  assert.deepEqual(calls, [["prepare", true, "dark"], "page-closed", "context-closed"]);
+  await assert.rejects(run("light"), /theme=light/);
+});

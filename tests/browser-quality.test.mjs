@@ -49,16 +49,39 @@ test("browser route policy covers four essential journeys in every supported loc
 test("browser viewport matrix includes narrow reflow for every essential localized journey", async () => {
   const { browserQualityPageScenarios } = await import("../scripts/test/browser-quality-lib.mjs");
   assert.ok(Array.isArray(browserQualityPageScenarios), "page scenario matrix must be defined");
-  assert.equal(browserQualityPageScenarios.length, 74);
-  assert.equal(new Set(browserQualityPageScenarios.map((scenario) => scenario.key)).size, 74);
+  assert.equal(browserQualityPageScenarios.length, 100);
+  assert.equal(new Set(browserQualityPageScenarios.map((scenario) => scenario.key)).size, 100);
   for (const route of browserQualityRoutes) {
+    const forRoute = browserQualityPageScenarios.filter((scenario) => scenario.path === route.path);
     assert.deepEqual(
-      browserQualityPageScenarios.filter((scenario) => scenario.path === route.path)
+      forRoute.filter((scenario) => !scenario.colorScheme)
         .map((scenario) => scenario.viewport.width).sort((a, b) => a - b),
       route.mobile ? [320, 390, 1440] : [1440],
     );
+    assert.deepEqual(
+      forRoute.filter((scenario) => scenario.colorScheme === "dark")
+        .map((scenario) => scenario.viewport.width),
+      [1440],
+    );
   }
-  assert.match(readText("scripts/test/browser-quality.mjs"), /for \(const scenario of browserQualityPageScenarios\)/);
+  const runner = readText("scripts/test/browser-quality.mjs");
+  assert.match(runner, /for \(const scenario of browserQualityPageScenarios\)/);
+  assert.match(runner, /colorScheme: scenario\.colorScheme/);
+});
+
+test("filled accent controls take their text colour from the theme", () => {
+  // White on the dark-theme accent green is 3.21:1. --fg-on-primary follows the theme.
+  const files = [
+    "src/components/cookie-consent.tsx",
+    "src/components/not-found-content.tsx",
+    "src/components/guides/guide-detail-page.tsx",
+  ];
+  for (const file of files) {
+    for (const line of readText(file).split("\n")) {
+      if (!line.includes("bg-[var(--primary-600)]")) continue;
+      assert.match(line, /text-fg-on-primary/, `${file}: ${line.trim()}`);
+    }
+  }
 });
 
 test("browser runner invokes the six-locale keyboard journey", () => {

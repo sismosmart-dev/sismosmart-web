@@ -16,10 +16,11 @@ const PROJECT_ROOT = path.resolve(
 );
 const ARTIFACT_ROOT = path.join(PROJECT_ROOT, ".artifacts", "browser-quality");
 
-export async function preparePage(browser, blockedExternalHosts, viewport) {
+export async function preparePage(browser, blockedExternalHosts, viewport, colorScheme) {
   const page = await browser.newPage();
   await page.emulateMediaFeatures([
     { name: "prefers-reduced-motion", value: "reduce" },
+    ...(colorScheme ? [{ name: "prefers-color-scheme", value: colorScheme }] : []),
   ]);
   await page.setCacheEnabled(false);
   await page.setViewport(viewport);
@@ -102,6 +103,7 @@ export async function runPageScenario({
   blockedExternalHosts,
   browser,
   collectPageQualityImpl = collectPageQuality,
+  colorScheme,
   key,
   locale,
   preparePageImpl = preparePage,
@@ -109,7 +111,9 @@ export async function runPageScenario({
   screenshotFailureImpl = screenshotFailure,
   viewport,
 }) {
-  const page = await preparePageImpl(browser, blockedExternalHosts, viewport);
+  // The theme toggle stores the resolved theme, so an emulated scheme needs its own profile.
+  const context = colorScheme ? await browser.createBrowserContext() : null;
+  const page = await preparePageImpl(context || browser, blockedExternalHosts, viewport, colorScheme);
   try {
     const response = await page.goto(`${baseUrl}${routePath}`, {
       waitUntil: "domcontentloaded",
@@ -118,6 +122,10 @@ export async function runPageScenario({
     await page.evaluate(async () => {
       if (document.fonts?.ready) await document.fonts.ready;
     });
+    if (colorScheme) {
+      const theme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+      if (theme && theme !== colorScheme) throw new Error(`theme=${theme} expected=${colorScheme}`);
+    }
     const quality = await collectPageQualityImpl(page, axeSource);
     const status = response?.status() ?? null;
     const blocking =
@@ -147,6 +155,7 @@ export async function runPageScenario({
     throw error;
   } finally {
     await page.close();
+    await context?.close();
   }
 }
 
