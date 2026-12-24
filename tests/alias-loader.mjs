@@ -1,3 +1,5 @@
-import { register } from "node:module";
+import { registerHooks } from "node:module";
 
-register("./alias-resolve.mjs", import.meta.url);
+import { resolve } from "./alias-resolve.mjs";
+
+registerHooks({ resolve });

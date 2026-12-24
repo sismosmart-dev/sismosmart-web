@@ -4,7 +4,7 @@ This repository ships the SismoSmart public web application as a Next.js standal
 
 ## Validation setup
 
-Use Linux or Ubuntu in WSL 2 for the complete quality gates, with the Node.js version pinned in `.nvmrc` (within the package engine range `>=22.13.0 <27`). On Windows, use a separate checkout on the WSL Linux filesystem and run `npm ci` there; do not reuse Windows `node_modules`.
+Use Linux or Ubuntu in WSL 2 for the complete quality gates, with the Node.js version pinned in `.nvmrc` (within the package engine range `>=22.15.0 <27`). On Windows, use a separate checkout on the WSL Linux filesystem and run `npm ci` there; do not reuse Windows `node_modules`.
 
 ```bash
 nvm install
