@@ -34,7 +34,7 @@ export const trCopy: SiteCopy = {
       { label: "Montaj", value: "Duvara sabit" },
       { label: "Algılama", value: "Cihaz üzerinde" },
       { label: "Örnekleme hedefi", value: "250 Hz, 3 eksen" },
-      { label: "Güç hedefi", value: "30-60 sn süperkapasitör" },
+      { label: "Güç hedefi", value: "24 saat batarya" },
     ],
     deviceEyebrow: "SismoSmart cihazı",
     deviceTitle: "Planlanan 100 × 100 mm boyutunda, duvara monte edilen ve prizden beslenen cihaz",
@@ -216,7 +216,7 @@ export const trCopy: SiteCopy = {
       {
         title: "Elektrik veya internet kesilirse ne olur?",
         description:
-          "Mevcut tasarım, internet kesintisinde yerel tamponlama ve elektrik kesintisinde kısa süreli süperkapasitör köprüsü hedefliyor. Kesin süre ve uçtan uca aktarım davranışı donanım ve pilot testlerinde doğrulanacak.",
+          "Elektrik kesildiğinde cihazın bataryayla 24 saat çalışıp kayda devam etmesini, internet kesildiğinde kayıtları cihazda saklamasını hedefliyoruz. Gerçek batarya süresi ve bağlantı geri geldiğinde verinin nasıl aktarılacağı donanım ve pilot testlerinde doğrulanacak.",
       },
       {
         title: "Ne zaman satışa çıkıyor?",

@@ -11,7 +11,7 @@ const languageNames: Record<Locale, string> = {
   pt: "Portuguese",
 };
 
-const structuredDataModifiedDate = "2026-12-23";
+const structuredDataModifiedDate = "2026-12-26";
 
 const homeLabels: Record<Locale, string> = {
   tr: "Ana Sayfa",

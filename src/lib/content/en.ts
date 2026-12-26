@@ -34,7 +34,7 @@ export const enCopy: SiteCopy = {
       { label: "Mounting", value: "Wall-fixed" },
       { label: "Detection", value: "On-device" },
       { label: "Sampling target", value: "250 Hz, 3-axis" },
-      { label: "Power target", value: "30-60 s supercap" },
+      { label: "Power target", value: "24 h battery" },
     ],
     deviceEyebrow: "The SismoSmart device",
     deviceTitle: "Planned 100 × 100 mm wall-mounted, mains-powered device",
@@ -216,7 +216,7 @@ export const enCopy: SiteCopy = {
       {
         title: "What happens during a power or internet outage?",
         description:
-          "The current design targets local buffering during network loss and a short supercapacitor bridge during power loss. Exact duration and end-to-end upload behavior will be confirmed through hardware and pilot testing.",
+          "We're designing the device to keep running and recording on battery for 24 hours when the power goes out, and to keep recordings on the device when the internet drops. The 24 hours is a target: actual battery life and upload after reconnection will be confirmed through hardware and pilot testing.",
       },
       {
         title: "When does it go on sale?",
