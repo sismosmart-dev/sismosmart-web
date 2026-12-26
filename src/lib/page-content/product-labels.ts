@@ -29,7 +29,7 @@ export const productLabels: Record<
     detailDescriptions: [
       "Üç eksenli hareket ölçümü, LED durumu, yerel kayıt ve cihaz durumu.",
       "Duvara montaj, eşleştirme ve cihaz durumunu kontrol etme.",
-      "Planlanan Wi-Fi bağlantısı, veri güvenliği, uygulama ekranları ve yazılım güncellemeleri.",
+      "Planlanan Ethernet ve Wi-Fi bağlantısı, veri güvenliği, uygulama ekranları ve yazılım güncellemeleri.",
       "Evler, apartmanlar, kampüsler, fabrikalar, belediyeler ve araştırma ekipleri.",
     ],
     doesNotClaimTitle: "Ne iddia etmez",
@@ -61,7 +61,7 @@ export const productLabels: Record<
     detailDescriptions: [
       "Three-axis motion measurement, LED status, local recording and device status.",
       "Wall mounting, pairing and device status checks.",
-      "Planned Wi-Fi connectivity, data security, app review screens and software updates.",
+      "Planned Ethernet and Wi-Fi connectivity, data security, app review screens and software updates.",
       "Homes, apartments, campuses, factories, municipalities and research teams.",
     ],
     doesNotClaimTitle: "What it does not claim",
@@ -93,7 +93,7 @@ export const productLabels: Record<
     detailDescriptions: [
       "Movimiento en tres ejes, estado LED, registro local y salud del dispositivo.",
       "Montaje en la pared, emparejamiento y comprobación del estado del dispositivo.",
-      "Conectividad Wi-Fi prevista, seguridad de los datos, pantallas de revisión y actualizaciones de software.",
+      "Conectividad Ethernet y Wi-Fi prevista, seguridad de los datos, pantallas de revisión y actualizaciones de software.",
       "Casas, apartamentos, campus, fábricas, municipios y equipos de investigación.",
     ],
     doesNotClaimTitle: "Lo que no afirma",
@@ -124,7 +124,7 @@ export const productLabels: Record<
     detailDescriptions: [
       "Movimento su tre assi, stato LED, registrazione locale e salute del dispositivo.",
       "Montaggio a parete, associazione e controllo dello stato del dispositivo.",
-      "Connettività Wi-Fi prevista, sicurezza dei dati, schermate di revisione e aggiornamenti software.",
+      "Connettività Ethernet e Wi-Fi prevista, sicurezza dei dati, schermate di revisione e aggiornamenti software.",
       "Case, appartamenti, campus, fabbriche, comuni e team di ricerca.",
     ],
     doesNotClaimTitle: "Cosa non dichiara",
@@ -155,7 +155,7 @@ export const productLabels: Record<
     detailDescriptions: [
       "Gerakan tiga sumbu, status LED, rekaman lokal, dan kondisi perangkat.",
       "Pemasangan di dinding, penyandingan, dan pemeriksaan status perangkat.",
-      "Konektivitas Wi-Fi yang direncanakan, keamanan data, layar tinjauan app, dan pembaruan software.",
+      "Konektivitas Ethernet dan Wi-Fi yang direncanakan, keamanan data, layar tinjauan app, dan pembaruan software.",
       "Rumah, apartemen, kampus, pabrik, kota, dan tim riset.",
     ],
     doesNotClaimTitle: "Yang tidak diklaim",
@@ -186,7 +186,7 @@ export const productLabels: Record<
     detailDescriptions: [
       "Movimento em três eixos, estado do LED, registro local e saúde do dispositivo.",
       "Montagem na parede, pareamento e verificação do estado do dispositivo.",
-      "Conectividade Wi-Fi planejada, segurança dos dados, telas de revisão e atualizações de software.",
+      "Conectividade Ethernet e Wi-Fi planejada, segurança dos dados, telas de revisão e atualizações de software.",
       "Casas, apartamentos, campi, fábricas, municípios e equipes de pesquisa.",
     ],
     doesNotClaimTitle: "O que não afirma",

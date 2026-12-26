@@ -20,7 +20,9 @@ export const idPages: BaseRoutePagesCopy = {
     imageAlt: "Perangkat SismoSmart, tampak depan",
     specs: [
       { label: "Sensor", value: "Target MEMS kelas ADXL355" },
-      { label: "Koneksi", value: "Target Wi-Fi + Bluetooth" },
+      { label: "Sirene", value: "Target berbunyi dalam 1 detik" },
+      { label: "Koneksi", value: "Target Ethernet, Wi-Fi + Bluetooth" },
+      { label: "Perekaman terus-menerus", value: "Target minimal 120 hari" },
       { label: "Pemasangan", value: "Target setup pilot" },
       { label: "Status", value: "Target LED RGB + app" },
     ],
@@ -54,9 +56,9 @@ export const idPages: BaseRoutePagesCopy = {
       "Desain saat ini menggabungkan pengukuran lokal, jalur data terhubung, dan lapisan app/laporan. Deteksi, notifikasi, korelasi, dan laporan masih menunggu validasi pilot.",
     flow: [
       { title: "Pasang perangkat", description: "Penempatan pilot dipilih pada permukaan dalam ruangan yang stabil sesuai bangunan dan tujuan pengukuran." },
-      { title: "Pasangkan dengan ponsel", description: "Bluetooth dan Wi-Fi adalah target provisioning; keamanan final bergantung pada tinjauan implementasi." },
+      { title: "Pasangkan dengan ponsel", description: "Rancangan memakai Bluetooth untuk penyiapan dan Ethernet atau Wi-Fi untuk koneksi internet; keamanan final bergantung pada tinjauan implementasi." },
       { title: "Bangun baseline", description: "Kalibrasi pilot dimaksudkan untuk merekam getaran harian dan menguji pemisahan gerakan yang tidak biasa." },
-      { title: "Rekam kejadian", description: "Desain menargetkan rekaman lokal dan tampilan app/laporan setelahnya; waktu dan kelengkapan masih divalidasi." },
+      { title: "Rekam kejadian", description: "Desain menargetkan perekaman terus-menerus pada kartu di perangkat, sirene saat ambang terlewati, dan tampilan app/laporan setelahnya; waktu sirene dan notifikasi serta kelengkapan laporan masih divalidasi." },
     ],
     signals: [
       { title: "Deteksi di perangkat", description: "Ini target desain. Ambang, positif palsu, kejadian terlewat, dan keandalan memerlukan bukti pilot berlabel." },

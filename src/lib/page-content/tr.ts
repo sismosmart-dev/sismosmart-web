@@ -20,7 +20,9 @@ export const trPages: BaseRoutePagesCopy = {
     imageAlt: "SismoSmart sismik izleme cihazı, ön yüz",
     specs: [
       { label: "Sensör", value: "ADXL355 sınıfı tasarım hedefi" },
-      { label: "Bağlantı", value: "Wi-Fi + Bluetooth hedefi" },
+      { label: "Siren", value: "En geç 1 saniyede çalma hedefi" },
+      { label: "Bağlantı", value: "Ethernet, Wi-Fi + Bluetooth hedefi" },
+      { label: "Sürekli kayıt", value: "En az 120 gün hedefi" },
       { label: "Kurulum", value: "Pilot kurulum hedefi" },
       { label: "Durum göstergesi", value: "RGB LED + uygulama hedefi" },
     ],
@@ -97,7 +99,7 @@ export const trPages: BaseRoutePagesCopy = {
       {
         title: "Telefonla eşleyin",
         description:
-          "Bluetooth ve Wi-Fi ile tanımlama tasarlanıyor; üretim güvenlik akışı uygulama incelemesinden sonra kesinleşecek.",
+          "Kurulumun Bluetooth ile, internet bağlantısının Ethernet ya da Wi-Fi ile yapılması tasarlanıyor; üretim güvenlik akışı uygulama incelemesinden sonra kesinleşecek.",
       },
       {
         title: "Taban çizgisini oluşturur",
@@ -107,7 +109,7 @@ export const trPages: BaseRoutePagesCopy = {
       {
         title: "Olayı kaydeder",
         description:
-          "Tasarım yerel olay kaydı ve daha sonra uygulama/rapor görünümü hedefler. Bildirim süresi ve rapor bütünlüğü doğrulama maddesidir.",
+          "Tasarım, cihazdaki karta sürekli kayıt, eşik aşılınca siren ve daha sonra uygulama/rapor görünümü hedefler. Siren ve bildirim süresi ile rapor bütünlüğü doğrulama maddesidir.",
       },
     ],
     signals: [

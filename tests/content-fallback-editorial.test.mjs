@@ -63,6 +63,31 @@ test("power-loss copy states the 24-hour battery target in every locale", () => 
   }
 });
 
+test("siren, connectivity and recording copy stays a qualified design target in every locale", () => {
+  const target = /hedef|tasarl|target|menarget|design|objetivo|diseñ|rancang|meta|projet|obiettivo|puntiamo|progett/i;
+  for (const locale of Object.keys(reviewed)) {
+    const copy = getCopy(locale);
+    const pages = getPages(locale);
+    const siren = pages.technology.sections.find(item => /^siren/i.test(item.title));
+    assert.ok(siren, locale);
+    assert.match(siren.description, /\b1\b/, locale);
+    assert.match(siren.description, /85 dB\(A\)/, locale);
+    assert.match(siren.description, target, locale);
+    for (const answer of [copy.faq.items[0], pages.faq.sections[0]]) assert.match(answer.description, /siren/i, locale);
+    const recording = pages.technology.sections.find(item => item.description.includes("32 GB"));
+    assert.match(recording.description, /120/, locale);
+    assert.match(recording.description, target, locale);
+    const everyText = [];
+    JSON.stringify([copy, pages], (_key, value) => {
+      if (typeof value === "string") everyText.push(value);
+      return value;
+    });
+    const wifi = everyText.filter(text => text.includes("Wi-Fi"));
+    assert.ok(wifi.length >= 5, locale);
+    for (const text of wifi) assert.match(text, /Ethernet/, locale);
+  }
+});
+
 const publicationScript = "scripts/ops/compare-home-publication.mjs";
 const projectedFields = source => ({
   "hero.deviceTitle": source.hero.deviceTitle,

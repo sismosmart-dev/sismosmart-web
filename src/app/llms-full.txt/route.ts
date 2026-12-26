@@ -42,12 +42,12 @@ ${siteConfig.name} is a pre-launch seismic monitoring product. It is not yet gen
 
 ## Planned device behavior
 
-Three-axis motion measurement, event recording and phone notification are design targets pending pilot validation. The intended motion records are for qualified engineering review after shaking, not a substitute for a structural inspection.
+Three-axis motion measurement, continuous on-device recording, an on-device siren and phone notification are design targets pending pilot validation. The siren is meant to sound after shaking passes a threshold at the device; it is not an early warning. The intended motion records are for qualified engineering review after shaking, not a substitute for a structural inspection.
 
 ## Planned measurement and reporting
 
 - Pilot calibration is intended to distinguish common building noise from shaking. Detection thresholds, false positives and missed events require labelled pilot evidence.
-- Local event buffering during internet interruptions is a design target; recording continuity depends on power, connectivity and validated device behavior.
+- At least 120 days of continuous recording on a card in the device, including during internet interruptions, is a design target; recording continuity depends on power and validated device behavior.
 - Future reports may summarize validated measured quantities, such as peak ground acceleration and peak ground velocity, for qualified review. Report completeness and notification timing remain validation items.
 - Changes in measured vibration characteristics may provide additional evidence to engineers; they are not a diagnosis or automatic safety decisions.
 
@@ -60,7 +60,7 @@ Three-axis motion measurement, event recording and phone notification are design
 
 ## Installation and connectivity
 
-The current product concept uses wall mounting, USB-C power, and 2.4 GHz Wi-Fi. Installation details, network requirements, and pilot support are described on the product and pilot pages.
+The current product concept uses wall mounting, USB-C power, and Ethernet or 2.4 GHz Wi-Fi, with Bluetooth for setup. Installation details, network requirements, and pilot support are described on the product and pilot pages.
 
 ## Privacy and consent
 

@@ -20,7 +20,9 @@ export const esPages: BaseRoutePagesCopy = {
     imageAlt: "Dispositivo SismoSmart, vista frontal",
     specs: [
       { label: "Sensor", value: "Objetivo MEMS clase ADXL355" },
-      { label: "Conectividad", value: "Objetivo Wi-Fi + Bluetooth" },
+      { label: "Sirena", value: "Objetivo: sonar en 1 segundo como máximo" },
+      { label: "Conectividad", value: "Objetivo Ethernet, Wi-Fi + Bluetooth" },
+      { label: "Registro continuo", value: "Objetivo: al menos 120 días" },
       { label: "Instalación", value: "Objetivo de piloto" },
       { label: "Estado", value: "Objetivo LED RGB + app" },
     ],
@@ -54,9 +56,9 @@ export const esPages: BaseRoutePagesCopy = {
       "El diseño actual combina medición local, un flujo de datos conectado y una capa de app/informe. Detección, notificaciones, correlación e informes siguen pendientes de validación piloto.",
     flow: [
       { title: "Monta el dispositivo", description: "La colocación piloto se decide en una superficie interior estable según el edificio y el objetivo de medición." },
-      { title: "Empareja con el teléfono", description: "Bluetooth y Wi-Fi son objetivos del flujo de aprovisionamiento; la seguridad final requiere revisión de implementación." },
+      { title: "Empareja con el teléfono", description: "El diseño usa Bluetooth para la configuración y Ethernet o Wi-Fi para la conexión a internet; la seguridad final requiere revisión de implementación." },
       { title: "Construye una referencia", description: "La calibración piloto busca registrar vibración cotidiana y evaluar si puede separarse movimiento inusual." },
-      { title: "Registra un evento", description: "El diseño apunta a captura local y vista posterior en app/informe; tiempos y completitud siguen en validación." },
+      { title: "Registra un evento", description: "El diseño apunta a registro continuo en una tarjeta del dispositivo, una sirena al superarse el umbral y una vista posterior en app/informe; los tiempos de la sirena y las notificaciones y la integridad del informe siguen en validación." },
     ],
     signals: [
       { title: "Detección en el dispositivo", description: "Es un objetivo de diseño. Umbrales, falsos positivos, eventos perdidos y fiabilidad requieren evidencia piloto etiquetada." },

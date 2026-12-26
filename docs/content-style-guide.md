@@ -29,6 +29,7 @@ Bu kalıplar metne yapay bir tat veriyor ve şu an sitede fazlasıyla var.
 | `bildirim` | Uygulamadan gelen push bildirim. Varsayılan kelime budur. |
 | `uyarı` | Yalnızca resmî uyarı sistemleri bağlamında (AFAD, devlet). Kendimizi `erken uyarı sistemi` olarak tanıtmıyoruz. |
 | `alarm` | Yalnızca `yanlış alarm` ifadesinde. |
+| `siren` | Cihazın kendi sesli uyarısı. Sarsıntı başladıktan sonra çalar; erken uyarı gibi anlatılmaz. |
 | `sarsıntı` | Deprem olayının kendisi. |
 | `titreşim` | Cihazın ölçtüğü sinyal, binanın gündelik hareketi. |
 | `cihaz` | Ürün. `sensör` yalnızca içindeki MEMS bileşeni için. |
