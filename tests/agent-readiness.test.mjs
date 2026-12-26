@@ -221,9 +221,9 @@ test("shared product description and expanded agent context retain pilot evidenc
   const body = await GET().text();
   for (const phrase of [
     description,
-    "Three-axis motion measurement, event recording and phone notification are design targets pending pilot validation.",
+    "Three-axis motion measurement, continuous on-device recording, an on-device siren and phone notification are design targets pending pilot validation.",
     "Detection thresholds, false positives and missed events require labelled pilot evidence.",
-    "Local event buffering during internet interruptions is a design target; recording continuity depends on power, connectivity and validated device behavior.",
+    "At least 120 days of continuous recording on a card in the device, including during internet interruptions, is a design target; recording continuity depends on power and validated device behavior.",
     "Future reports may summarize validated measured quantities, such as peak ground acceleration and peak ground velocity, for qualified review.",
     "SismoSmart is not an emergency service and does not determine whether a building is safe. Follow official alerts and qualified engineers.",
   ]) assert.ok(body.includes(phrase), phrase);

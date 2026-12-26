@@ -20,7 +20,9 @@ export const ptPages: BaseRoutePagesCopy = {
     imageAlt: "Dispositivo SismoSmart, vista frontal",
     specs: [
       { label: "Sensor", value: "Meta MEMS classe ADXL355" },
-      { label: "Conexão", value: "Meta Wi-Fi + Bluetooth" },
+      { label: "Sirene", value: "Meta: tocar em até 1 segundo" },
+      { label: "Conexão", value: "Meta Ethernet, Wi-Fi + Bluetooth" },
+      { label: "Gravação contínua", value: "Meta: pelo menos 120 dias" },
       { label: "Instalação", value: "Meta de setup piloto" },
       { label: "Status", value: "Meta LED RGB + app" },
     ],
@@ -54,9 +56,9 @@ export const ptPages: BaseRoutePagesCopy = {
       "O projeto atual combina medição local, um caminho de dados conectado e uma camada de app/relatório. Detecção, notificações, correlação e relatórios seguem em validação piloto.",
     flow: [
       { title: "Instale o dispositivo", description: "A posição piloto é escolhida numa superfície interna estável conforme o prédio e o objetivo de medição." },
-      { title: "Pareie com o celular", description: "Bluetooth e Wi-Fi são metas de provisionamento; a segurança final depende de revisão da implementação." },
+      { title: "Pareie com o celular", description: "O projeto usa Bluetooth para a configuração e Ethernet ou Wi-Fi para a conexão à internet; a segurança final depende de revisão da implementação." },
       { title: "Construa uma referência", description: "A calibração piloto busca registrar vibração cotidiana e testar a separação de movimentos incomuns." },
-      { title: "Registre um evento", description: "O projeto mira captura local e visualização posterior em app/relatório; tempo e completude seguem em validação." },
+      { title: "Registre um evento", description: "O projeto mira gravação contínua em um cartão no dispositivo, uma sirene quando o limiar é ultrapassado e visualização posterior em app/relatório; os tempos da sirene e das notificações e a completude do relatório seguem em validação." },
     ],
     signals: [
       { title: "Detecção no dispositivo", description: "É uma meta de projeto. Limiares, falsos positivos, eventos perdidos e confiabilidade exigem evidência piloto rotulada." },

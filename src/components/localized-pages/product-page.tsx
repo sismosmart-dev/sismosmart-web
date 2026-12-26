@@ -51,7 +51,7 @@ export function ProductPage({ locale, pages }: { locale: Locale; pages?: RoutePa
         title={page.title}
       />
 
-      <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {page.specs.map((spec) => (
           <article
             key={spec.label}

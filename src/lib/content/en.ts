@@ -38,10 +38,11 @@ export const enCopy: SiteCopy = {
     ],
     deviceEyebrow: "The SismoSmart device",
     deviceTitle: "Planned 100 × 100 mm wall-mounted, mains-powered device",
-    deviceDescription: "The design targets wall mounting, mains power, app pairing and Wi-Fi setup. Autonomous vibration recording and the features below still need pilot validation.",
+    deviceDescription: "The design targets wall mounting, mains power, app pairing and an internet connection over Ethernet or Wi-Fi. Autonomous vibration recording and the features below still need pilot validation.",
     deviceSpecs: [
       "Three-axis motion sensing",
-      "Local event recording on the device",
+      "A siren that works without internet",
+      "Target of at least 120 days of continuous recording",
       "Encryption of device data",
     ],
     meterTopLabel: "Detection",
@@ -75,7 +76,7 @@ export const enCopy: SiteCopy = {
       {
         title: "Pair from the app",
         description:
-          "Bluetooth pairing and Wi-Fi setup are part of the design. The app flow and connection reliability still need pilot testing.",
+          "Pairing will use Bluetooth. We're designing the device to connect over an Ethernet cable, or over Wi-Fi when no cable is plugged in. The app flow and connection reliability still need pilot testing.",
       },
       {
         title: "It learns the building",
@@ -85,12 +86,12 @@ export const enCopy: SiteCopy = {
       {
         title: "It notifies you when shaking starts",
         description:
-          "The design aims to issue a notification after on-device detection. Notification timing and multi-device confirmation will be tested in pilots.",
+          "When shaking passes a set threshold, the device is meant to sound its own siren and, if it is online, notify your phone. Siren delay and false alarms will be measured in lab and field tests.",
       },
       {
         title: "It records the event",
         description:
-          "In the design, an event is stored on the device and uploaded to the cloud when there is a connection. We won't present this as a working feature until pilots have tested the full path.",
+          "We're targeting at least 120 days of continuous recording on a card inside the device. Event records will be stored on the device first and uploaded to the cloud when there is a connection. We won't present this as a working feature until pilots have tested the full path.",
       },
       {
         title: "More than one device",
@@ -113,9 +114,9 @@ export const enCopy: SiteCopy = {
       },
       {
         accent: "02",
-        title: "App notifications",
+        title: "Siren and app notifications",
         description:
-          "How notification will behave still has to be validated in pilots. SismoSmart is not an emergency service or an official warning system; follow official alerts and emergency guidance.",
+          "We're targeting a siren that sounds within 1 second of shaking passing the threshold. It won't depend on the internet or a phone, while notifications will need a connection. SismoSmart is not an emergency service or an official warning system; follow official alerts and emergency guidance.",
       },
       {
         accent: "03",
@@ -196,7 +197,7 @@ export const enCopy: SiteCopy = {
       {
         title: "Will this device warn me before an earthquake?",
         description:
-          "No. SismoSmart is not an earthquake early-warning service and does not promise advance warning. Pilot work may evaluate low-latency notifications after on-device detection, but official alerts remain the source for emergency warnings.",
+          "No. SismoSmart is not an earthquake early-warning service and does not promise advance warning. We're designing the siren to sound only after shaking has reached the device and passed a threshold. Official alerts remain the source for emergency warnings.",
       },
       {
         title: "How is this different from Google's earthquake alerts?",
