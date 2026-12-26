@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- State the power-loss design target as 24 hours on battery in all six locales (homepage, technology and FAQ), replacing the earlier 30-60 second supercapacitor wording. The figure remains a target until bench and pilot tests confirm it.
+
 - Fix dark-theme contrast on the product page step numbers and on filled accent buttons (cookie consent, guide call to action, not-found), and audit the key pages in the dark colour scheme.
 
 - Publish `/.well-known/security.txt` pointing at the security policy, and refresh the machine-readable content dates.

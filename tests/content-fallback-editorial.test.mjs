@@ -46,6 +46,23 @@ for (const [locale, copy] of Object.entries(reviewed)) {
   });
 }
 
+test("power-loss copy states the 24-hour battery target in every locale", () => {
+  for (const locale of Object.keys(reviewed)) {
+    const copy = getCopy(locale);
+    const pages = getPages(locale);
+    const powerStat = copy.hero.stats[3].value;
+    const statements = [
+      powerStat,
+      ...[...copy.faq.items, ...pages.technology.sections, ...pages.faq.sections]
+        .map(item => item.description)
+        .filter(description => /bater|batar|batter/i.test(description)),
+    ];
+    assert.equal(statements.length, 4, locale);
+    for (const statement of statements) assert.match(statement, /24/, locale);
+    assert.doesNotMatch(JSON.stringify([copy, pages]), /s[uü]per[ck]a[pc]|supercond/i, locale);
+  }
+});
+
 const publicationScript = "scripts/ops/compare-home-publication.mjs";
 const projectedFields = source => ({
   "hero.deviceTitle": source.hero.deviceTitle,
