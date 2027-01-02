@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
 import test from "node:test";
 
@@ -50,6 +52,65 @@ test("all locked sharp instances use a patched libvips line", () => {
   assert.ok(versions.length > 0, "No sharp instances found in lockfile");
   for (const version of versions) {
     assert.equal(atLeast(version, "0.35.4"), true, `Unsafe sharp version: ${version}`);
+  }
+});
+
+test("the locked transitive dependencies meet the reviewed security floors", () => {
+  const expectations = [
+    ["glob", "15.0.14"],
+    ["js-yaml", "4.3.3"],
+    ["ws", "8.23.4"],
+    ["@isaacs/nonrecursive-glob-match", "1.1.11"],
+    ["minimatch", "11.0.25", 11],
+  ];
+  for (const [name, minimum, major] of expectations) {
+    const versions = Object.entries(lock.packages)
+      .filter(([path, metadata]) =>
+        path.endsWith(`node_modules/${name}`) &&
+        (major === undefined || parts(metadata.version)[0] === major),
+      )
+      .map(([, metadata]) => metadata.version);
+    for (const version of versions) {
+      assert.ok(atLeast(version, minimum), `Unsafe ${name} version: ${version}`);
+    }
+  }
+});
+
+// Sentry 11.x still declares glob 14 and supplies Ignore.ignored with path-like
+// objects exposing only fullpath and relative. Glob 15.0.16+ requires further
+// Path methods that this caller does not supply; keep the compatible patched
+// 15.0.15 pin until an upstream Sentry release changes or supports that contract.
+test("Sentry's source-map glob and ignore filtering work with patched glob", async () => {
+  const require = createRequire(import.meta.url);
+  const bundlerCore = dirname(require.resolve("@sentry/bundler-plugins/core"));
+  const { globFiles } = require(join(bundlerCore, "glob.js"));
+  const { createUploadFilter } = require(join(bundlerCore, "upload-filter.js"));
+  const fixture = mkdtempSync(join(tmpdir(), "sismo-sentry-glob-"));
+  const previousCwd = process.cwd();
+  try {
+    mkdirSync(join(fixture, "assets", "private"), { recursive: true });
+    writeFileSync(join(fixture, "assets", "public.js"), "public");
+    writeFileSync(join(fixture, "assets", "private", "hidden.js"), "private");
+    process.chdir(fixture);
+    const matches = await globFiles("assets/**/*.js", { ignore: "assets/private/**" });
+    assert.deepEqual(matches, [join(fixture, "assets", "public.js")]);
+    const accepts = createUploadFilter({
+      sourcemaps: { assets: "assets/**/*.js", ignore: "assets/private/**" },
+    });
+    assert.equal(accepts(join(fixture, "assets", "public.js")), true);
+    assert.equal(accepts(join(fixture, "assets", "private", "hidden.js")), false);
+    assert.equal(accepts(join(fixture, "assets", "public.css")), false);
+    const acceptsWithAbsoluteIgnore = createUploadFilter({
+      sourcemaps: {
+        assets: "assets/**/*.js",
+        ignore: join(fixture, "assets", "private", "**"),
+      },
+    });
+    assert.equal(acceptsWithAbsoluteIgnore(join(fixture, "assets", "public.js")), true);
+    assert.equal(acceptsWithAbsoluteIgnore(join(fixture, "assets", "private", "hidden.js")), false);
+  } finally {
+    process.chdir(previousCwd);
+    rmSync(fixture, { recursive: true, force: true });
   }
 });
 
