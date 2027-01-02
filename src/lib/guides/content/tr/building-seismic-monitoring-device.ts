@@ -6,7 +6,7 @@ export const buildingSeismicMonitoringDeviceTr: GuideContent = {
   slug: "bina-deprem-sensoru-sismik-izleme",
   title: "Bina Deprem Sensörü: Ne Ölçer ve Neden Önemlidir",
   description:
-    "Sabit bir bina deprem sensörünün ne ölçtüğünü, alarm sistemleri ve telefon uygulamalarından nasıl ayrıldığını ve hangi durumlarda işe yaradığını öğrenin.",
+    "Deprem izlemede ivmeölçerlerin ne kaydettiğini, zemin ve kat ivmesi arasındaki farkı ve güvenilir ölçüm için gerekli veri kalitesini öğrenin.",
   eyebrow: "Rehberler",
   h1: "Bina Deprem Sensörü: Ne Ölçer ve Neden Önemlidir",
   summary:
@@ -39,13 +39,15 @@ export const buildingSeismicMonitoringDeviceTr: GuideContent = {
       heading: "Deprem ölçümü için ivmeölçer seçerken nelere bakılır?",
       paragraphs: [
         "Bir binanın hareketini kaydedecek ivmeölçer, ölçüm amacıyla birlikte değerlendirilmelidir: yüksek ivmede kırpılmadan ölçebildiği aralık, küçük titreşimlerdeki sensör gürültüsü, kullanılabilir frekans bant genişliği, saat doğruluğu, kalibrasyon ve sağlam montaj önemlidir. Yalnızca yüksek örnekleme hızı veya üç eksenli olması, mühendislik kalitesinde veri üretildiğini göstermez.",
+        "Örneğin, eşzamanlı zemin ve üst kat kayıtları, yapının sarsıntıya verdiği tepkinin yükseklikle nasıl değiştiğini gösterir. Kayıtlarda eksik örnek, ölçüm aralığı sınırında kırpılma ve küçük titreşimleri örten sensör gürültüsü olup olmadığı kontrol edilmelidir. Tek bir kat kaydı doğrudan zemin ivmesi ölçümü değildir.",
         "Tek bir kata sabitlenen sensör, deprem büyüklüğünü veya binanın tamamının durumunu değil, kurulduğu noktadaki ivmeyi kaydeder. Katlar arası tepkiyi karşılaştırmak için uygun sensör yerleşimi, ölçüm planı ve yetkin mühendis değerlendirmesi gerekir. İvme ölçümü tek başına yapısal güvenliği belgelemez.",
       ],
     },
     {
       heading: "Sabit izlemenin alarmdan farkı",
       paragraphs: [
-        "Alarm ya da bildirim sistemi, bir olay algılandığında veya beklendiğinde insanları uyarmak için tasarlanır. Sabit izleme cihazı ise belirli bir konumda olanı kaydeder ve verinin sonradan incelenmesini sağlar. Amaçları farklıdır: biri hemen alınacak önlemler için bilgi verir, diğeri olay sonrasında durumu anlamaya hizmet eder.",
+        "Yerel sarsıntı alarmı, kendi sensöründe ölçülen hareket belirli bir eşiği aştığında tepki verir; önceden yapılmış bir deprem tahmini değildir. Sabit izleme cihazı ise kurulduğu noktadaki hareketi kaydeder ve verinin sonradan incelenmesini sağlar.",
+        "Bölgesel deprem erken uyarısı farklıdır: bir sensör ağı, faydaki kırılma başladıktan sonra depremi algılar ve başka konumlarda beklenen sarsıntıyı hesaplar. Uzaklığa ve işlem süresine bağlı olarak uyarı güçlü sarsıntıdan önce, sarsıntı sırasında veya sonra ulaşabilir. Her iki sistem de önceden tahmin yapmak yerine başlamış bir olaya tepki verir. Sabit kayıt cihazı resmî uyarıların yerini tutmaz.",
       ],
     },
     {
@@ -87,6 +89,16 @@ export const buildingSeismicMonitoringDeviceTr: GuideContent = {
       organization: "USGS",
       url: "https://pubs.usgs.gov/fs/2003/fs068-03/",
     },
+    {
+      label: "USGS: Beş ticari güçlü hareket ivmeölçerinin öz gürültü modelleri",
+      organization: "USGS",
+      url: "https://www.usgs.gov/publications/self-noise-models-five-commercial-strong-motion-accelerometers",
+    },
+    {
+      label: "USGS: Deprem erken uyarısına genel bakış",
+      organization: "USGS",
+      url: "https://www.usgs.gov/programs/earthquake-hazards/science/earthquake-early-warning-overview",
+    },
   ],
   relatedGuides: [
     "measuring-building-motion-after-earthquake",
@@ -95,7 +107,7 @@ export const buildingSeismicMonitoringDeviceTr: GuideContent = {
   ],
   relatedGlossaryTerms: ["ivmeölçer", "güçlü hareket", "MEMS"],
   publishedAt: "2026-07-26",
-  updatedAt: "2026-12-16",
+  updatedAt: "2027-01-02",
   safetyNotice:
     "Bina izleme cihazı hareket verisi kaydeder. Binanın güvenli olduğunu belgelemez ve deprem sonrasında yetkili bir mühendisin incelemesinin yerini tutmaz.",
   cta: {
