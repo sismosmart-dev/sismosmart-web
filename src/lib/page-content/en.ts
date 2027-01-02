@@ -20,7 +20,9 @@ export const enPages: BaseRoutePagesCopy = {
     imageAlt: "SismoSmart seismic monitoring device, front view",
     specs: [
       { label: "Sensor", value: "ADXL355-class design target" },
-      { label: "Connectivity", value: "Wi-Fi + Bluetooth target" },
+      { label: "Siren", value: "Target: sounds within 1 second" },
+      { label: "Connectivity", value: "Ethernet, Wi-Fi + Bluetooth target" },
+      { label: "Continuous recording", value: "Target: at least 120 days" },
       { label: "Installation", value: "Pilot setup target" },
       { label: "Status", value: "RGB LED + app target" },
     ],
@@ -86,9 +88,9 @@ export const enPages: BaseRoutePagesCopy = {
       "The current design has three parts: local sensing, a connected data path and an app/report layer. Detection, notification, cloud correlation and report behavior will be validated in pilots.",
     flow: [
       { title: "Mount the device", description: "Pilot placement is selected on a stable indoor surface with the building and measurement objective in mind." },
-      { title: "Pair with your phone", description: "Bluetooth and Wi-Fi setup are in the design; the production security flow will be settled after implementation review." },
+      { title: "Pair with your phone", description: "The design uses Bluetooth for setup and Ethernet or Wi-Fi for the internet connection; the production security flow will be settled after implementation review." },
       { title: "Build a baseline", description: "Pilot calibration is intended to record ordinary vibration and test whether unusual motion can be separated from everyday noise." },
-      { title: "Record an event", description: "The design targets local event capture and a later app/report view. Notification timing and report completeness remain validation items." },
+      { title: "Record an event", description: "The design targets continuous recording to a card in the device, a siren once the threshold is passed, and a later app/report view. Siren and notification timing and report completeness remain validation items." },
     ],
     signals: [
       { title: "Detection on the device", description: "On-device detection is in the design. Thresholds, false positives, missed events and notification reliability need labelled pilot evidence." },

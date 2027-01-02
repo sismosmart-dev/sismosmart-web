@@ -20,7 +20,9 @@ export const itPages: BaseRoutePagesCopy = {
     imageAlt: "Dispositivo SismoSmart, vista frontale",
     specs: [
       { label: "Sensore", value: "Target MEMS classe ADXL355" },
-      { label: "Connessione", value: "Target Wi-Fi + Bluetooth" },
+      { label: "Sirena", value: "Target: suona entro 1 secondo" },
+      { label: "Connessione", value: "Target Ethernet, Wi-Fi + Bluetooth" },
+      { label: "Registrazione continua", value: "Target: almeno 120 giorni" },
       { label: "Installazione", value: "Target setup pilota" },
       { label: "Stato", value: "Target LED RGB + app" },
     ],
@@ -54,9 +56,9 @@ export const itPages: BaseRoutePagesCopy = {
       "Il progetto attuale combina misura locale, un percorso dati connesso e uno strato app/report. Rilevamento, notifiche, correlazione e report restano in validazione pilota.",
     flow: [
       { title: "Monta il dispositivo", description: "Il posizionamento pilota viene scelto su una superficie interna stabile in base all'edificio e all'obiettivo di misura." },
-      { title: "Abbinalo al telefono", description: "Bluetooth e Wi-Fi sono obiettivi di provisioning; la sicurezza finale dipende dalla revisione dell'implementazione." },
+      { title: "Abbinalo al telefono", description: "Il progetto usa il Bluetooth per la configurazione ed Ethernet o Wi-Fi per la connessione a internet; la sicurezza finale dipende dalla revisione dell'implementazione." },
       { title: "Costruisci una baseline", description: "La calibrazione pilota mira a registrare le vibrazioni quotidiane e testare la separazione dei movimenti insoliti." },
-      { title: "Registra un evento", description: "Il progetto mira a cattura locale e vista successiva in app/report; tempi e completezza restano da validare." },
+      { title: "Registra un evento", description: "Il progetto mira a una registrazione continua su una scheda nel dispositivo, a una sirena al superamento della soglia e a una vista successiva in app/report; i tempi di sirena e notifiche e la completezza del report restano da validare." },
     ],
     signals: [
       { title: "Rilevamento nel dispositivo", description: "È un obiettivo di progetto. Soglie, falsi positivi, eventi mancati e affidabilità richiedono evidenza pilota etichettata." },

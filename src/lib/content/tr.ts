@@ -38,10 +38,11 @@ export const trCopy: SiteCopy = {
     ],
     deviceEyebrow: "SismoSmart cihazı",
     deviceTitle: "Planlanan 100 × 100 mm boyutunda, duvara monte edilen ve prizden beslenen cihaz",
-    deviceDescription: "Tasarım, duvara montajı, prizden beslemeyi, uygulamayla eşleştirmeyi ve Wi-Fi kurulumunu hedefler. Bağımsız titreşim kaydı ve aşağıdaki özellikler henüz pilotlarda doğrulanmalı.",
+    deviceDescription: "Tasarım, duvara montajı, prizden beslemeyi, uygulamayla eşleştirmeyi ve internete Ethernet ya da Wi-Fi ile bağlanmayı hedefler. Bağımsız titreşim kaydı ve aşağıdaki özellikler henüz pilotlarda doğrulanmalı.",
     deviceSpecs: [
       "3 eksende hareket ölçümü",
-      "Olayın cihazda yerel olarak kaydı",
+      "İnternet olmadan da çalan siren",
+      "En az 120 gün sürekli kayıt hedefi",
       "Cihaz verisinin şifrelenmesi",
     ],
     meterTopLabel: "Algılama",
@@ -75,7 +76,7 @@ export const trCopy: SiteCopy = {
       {
         title: "Uygulamaya bağlayın",
         description:
-          "Bluetooth üzerinden eşleme ve Wi-Fi bağlantısı tasarımın parçası. Uygulama akışını ve bağlantı güvenilirliğini pilot çalışmalarıyla doğrulamamız gerekiyor.",
+          "Eşleme Bluetooth üzerinden yapılacak. Cihazı internete Ethernet kablosuyla, kablo yoksa Wi-Fi ile bağlanacak şekilde tasarlıyoruz. Uygulama akışını ve bağlantı güvenilirliğini pilot çalışmalarıyla doğrulamamız gerekiyor.",
       },
       {
         title: "Binayı tanır",
@@ -85,12 +86,12 @@ export const trCopy: SiteCopy = {
       {
         title: "Sarsıntıda haber verir",
         description:
-          "Tasarım, cihazda algılama olduktan sonra bildirim üretmeyi amaçlıyor. Bildirim süresi ve birden fazla cihazla doğrulama pilotta sınanacak.",
+          "Sarsıntı belirlenen eşiği aşınca cihazın kendi sirenini çalmasını, bağlantı varsa telefona bildirim göndermesini hedefliyoruz. Sirenin gecikmesi ve yanlış alarmlar laboratuvar ve saha denemelerinde ölçülecek.",
       },
       {
         title: "Olayı kaydeder",
         description:
-          "Tasarımda olay önce cihazda saklanıyor, bağlantı olunca buluta aktarılıyor. Bu akışın tamamını pilotta denemeden çalışan bir özellik olarak sunmuyoruz.",
+          "Cihazın içindeki karta en az 120 gün sürekli kayıt yazmayı hedefliyoruz. Olay kayıtları önce cihazda saklanacak, bağlantı olunca buluta aktarılacak. Bu akışın tamamını pilotta denemeden çalışan bir özellik olarak sunmuyoruz.",
       },
       {
         title: "Birden fazla cihaz",
@@ -113,9 +114,9 @@ export const trCopy: SiteCopy = {
       },
       {
         accent: "02",
-        title: "Uygulama bildirimleri",
+        title: "Siren ve uygulama bildirimleri",
         description:
-          "Bildirimin nasıl davranacağı pilotta doğrulanması gereken bir hedef. SismoSmart acil durum servisi veya resmî uyarı sistemi değildir; resmî uyarıları ve acil durum talimatlarını izleyin.",
+          "Sirenin, eşik aşıldıktan sonra en geç 1 saniyede çalmasını hedefliyoruz. Siren internete ya da telefona bağlı olmayacak, bildirim içinse bağlantı gerekecek. SismoSmart acil durum servisi veya resmî uyarı sistemi değildir; resmî uyarıları ve acil durum talimatlarını izleyin.",
       },
       {
         accent: "03",
@@ -196,7 +197,7 @@ export const trCopy: SiteCopy = {
       {
         title: "Bu cihaz beni depremden önce uyarır mı?",
         description:
-          "Hayır. SismoSmart bir deprem erken uyarı servisi değildir ve önceden uyarı sözü vermez. Pilot çalışmaları cihaz üzerindeki algılama sonrasında düşük gecikmeli bildirimi değerlendirebilir; acil uyarılar için resmî kaynakları izleyin.",
+          "Hayır. SismoSmart bir deprem erken uyarı servisi değildir ve önceden uyarı sözü vermez. Sireni, ancak sarsıntı cihaza ulaşıp eşiği aştıktan sonra çalacak şekilde tasarlıyoruz. Acil uyarılar için resmî kaynakları izleyin.",
       },
       {
         title: "Google'ın deprem uyarısından farkı ne?",
