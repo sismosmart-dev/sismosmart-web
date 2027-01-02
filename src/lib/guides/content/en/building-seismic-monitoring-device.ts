@@ -6,7 +6,7 @@ export const buildingSeismicMonitoringDeviceEn: GuideContent = {
   slug: "building-seismic-monitoring-device",
   title: "Building Seismic Monitoring Device: What It Measures",
   description:
-    "Learn what a fixed building seismic monitoring device measures, how it differs from a phone app or alarm, and when installation adds value for residents and managers.",
+    "Learn how accelerometers for earthquake monitoring record building motion, how ground and floor acceleration differ, and how to assess sensor data quality.",
   eyebrow: "Guides",
   h1: "Building Seismic Monitoring Device: What It Measures",
   summary:
@@ -39,13 +39,15 @@ export const buildingSeismicMonitoringDeviceEn: GuideContent = {
       heading: "Choosing an accelerometer for earthquake monitoring",
       paragraphs: [
         "An accelerometer used to record building motion must be evaluated against the motion of interest: acceleration range before clipping, sensor noise during weak vibration, usable bandwidth, clock accuracy, calibration and mounting. A high sample rate or three-axis label alone does not establish engineering-quality data.",
+        "For example, synchronized ground-level and upper-floor records show how shaking response varies with height. Check the records for missing samples, clipping at the measurement range limit, and instrument noise that can obscure weak vibration. A single floor recording is not a direct measurement of ground acceleration.",
         "A sensor fixed to one floor records acceleration at that location, not the earthquake magnitude or the condition of the entire building. Comparing response between floors requires a measurement plan, appropriate sensor placement and qualified interpretation. An accelerometer reading cannot certify structural safety.",
       ],
     },
     {
       heading: "How fixed monitoring differs from an alarm",
       paragraphs: [
-        "An alarm or notification system is designed to alert people when shaking is detected or predicted. A fixed monitoring device focuses on recording what actually happened at a known location so the data can be reviewed afterward. The two serve different purposes: one informs immediate action, while the other supports post-event understanding.",
+        "A local shaking alarm responds when motion at its own sensor exceeds a defined threshold; it is not a prediction of an earthquake. A fixed monitoring device instead records what happens at its installation point so the motion can be examined afterward.",
+        "Regional earthquake early warning is different: a network detects an earthquake after the rupture begins and estimates expected shaking elsewhere. Depending on distance and processing time, an alert may arrive before, during or after strong shaking. Both systems respond to an event already in progress, rather than forecasting its occurrence. A fixed recording device does not replace official alerts.",
       ],
     },
     {
@@ -87,6 +89,16 @@ export const buildingSeismicMonitoringDeviceEn: GuideContent = {
       organization: "USGS",
       url: "https://pubs.usgs.gov/fs/2003/fs068-03/",
     },
+    {
+      label: "USGS: Self-noise models of five commercial strong-motion accelerometers",
+      organization: "USGS",
+      url: "https://www.usgs.gov/publications/self-noise-models-five-commercial-strong-motion-accelerometers",
+    },
+    {
+      label: "USGS: Earthquake Early Warning Overview",
+      organization: "USGS",
+      url: "https://www.usgs.gov/programs/earthquake-hazards/science/earthquake-early-warning-overview",
+    },
   ],
   relatedGuides: [
     "measuring-building-motion-after-earthquake",
@@ -95,7 +107,7 @@ export const buildingSeismicMonitoringDeviceEn: GuideContent = {
   ],
   relatedGlossaryTerms: ["accelerometer", "strong motion", "MEMS"],
   publishedAt: "2026-07-26",
-  updatedAt: "2026-12-16",
+  updatedAt: "2027-01-02",
   safetyNotice:
     "A building monitoring device records motion data. It does not certify that a building is safe, and it does not replace review by a qualified engineer after an earthquake.",
   cta: {

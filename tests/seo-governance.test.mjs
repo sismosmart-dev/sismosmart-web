@@ -282,7 +282,15 @@ test("product and building-monitoring guides lead to the indexed technical MEMS 
     const general = getGuideByTranslationKey(locale, "building-seismic-monitoring-device");
     const technical = getGuideByTranslationKey(locale, "mems-accelerometers-seismic-monitoring");
     assert.ok(general.relatedGuides.includes(technical.translationKey), locale + " related technical guide");
-    assert.equal(general.updatedAt, "2026-12-16");
+    assert.equal(general.updatedAt, "2027-01-02");
+    assert.ok(general.references.some((reference) =>
+      reference.url === "https://www.usgs.gov/programs/earthquake-hazards/science/earthquake-early-warning-overview"
+    ), locale + " primary early-warning reference");
+    assert.ok(general.sections.some((section) =>
+      section.paragraphs?.some((paragraph) => paragraph.includes(
+        locale === "en" ? "after the rupture begins" : "kırılma başladıktan sonra"
+      ))
+    ), locale + " early warning after rupture, not prediction");
     assert.ok(general.sections.some((section) =>
       section.heading.includes(locale === "en" ? "accelerometer" : "ivmeölçer")
     ), locale + " factual sensor-selection section");
